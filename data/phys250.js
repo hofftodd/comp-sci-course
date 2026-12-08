@@ -894,3 +894,146 @@ CSA.addAsides("phys250", {
     { kind: "history", title: "Hertz: \"of no use whatever\"", html: `<p>When Heinrich Hertz demonstrated electromagnetic waves in 1887, sending a spark across a gap in a wire loop several metres from the spark that created it, a student asked him what use they might be. Hertz reportedly replied: "It's of no use whatsoever. This is just an experiment that proves Maestro Maxwell was right." Within a decade, Guglielmo Marconi was sending radio messages across kilometres, and in 1901 across the Atlantic. Every wireless network today, Wi-Fi and 5G included, descends from that experiment. The unit of frequency, the hertz, is named after him.</p>` }
   ]
 });
+
+CSA.addOptional("phys250", [
+  {
+    id: "telegraph",
+    kind: "history",
+    title: "From Faraday's laboratory to the Atlantic cable",
+    minutes: 50,
+    summary: "How electromagnetism became the first electrical communication network: the telegraph and its relays, the slow signals that Faraday and Thomson explained as a chain of RC circuits, the failed cable of 1858 and the working one of 1866.",
+    notes: `
+<p>The sidebars in Lessons 5 and 6 tell how Faraday pictured fields and how Hertz proved that they travel as waves. In between, from the 1830s to the 1860s, electromagnetism found its first large use: sending messages along wires. The hardest problem in that story, a signal that crawled along an undersea cable, turned out to be <a href="#c-phys250-em3">Lesson 3</a>'s RC circuit repeated thousands of times.</p>
+
+<h3>1. Wires that carry messages</h3>
+<p>Once Ørsted had shown that a current deflects a compass needle (Lesson 5), a telegraph needed only a switch at one end and something at the other that moves when current flows. In Britain, William Cooke and Charles Wheatstone patented a telegraph in 1837 whose currents turned magnetic needles to point at letters.</p>
+<p>In the United States, Samuel Morse and his partner Alfred Vail built a simpler receiver: an electromagnet that pulled a lever while the current flowed. On 24 May 1844 Morse sent the words "What hath God wrought", a phrase from the Bible, from the US Capitol in Washington to Vail in Baltimore. Messages were sent in <strong>Morse code</strong>, which spells each letter as a pattern of short and long pulses (dots and dashes). Common letters get short patterns: E is a single dot and T a single dash. Huffman coding in CS 220 Lesson 2 uses the same idea, short codewords for frequent symbols, though Morse code also needs pauses to mark where each letter ends.</p>
+
+<h3>2. The relay</h3>
+<p>A long wire has resistance (Lesson 3), so over a long line the current becomes too weak to move a receiver. In 1835 Joseph Henry, in the United States, showed how to get around this: a weak current through a small electromagnet could close a contact in a second circuit with its own battery, and that circuit could then do the heavy work. This device is a <strong>relay</strong>: a switch operated by a current. Telegraph companies placed relays along their lines to regenerate the signal. Each relay received a weakened pulse and sent on a fresh, full-strength one.</p>
+<p>This works because the signal has only two states: a slightly weak "on" is still clearly "on", so it can be restored exactly, just as digital logic restores clean 0s and 1s at every gate. Relays later became the switches of early computers, such as Konrad Zuse's Z3 (CS 100), and of Claude Shannon's Boolean circuits (the sidebar in CS 230 Lesson 1).</p>
+
+<h3>3. Slow signals under water</h3>
+<p>A wire under water needs insulation. The answer was <strong>gutta-percha</strong>, a natural rubber-like material from the sap of a Southeast Asian tree. In the early 1850s, engineers noticed that a sharp pulse sent in at one end came out of a long cable late, and smeared out over time.</p>
+<p>The engineer Latimer Clark brought this "retardation" to Faraday, and in January 1854 Faraday experimented with about 100 miles of gutta-percha-covered wire in water and explained it: the copper wire, its insulation and the water around it form one long capacitor (Lesson 2), with the copper as one plate and the water as the other. Before the far end can rise in voltage, all of that capacitance must be charged, and the charge must flow through the wire's resistance.</p>
+<p>William Thomson, a young Glasgow professor who later became Lord Kelvin, turned this into mathematics in 1854 and 1855, using the equations Joseph Fourier had written for heat flowing along a metal bar. In this course's language, the cable is a chain of tiny RC circuits. If a cable of length <em>L</em> has resistance <em>r</em> and capacitance <em>c</em> per metre, its total resistance is <em>rL</em> and its total capacitance is <em>cL</em>, so its time constant is about (<em>rL</em>)(<em>cL</em>) = <em>rcL</em><sup>2</sup>. Doubling the length makes the signal four times slower. This became known as Thomson's <strong>law of squares</strong>. A simulation of the chain, using the Euler steps of Lesson 3, shows it:</p>
+<pre><code>def arrival_time(n, r=1.0, c=1.0, dt=0.01, level=0.5):
+    """Time for the far end of an n-segment RC cable to reach level after 1 V is applied."""
+    v = [0.0] * (n + 1)          # v[0] is the sending end, held at 1 V
+    v[0] = 1.0
+    t = 0.0
+    while v[n] &lt; level:
+        new = v[:]
+        for i in range(1, n + 1):
+            left = (v[i - 1] - v[i]) / r                     # current in from the left
+            right = (v[i] - v[i + 1]) / r if i &lt; n else 0.0  # current out to the right
+            new[i] = v[i] + dt * (left - right) / c
+        v = new
+        t += dt
+    return t
+
+for n in (10, 20, 40):
+    print(n, round(arrival_time(n), 1))
+# 10 41.6
+# 20 159.0
+# 40 621.1</code></pre>
+<p>Each doubling of the length multiplies the delay by nearly 4. An Atlantic cable would be many times longer than any cable then in use. Ten times the length would mean signals a hundred times slower, unless the copper core and its insulation were made thicker to lower <em>r</em> and <em>c</em>. Wildman Whitehouse, the electrician hired by the company planning the cable, rejected Thomson's law.</p>
+
+<h3>4. The cable of 1858</h3>
+<p>The American businessman Cyrus Field formed the Atlantic Telegraph Company to lay a cable from Valentia Island in Ireland to Trinity Bay in Newfoundland, about 3,100 km. After failed attempts, the ships <em>Agamemnon</em> and <em>Niagara</em> joined the two ends in mid-ocean and completed the cable on 5 August 1858. A message from Queen Victoria to President James Buchanan, of about 98 words, took around 16 hours to send (accounts differ slightly).</p>
+<p>The signals were so weak that they could be read only with Thomson's <strong>mirror galvanometer</strong>. A galvanometer detects current by the turning of a small magnet inside a coil (the force of Lesson 4); Thomson fixed a tiny mirror to the magnet, so that a beam of light reflected from it magnified the smallest turn. Whitehouse, meanwhile, tried to force the signals through with high voltages from large induction coils, which, like a transformer (Lesson 5), step up a battery's voltage by switching its current on and off. Within a few weeks the cable stopped working, in early September 1858, and it was never restored. Whitehouse was dismissed. Historians still debate how much his high voltages were to blame, because the cable may already have been damaged in manufacture and handling.</p>
+
+<h3>5. Measurement, standards and success</h3>
+<p>An official inquiry into the failures reported in 1861 on how cables should be made and tested. Testing needed agreed units, and in 1861 the British Association for the Advancement of Science set up a committee, whose members included Thomson, James Clerk Maxwell and the engineer Fleeming Jenkin, to define a standard unit of resistance. Its work led to the unit named the ohm in 1872, and standard resistors became part of quality control in cable factories.</p>
+<p>The giant ship <em>Great Eastern</em> tried again in 1865, but the cable broke and was lost. In 1866 it succeeded: the new cable entered service on 27 July, and that September the crew grappled the 1865 cable from the ocean floor and completed it too. An early exchange of messages ran at about 7 words a minute. Thomson was knighted in 1866, and in 1892 he became Baron Kelvin, the first scientist given a peerage. The kelvin temperature unit is named after him.</p>
+
+<h3>6. What came after</h3>
+<p>Oliver Heaviside, a self-taught former telegraph operator, added the <em>inductance</em> of Lesson 5 to Thomson's model, and in 1887 suggested that adding inductance to a line could keep signals undistorted; around 1900 telephone engineers did so with <em>loading coils</em>. Questions about how fast a line could carry symbols, in papers by Harry Nyquist (1924) and Ralph Hartley (1928), were starting points for Claude Shannon's information theory of 1948. Today, glass fibres carrying light (Lesson 6) have replaced copper under the oceans, and the delays that matter are set by the speed of light rather than by charging a capacitor.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Thomson's law of squares came from theory, and Whitehouse rejected it on the strength of his own experiments. What should a company do when its theorist and its practical engineer disagree, and what evidence would settle it?</li>
+  <li>The relay worked because the telegraph signal had only two states. What does a system gain, and what does it give up, by carrying information as on/off pulses rather than as a smoothly varying signal?</li>
+  <li>The ohm was defined because an industry needed to compare measurements made in different places. Name a standard in computing that exists for the same reason.</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> the first global communication network was built on the physics of this course, and its failures were understood only when engineers measured carefully and modelled the cable as a circuit. Wire delay on a modern chip comes from the same resistance and capacitance.</p>
+`,
+    terms: [
+      ["Relay", "A switch operated by a current through an electromagnet, so that a weak signal can control a separate, stronger circuit."],
+      ["Retardation", "The delay and smearing of a pulse sent along a long cable, caused by charging the cable's capacitance through its resistance."],
+      ["Law of squares", "Thomson's result that a cable's signal delay grows with the square of its length, because both its resistance and its capacitance grow with length."],
+      ["Gutta-percha", "A natural rubber-like material from a Southeast Asian tree, used to insulate the first underwater cables."],
+      ["Mirror galvanometer", "Thomson's sensitive current meter, in which a tiny mirror on a light magnet moves a spot of light across a scale."]
+    ],
+    quiz: [
+      { q: "A cable 400 km long has a signal delay of 0.2 s. By the law of squares, what delay would a similar cable 1,200 km long have?", choices: ["0.6 s", "1.2 s", "1.8 s", "3.6 s"], answer: 2, why: "Delay grows as length squared: three times the length gives 3² = 9 times the delay, 9 × 0.2 = 1.8 s." },
+      { q: "What did Faraday identify as the cause of retardation in underwater cables?", choices: ["The wire's inductance", "The capacitance between the copper wire and the water around its insulation, charged through the wire's resistance", "Magnetic storms", "Salt water conducting current along the cable"], answer: 1, why: "The copper, the insulation and the water form a long capacitor, which must be charged through the wire's resistance before the far end's voltage can rise." },
+      { q: "Why did telegraph lines use relays at intermediate stations?", choices: ["To store messages overnight", "To let a weakened pulse close a switch in a new circuit with its own battery, sending on a full-strength pulse", "To convert Morse code into letters", "To reduce the cable's capacitance"], answer: 1, why: "A relay regenerates an on/off signal, so the weakening caused by a long wire's resistance doesn't build up." },
+      { q: "Why did the cable industry need a standard unit of resistance?", choices: ["So that measurements and tests of cables made in different places could be compared", "To set telegraph prices", "Because Ohm's law had not been discovered", "To decide where cables should land"], answer: 0, why: "Testing cables in factories and at sea needed agreed units; the British Association committee's work led to the ohm." }
+    ],
+    sources: ["hunt21", "atlanticcable", "ethwohm", "faraday1832"]
+  },
+  {
+    id: "gridethics",
+    kind: "ethics",
+    title: "Electricity for computing: data centers and the grid",
+    minutes: 50,
+    summary: "How much electricity data centers use, what it takes for a power grid to supply them, and who pays: the figures as of late 2026, three real disputes, and the reasonable positions on each side.",
+    notes: `
+<p>Every computation in this degree ends as heat. A data center is a building full of computers that turns electricity into computing and then into warm air, and a large one can use as much electricity as tens of thousands of homes. This lesson asks what that demand does to the power grid, and who should bear the cost. (PHYS 150's sidebar "Energy and computing" introduced the topic; CS 230's optional lesson on the physical cost of hardware covers the energy of making devices.) The subject moves fast, so every figure is dated; they are the latest we found as of November 2026.</p>
+
+<h3>The physics of a data center</h3>
+<p>Power is measured in watts, and energy is power times time (PHYS 150). A data center that draws a steady 100 megawatts (MW) for a year uses 100 MW × 8,760 hours = 876,000 megawatt-hours, or 876 gigawatt-hours (GWh). The average US home bought about 861 kWh a month in 2023, according to the US Energy Information Administration, roughly 10,300 kWh a year. So one such data center uses as much electricity as about 85,000 homes.</p>
+<p>Almost all of that energy becomes heat in the chips (Lesson 2 showed why), and removing it, along with converting power, takes extra electricity. The ratio of a data center's total power to the power its computers use is its <strong>power usage effectiveness</strong> (PUE). A PUE of 1.2 means that 100 MW of computers needs 120 MW from the grid.</p>
+<p>Delivering that power uses Lesson 5's physics. To carry 100 MW at 230 kV takes a current of about 435 A; at 23 kV it would take about 4,350 A. Since a line loses <em>I</em><sup>2</sup><em>R</em>, the lower voltage would waste a hundred times as much. So large data centers connect to the high-voltage <strong>transmission</strong> network through their own transformers. New lines and power plants take years to build, and a data center much less; that mismatch is at the heart of the disputes below.</p>
+
+<h3>How much, and how fast</h3>
+<ul>
+  <li><strong>World.</strong> The International Energy Agency (IEA) estimated in April 2025 that data centers used about 415 terawatt-hours (TWh) in 2024, about 1.5% of the world's electricity, and projected about 945 TWh by 2030, with AI the main driver. In 2026 it reported that data center demand grew about 17% in 2025, while total world demand grew about 3%.</li>
+  <li><strong>United States.</strong> A 2024 report from Lawrence Berkeley National Laboratory (LBNL) estimated that US data centers used 176 TWh in 2023, 4.4% of the country's electricity, up from 58 TWh in 2014. Its 2025 update, published in June 2026, projects about 11.8% by 2030 in its reference case, within a range of 9.5% to 15.3%.</li>
+  <li><strong>Ireland.</strong> Data centers used 22% of Ireland's metered electricity in 2024, up from 5% in 2015, according to its Central Statistics Office.</li>
+</ul>
+<p>Projections like these are uncertain: they depend on how many chips are built, how efficient they become, and whether proposed projects happen at all.</p>
+
+<h3>Who pays: three disputes</h3>
+<p>A utility's costs are mostly <em>fixed</em>: plants and lines paid for over decades by all its customers. When a new customer needs new equipment, someone must decide how much of the cost it pays.</p>
+<h4>PJM's capacity auctions</h4>
+<p>PJM runs the grid for all or part of 13 US states and Washington, D.C., including Northern Virginia, the world's largest data center market. Its yearly auction pays power plants to be available at peak demand. The price, in dollars per megawatt per day, rose from $28.92 for the year beginning June 2024 to $269.92 for the year beginning June 2025, and in the December 2025 auction it hit its cap of $333.44. That auction also fell about 6,600 MW short of PJM's reliability target, and nearly all of the increase in forecast peak demand came from data centers. PJM's independent market monitor, a firm that oversees the market, estimated that, in the three auctions held since mid-2024, forecast data center load accounted for about $21.3 billion, or 45%, of the $47.2 billion in capacity costs. Much of that cost is passed on to customers' bills across the region.</p>
+<h4>Ohio's data center tariff</h4>
+<p>In July 2025, Ohio's utility regulator approved a special <strong>tariff</strong> (a utility's published set of prices and terms) proposed by the utility AEP Ohio. New data centers above 25 MW must pay for at least 85% of the capacity they reserve, for up to 12 years, even if they use less, and must pay an exit fee if they leave early. The aim is to stop households paying for equipment built for projects that never fill it. Several large technology companies opposed it.</p>
+<h4>Ireland's connection rules</h4>
+<p>In December 2025, Ireland's energy regulator decided that new data centers must bring their own power plants or batteries, on site or nearby, to match their demand, and must eventually match at least 80% of their yearly use with new renewable electricity generated in Ireland.</p>
+
+<h3>The arguments</h3>
+<p><strong>Growth can lower prices.</strong> A study by LBNL and the Brattle Group of US states from 2019 to 2024 found that states whose electricity use grew fastest saw average prices fall after inflation, because fixed costs were spread over more sales. Data centers also bring tax revenue, and a December 2024 review by Virginia's legislative audit commission found real economic benefits. But the price study found the effect smaller, and not statistically significant, for household prices, and its authors cautioned that the past may not predict a future of much faster growth. The Virginia review found that data centers were paying their full cost of service at the time, but that the growth they bring is likely to raise other customers' costs.</p>
+<p><strong>Cost causation.</strong> Regulators usually follow the principle that whoever causes a cost should pay it. Supporters of special tariffs say data centers cause new plants and lines, so they should pay for them. Opponents reply that every new customer adds load, and singling out one industry is unfair.</p>
+<p><strong>Flexibility.</strong> A February 2025 study from Duke University estimated that US grids could add about 76 gigawatts of new load, if that load would reduce its use for an average of 0.25% of the hours in a year, in short spells averaging under two hours. Some computing, such as training a model, can pause or move. Critics warn that a study about the grid as a whole is being used to argue that individual projects should skip paying for upgrades.</p>
+<p><strong>Emissions.</strong> More demand means more generation, and not all of it is clean: in PJM's December 2025 auction, 43% of the capacity bought came from gas plants and 20% from coal. Google reported in 2024 that its 2023 emissions were 48% above 2019, mainly because of data center energy and its supply chain; Microsoft reported emissions 29% above 2020. Companies also pay for clean power: in September 2024, Microsoft agreed to buy the output of Three Mile Island Unit 1 for 20 years, which its owner, Constellation, is restarting as the Crane Clean Energy Center (about 835 MW). Whether such deals add clean power or take power others would have used depends on the details.</p>
+
+<h3>What an engineer can do</h3>
+<p>Make software efficient: a faster algorithm (CS 220) is also a smaller electricity bill. Run work that can wait when and where electricity is plentiful and clean. Measure and report energy use honestly.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>A town is offered a data center that would pay substantial taxes but would require a new transmission line across farmland. Who should decide, and what would you want to know first?</li>
+  <li>Is it fair for regulators to give one industry its own tariff? Would your answer change if the industry were hospitals, or steel mills?</li>
+  <li>Your team could cut a service's electricity use by 20% with a month of work, or ship a new feature. How would you make the case for either?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> software runs on power plants and power lines, which are shared, slow to build and paid for by everyone. The physics of this course sets the scale of the problem; who pays for it is a choice.</p>
+`,
+    terms: [
+      ["Power usage effectiveness (PUE)", "A data center's total power divided by the power its computers use; 1.0 would mean no overhead for cooling or power conversion."],
+      ["Transmission", "The high-voltage part of the power grid that carries electricity long distances from power plants to substations."],
+      ["Capacity market", "An auction that pays power plants to be available at times of peak demand, priced per megawatt per day."],
+      ["Tariff", "A utility's published prices and terms of service for a class of customers."],
+      ["Load flexibility", "A customer's ability to reduce or shift its electricity use when the grid is under strain."]
+    ],
+    quiz: [
+      { q: "A data center draws a steady 50 MW. About how much energy does it use in a year?", choices: ["50 MWh", "438 MWh", "438 GWh", "50 TWh"], answer: 2, why: "Energy is power times time: 50 MW × 8,760 h = 438,000 MWh = 438 GWh." },
+      { q: "A data center's computers draw 80 MW and its PUE is 1.25. How much power does it draw from the grid?", choices: ["64 MW", "80 MW", "100 MW", "125 MW"], answer: 2, why: "PUE is total power over computer power, so total = 1.25 × 80 = 100 MW." },
+      { q: "Why are large data centers connected at high voltage?", choices: ["High voltage is safer", "For the same power, higher voltage means lower current, and line losses grow as the current squared", "Computers need high voltage", "Transformers only work at high voltage"], answer: 1, why: "P = IV, so raising V lowers I, and the I²R loss falls with the square of the current (Lesson 5)." },
+      { q: "What did the LBNL and Brattle study find about US states with fast-growing electricity use from 2019 to 2024?", choices: ["Their average prices rose sharply", "Their average prices tended to fall after inflation, as fixed costs were spread over more sales, though the effect on household prices was weaker", "Their grids failed more often", "They had no data centers"], answer: 1, why: "Spreading fixed costs over more sales lowered average prices; the authors cautioned that the effect on households was smaller and may not continue." }
+    ],
+    sources: ["ieaai25", "ieadc26", "lbnldc24", "lbnldc25", "csodc24", "pjmimm26", "jlarc24", "duke25load", "lbnlprices25"]
+  }
+]);
