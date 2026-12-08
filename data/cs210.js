@@ -478,7 +478,7 @@ printf("%d\\n", p[1]);                  /* 20: p[1] means *(p + 1) */</code></pr
 <li>The <strong>heap</strong> holds memory the program requests explicitly, which lives until the program explicitly gives it back. It's needed when data must outlive the function that creates it, or when its size is only known while the program runs. (No relation to CS 201's binary heap: this "heap" just means a pool of memory, with no ordering.)</li>
 <li>Global variables and the program's code live in their own fixed regions.</li>
 </ul>
-<p>Heap memory is managed with two functions from <code>&lt;stdlib.h&gt;</code>. <code>malloc(n)</code> reserves <em>n</em> bytes and returns a pointer to them (or <code>NULL</code> if it can't). <code>free(p)</code> returns them.</p>
+<p>Heap memory is managed with two functions from <code>&lt;stdlib.h&gt;</code>. <code>malloc(n)</code> reserves <em>n</em> bytes and returns a pointer to them (or <code>NULL</code> if it can't), and <code>free(p)</code> returns them. Since <code>malloc</code> doesn't know what the bytes will hold, its result has type <code>void *</code>, a "generic pointer": an address with no type attached, which can't be dereferenced. C converts a <code>void *</code> to any other pointer type automatically on assignment, so the same call can be stored in an <code>int *</code> or a <code>char *</code>; the variable's type then says how the bytes are read.</p>
 <pre data-label="C"><code>int n = 5;
 int *squares = malloc(n * sizeof(int));   /* room for 5 ints */
 if (squares == NULL) {
