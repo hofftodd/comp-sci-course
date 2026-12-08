@@ -36,6 +36,9 @@ check("key term with < and > is intact", text.math131.includes("L < 1 the series
 // 4. Bold vector symbols are marked (bug: bold dropped, so v and **v** looked the same).
 check("bold vectors appear as **v**", text.phys150.includes("**v**"));
 
+// 4b. Numbered lists keep their numbers (bug: <ol> items printed as "- ", so "rule 3" couldn't be found).
+check("numbered list items are numbered", /^\s*1\. [\s\S]*?^\s*2\. /m.test(text.cs102));
+
 // 5. Hints are included.
 check("practice and problem hints are included", (all.match(/^\s+Hint: /gm) || []).length >= 50);
 
