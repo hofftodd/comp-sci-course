@@ -68,7 +68,7 @@ CSA.addCourse({
       summary: "What makes a good capstone project; finding a real problem and a stakeholder; telling clients, users and the team apart; estimating what a team can build in two terms; identifying and ranking risks; writing the proposal; and forming a team with a charter it will actually use.",
       notes: `
 <p>The capstone is two terms long. This term, CS 490, takes your team from an idea to a working prototype used by a real person. Next term, CS 491 Capstone Project II, takes the same project to a finished system handed over to its users. Most of your grade comes from the project's five milestones (Lesson 3 lists them with their weeks) and the reflections and peer evaluations that go with them, so the lessons are arranged in the order a team needs them: this one covers the first three weeks, and the last covers the prototype demo and mid-project report.</p>
-<p>CS 240's team project gave you a specification and an instructor-assigned team for one term. The capstone gives you neither. You find the problem, the user and, often, the team. The decisions in this lesson shape everything after it. A well-chosen, well-scoped project with a committed user is hard to fail; a vague one with no user is hard to rescue.</p>
+<p>CS 240's team project gave you the product to build, a web service, and an instructor-assigned team for one term. The capstone gives you neither. You find the problem, the user and, often, the team. The decisions in this lesson shape everything after it. A well-chosen, well-scoped project with a committed user is hard to fail; a vague one with no user is hard to rescue.</p>
 
 <h3>What makes a good capstone project</h3>
 <p>Look for these five properties, roughly in order of importance.</p>

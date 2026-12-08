@@ -183,7 +183,7 @@ print(math.ceil(backlog / fast), math.ceil(backlog / slow))   # 6 8</code></pre>
 
 <h3>What Git stores</h3>
 <p>A <strong>commit</strong> is a snapshot of every file in the project, plus a message, an author, a time and a pointer to its <strong>parent</strong> commit (the one before it). Git doesn't store changes; it stores whole snapshots, and computes changes by comparing them. (It saves space by storing each distinct file content only once.)</p>
-<p>Every object is named by a <strong>hash</strong> of its contents. CS 201's hash tables used hash functions to spread keys over buckets; Git uses a <em>cryptographic</em> hash, SHA-1, whose 160-bit output is, in practice, unique to its input. A file's content is stored as a <em>blob</em> named by the hash of a short header plus the bytes:</p>
+<p>Every object is named by a <strong>hash</strong> of its contents. CS 201's hash tables used hash functions to spread keys over buckets; Git uses a <em>cryptographic</em> hash, SHA-1, whose 160-bit output makes it practically impossible for two different contents to get the same name by accident. (Deliberate SHA-1 collisions have been made since 2017, as CS 380 Lesson 3 explains, and Git is moving to SHA-256.) A file's content is stored as a <em>blob</em> named by the hash of a short header plus the bytes:</p>
 <pre><code>import hashlib
 
 def blob_hash(content):
@@ -358,13 +358,14 @@ print([letter(s) for s in (0, 59.9, 60, 79.99, 80, 89, 90, 100)])
 <p>The classes are: invalid low (below 0), F, D, C, B, A, and invalid high (above 100). There are six boundaries between them (0, 60, 70, 80, 90 and 100), and each gets a test on either side: −0.1 and 0; 59.9 and 60; 69.9 and 70; 79.9 and 80; 89.9 and 90; 100 and 100.1. These 12 tests, catch far more than 100 random scores would, because random scores rarely land on an edge.</p>
 
 <h3>Test doubles</h3>
-<p>A <strong>test double</strong> stands in for a real dependency in a test, the way a stunt double stands in for an actor. CS 102 Lesson 6 wrote fakes by hand. The vocabulary distinguishes several kinds:</p>
+<p>A <strong>test double</strong> stands in for a real dependency in a test, the way a stunt double stands in for an actor. CS 102 Lesson 6 wrote stand-ins by hand and met <code>unittest.mock</code>. The vocabulary distinguishes several kinds:</p>
 <ul>
 <li>a <strong>stub</strong> returns fixed answers ("the weather service says 20 °C");</li>
 <li>a <strong>fake</strong> is a working but simplified implementation, such as an in-memory dictionary in place of a database;</li>
 <li>a <strong>mock</strong> records how it was called, so the test can check that the code under test called it correctly ("the email service was asked to send exactly one message, to this address").</li>
 </ul>
-<p>Python's standard library has <code>unittest.mock</code>. A <code>Mock</code> object accepts any call, returns whatever you configure, and remembers every call made to it:</p>
+<p>CS 102 used "fake" for any hand-written stand-in; in this vocabulary its <code>FakeGateway</code>, which records what it was asked to do, is a mock.</p>
+<p>As CS 102 showed, Python's <code>unittest.mock</code> builds mocks for you. A <code>Mock</code> object accepts any call, returns whatever you configure, and remembers every call made to it:</p>
 <pre><code>from unittest.mock import Mock
 
 def remind_overdue(loans, today, mailer):
@@ -1038,7 +1039,7 @@ print(handle("GET", "/books/99"))                           # (404, {'error': 'n
 <p>Every mistake is cheapest to fix right after it's made (Lesson 1). This lesson is about systems that catch mistakes within minutes: machines that check every change automatically, and colleagues who read it.</p>
 
 <h3>Continuous integration</h3>
-<p><strong>Continuous integration</strong> (CI) means that everyone merges their work into the shared main branch often, at least daily, and that every change is automatically built and tested on a clean machine before it's merged. A CI service (GitHub Actions, GitLab CI and others) watches the repository; on every push or pull request it starts a fresh <strong>virtual machine</strong> (a complete simulated computer, with its own operating system and disk, run as a program on a real server; it has nothing to do with CS 230's virtual memory except the idea of a convincing imitation), so every run begins from the same clean state. It checks out the code, installs the dependencies and runs a <strong>pipeline</strong> of checks: steps run in order, and a failing step stops the rest. (The word is borrowed loosely; CS 230's processor pipeline overlaps its stages on different instructions, while a CI pipeline runs its steps one after another.) The result appears on the pull request as a green tick or a red cross, and a protected main branch accepts only green changes.</p>
+<p><strong>Continuous integration</strong> (CI) means that everyone merges their work into the shared main branch often, at least daily, and that every change is automatically built and tested on a clean machine before it's merged. A CI service (GitHub Actions, GitLab CI and others) watches the repository; on every push or pull request it starts a fresh <strong>virtual machine</strong> (a complete simulated computer, with its own operating system and disk, run as a program on a real server; not the same thing as CS 230's virtual memory, though virtual machines rely on it, as CS 310 Lesson 8 shows), so every run begins from the same clean state. It checks out the code, installs the dependencies and runs a <strong>pipeline</strong> of checks: steps run in order, and a failing step stops the rest. (The word is borrowed loosely; CS 230's processor pipeline overlaps its stages on different instructions, while a CI pipeline runs its steps one after another.) The result appears on the pull request as a green tick or a red cross, and a protected main branch accepts only green changes.</p>
 <p>A pipeline is configured in a file in the repository, usually in YAML. This GitHub Actions workflow runs the checks on every push and pull request:</p>
 <pre data-label=".github/workflows/ci.yml"><code>name: CI
 on: [push, pull_request]
@@ -1104,7 +1105,7 @@ for line, msg in lint(SOURCE):
 # 2 mutable default argument in add_item()
 # 9 bare except: catches every error, even typos and Ctrl-C</code></pre>
 <p><code>ast.walk</code> visits every node in the tree. A <code>FunctionDef</code> node has the function's name, line number and arguments; an <code>ExceptHandler</code> whose <code>type</code> is <code>None</code> is an <code>except:</code> with no exception named. The mutable default is a real trap: the default list is created once, when the function is defined, so every call that omits <code>items</code> appends to the same list. Real linters are this idea with hundreds of rules.</p>
-<p>Static analysis has a fundamental limit. By Rice's theorem, a cousin of the halting problem (no program can decide, for every program and input, whether that program eventually stops; MATH 120's optional history lesson tells how Turing proved it), no program can decide any nontrivial property of what every program does when run. So every analyzer either misses some real bugs or reports some false alarms, and usually both. Good tools are tuned so that warnings are almost always worth reading; a tool that cries wolf gets switched off.</p>
+<p>Static analysis has a fundamental limit. By Rice's theorem, a cousin of the halting problem (no program can decide, for every program and input, whether that program eventually stops; MATH 120's optional history lesson tells the story, and CS 320 Lesson 8 gives the proof), no program can decide any nontrivial property of what every program does when run. So every analyzer either misses some real bugs or reports some false alarms, and usually both. Good tools are tuned so that warnings are almost always worth reading; a tool that cries wolf gets switched off.</p>
 
 <h3>Code review</h3>
 <p>In <strong>code review</strong>, another engineer reads a change before it's merged. Reviews find defects, but studies of review at Microsoft and Google found that their larger benefits are spreading knowledge (at least two people understand every change), keeping the code base consistent, and teaching. At Google, every change is reviewed.</p>
