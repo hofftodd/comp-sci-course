@@ -6,7 +6,7 @@ with quizzes, and ask an AI professor questions in plain language. The lessons i
 the platform notices where students struggle, drafts clearer explanations or questions, and an
 instructor approves each change before students see it.
 
-**Status:** Year 1 (Fall and Spring) is written, including the WRIT 100 elective. Year 2 Fall is written and has had five rounds of student review; Year 2 Spring is written and has had five. Year 3 Fall is written and has had five rounds of student review. Year 3 Spring is written and has had five. Year 4 Fall is written and has had five. Year 4 Spring is written and has had six, so all four years are now on the site. A consistency pass over the whole degree then checked every reference from one course to another (docs/reviews/degree-consistency-audit.md).
+**Status:** Year 1 (Fall and Spring) is written, including the WRIT 100 elective. Year 2 Fall is written and has had six rounds of student review; Year 2 Spring is written and has had six. Year 3 Fall is written and has had five rounds of student review. Year 3 Spring is written and has had five. Year 4 Fall is written and has had six. Year 4 Spring is written and has had seven, so all four years are now on the site. A consistency pass over the whole degree then checked every reference from one course to another (docs/reviews/degree-consistency-audit.md). In December 2026 every Year 2 and Year 4 course gained two optional lessons on history and ethics, like Year 1's; the latest review round in each of those four terms included them, and a second consistency pass re-checked Year 2 Spring, Year 3 Fall and the new lessons (docs/reviews/degree-consistency-audit-2.md).
 
 ## What's in Year 1
 
@@ -33,12 +33,12 @@ instructor approves each change before students see it.
 
 ### Fall
 
-| Course | Credits | Core units | Programming problems |
-|---|---|---|---|
-| CS 201 Data Structures | 4 | 8 | 16 |
-| CS 210 Computer Systems I (C, with Python simulations) | 4 | 8 | 16 |
-| MATH 220 Linear Algebra | 4 | 8 | 11 |
-| MATH 230 Probability and Statistics for Computer Science | 4 | 8 | 10 |
+| Course | Credits | Core units | Programming problems | Optional lessons |
+|---|---|---|---|---|
+| CS 201 Data Structures | 4 | 8 | 16 | Data structures for slow storage · Deletion and the right to be forgotten |
+| CS 210 Computer Systems I (C, with Python simulations) | 4 | 8 | 16 | How IEEE 754 was made · Who pays for memory-unsafe code? |
+| MATH 220 Linear Algebra | 4 | 8 | 11 | Linear algebra meets the computer · When the vectors are people |
+| MATH 230 Probability and Statistics for Computer Science | 4 | 8 | 10 | How the hypothesis test was invented · The replication crisis and A/B tests |
 
 Year 2 Fall is still taught with Python for every auto-graded problem. CS 201 shows Java and C++
 versions of key structures for comparison, and CS 210 teaches C, whose examples were compiled and run
@@ -46,12 +46,12 @@ with GCC; its graded problems simulate the same ideas (bits, floats, memory, a s
 
 ### Spring
 
-| Course | Credits | Core units | Programming problems |
-|---|---|---|---|
-| CS 220 Algorithms I | 4 | 8 | 16 |
-| CS 230 Computer Architecture and Digital Logic | 4 | 8 | 14 |
-| CS 240 Software Engineering I | 4 | 8 | 17 |
-| PHYS 250 Physics II: Electricity and Magnetism with Computation (elective) | 4 | 6 | 12 |
+| Course | Credits | Core units | Programming problems | Optional lessons |
+|---|---|---|---|---|
+| CS 220 Algorithms I | 4 | 8 | 16 | Algorithms before computers · Stable matching and fairness |
+| CS 230 Computer Architecture and Digital Logic | 4 | 8 | 14 | The RISC revolution · The physical cost of hardware |
+| CS 240 Software Engineering I | 4 | 8 | 17 | From waterfall to DevOps · Professional responsibility and the Horizon scandal |
+| PHYS 250 Physics II: Electricity and Magnetism with Computation (elective) | 4 | 6 | 12 | From Faraday to the Atlantic cable · Data centers and the grid |
 
 Year 2 Spring also uses Python for every graded problem. CS 230 shows RISC-V assembly (its encodings were
 checked with an assembler) and simulates gates, adders, state machines and a processor in Python. CS 240's
@@ -95,12 +95,12 @@ attention; CS 380 teaches defensive security with toy cryptography and real-worl
 
 ### Fall
 
-| Course | Credits | Core units | Programming problems |
-|---|---|---|---|
-| CS 410 Distributed Systems | 4 | 8 | 16 |
-| CS 490 Capstone Project I | 4 | 8 | 17 |
-| CS 430 Advanced Algorithms (elective) | 4 | 6 | 14 |
-| CS 470 Deep Learning (elective) | 4 | 6 | 12 |
+| Course | Credits | Core units | Programming problems | Optional lessons |
+|---|---|---|---|---|
+| CS 410 Distributed Systems | 4 | 8 | 16 | Warehouse-scale computers · When the cloud fails together |
+| CS 490 Capstone Project I | 4 | 8 | 17 | From the surgical team to the pull request · Designing with people |
+| CS 430 Advanced Algorithms (elective) | 4 | 6 | 14 | Linear programming from the diet problem to the patent office · Whose cost is in the objective? |
+| CS 470 Deep Learning (elective) | 4 | 6 | 12 | Neural networks' winters and springs · The people and resources behind deep learning |
 
 CS 410 simulates distributed systems deterministically: messages, delays, crashes and partitions
 run under a seeded scheduler, so Raft, quorums, two-phase commit and gossip can be graded in the
@@ -112,11 +112,11 @@ The free elective is chosen from outside the major and isn't part of this site.
 
 ### Spring
 
-| Course | Credits | Core units | Programming problems |
-|---|---|---|---|
-| CS 491 Capstone Project II | 4 | 8 | 16 |
-| CS 480 Ethics, Law and Policy of Computing | 4 | 8 | 16 |
-| CS 450 Formal Methods and Verification (elective) | 4 | 6 | 13 |
+| Course | Credits | Core units | Programming problems | Optional lessons |
+|---|---|---|---|---|
+| CS 491 Capstone Project II | 4 | 8 | 16 | Rescuing HealthCare.gov · After handover |
+| CS 480 Ethics, Law and Policy of Computing | 4 | 8 | 16 | Forty years of computing law · How computing ethics became a field |
+| CS 450 Formal Methods and Verification (elective) | 4 | 6 | 13 | Formal methods at work · What a proof doesn't promise |
 
 CS 491 finishes the capstone begun in CS 490: replanning, usability rounds, load testing, operating with
 SLOs and incident response, maintenance, evaluation with controlled comparisons, and handover. A
