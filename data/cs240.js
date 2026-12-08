@@ -416,6 +416,10 @@ for _ in range(1000):
     assert rle_decode(rle_encode(s)) == s, s
 print(rle_encode("aaabcc"))   # [('a', 3), ('b', 1), ('c', 2)]</code></pre>
 <p>Generating from a small alphabet ("ab") makes repeated characters, and so the interesting cases, likely. The empty string is generated too, a classic edge case. Fixing the seed makes a failure reproducible.</p>
+<p>The <code>random.seed</code>, <code>random.choice</code> and <code>random.randint</code> functions all share one hidden generator for the whole program, so any other code that draws a random number changes the sequence your test sees. A testing tool usually makes its own generator instead: <code>rng = random.Random(seed)</code> creates an independent generator object with the same methods (<code>rng.choice</code>, <code>rng.randint</code>, <code>rng.random</code>), and two objects made with the same seed produce the same sequence, whatever else the program does.</p>
+<pre><code>a, b = random.Random(7), random.Random(7)
+print([a.randint(1, 6) for _ in range(5)])   # [3, 2, 4, 6, 1]
+print([b.randint(1, 6) for _ in range(5)])   # [3, 2, 4, 6, 1]</code></pre>
 
 <h3>Coverage</h3>
 <p><strong>Code coverage</strong> measures which parts of the code the tests ran. <em>Line</em> (statement) coverage counts lines executed; <em>branch</em> coverage counts whether each <code>if</code> went both ways. The <code>coverage.py</code> tool (<code>pytest --cov</code>) reports both. Coverage is useful in one direction only: code that no test runs is certainly not tested, so low coverage points at gaps. High coverage doesn't mean good tests. A test that calls every function and checks nothing has 100% coverage and catches nothing. Teams that set a coverage target as a goal tend to get tests written to hit the number.</p>

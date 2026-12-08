@@ -131,7 +131,7 @@ I recomputed CS 430's claim that, on 1 2 3 4 1 2 5 1 2 3 4 5 with 3 frames, LRU 
 
 ---
 
-## Professor's response
+## Professor's response (items 1 to 13 and the notes)
 
 Each claim was checked against the current course text (`node scripts/dump_course.js`) before editing.
 
@@ -157,3 +157,87 @@ Each claim was checked against the current course text (`node scripts/dump_cours
 - **CS 240's project.** Partly wrong: CS 240's rubric (its policies, shown on the course page but not in the dump) says "Teams: assigned by the instructor", so that part is supported. Nothing says CS 240 gives a specification; its rubric says teams "build and maintain a web service". cs490 pj1 now says CS 240's project "gave you the product to build, a web service, and an instructor-assigned team for one term".
 
 Checks: `node --check` on every edited file, `validate_content.js` (all good), the problem checks (407 problems, 0 found), `test_dump_course.js` (all passed) and `lesson_time.js --long` (0 lessons over 100 minutes).
+
+---
+
+## Degree audit: the new optional lessons
+
+I audited the 30 new optional lessons, two at the end of each of cs201, cs210, math220, math230, cs220, cs230, cs240, phys250, cs410, cs490, cs430, cs470, cs491, cs480 and cs450. I dumped all 33 courses to /tmp/auditopt/ and checked each lesson against the six criteria in the brief. For criterion 1, I opened the cited place for every lesson, sidebar and optional-lesson reference (about 170 of them) and compared it with the claim. For criterion 2, I searched every dump for each person, event, law and number a lesson names. For criteria 3 and 4, I checked whether earlier courses already tell the same story or introduce the term. For criterion 5, I checked each quiz against the lesson text. For criterion 6, I compared the lessons the brief named as likely overlaps: data-center energy in PHYS 250, CS 230 and CS 470, and the Software Engineering Code in CS 240 and CS 480. I re-ran the lessons' numbers and code:
+- the cable simulation (41.6 / 159.0 / 621.1);
+- the barrier-method table;
+- Braess's coordinated optimum (500 / 1,750 / 1,750 drivers, 64.7 minutes average, ratio 1.24);
+- the condition number of [[0.0001, 1], [1, 1]] (2.62);
+- the interval-analysis output;
+- the arithmetic behind the quizzes (tea test 17/70, base rates 47% and 36%, 438 GWh, PUE, law of squares, gcd(89, 55)).
+
+All of them match. The Software Engineering Code is consistent between CS 240 and CS 480. I found 8 problems. Most are small: 2 wrong or inaccurate references, 3 contradictions or tensions with other lessons, 2 duplications between new lessons, and 1 tool that is never taught. No repository files were edited.
+
+14. **Wrong reference (Ørsted)**
+    - **Where:** phys250, optional lesson telegraph, section 1 "Wires that carry messages".
+    - **Quote:** "Once Ørsted had shown that a current deflects a compass needle (Lesson 5)"
+    - **Problem:** The compass experiment is told in Lesson 4 (Magnetism), not Lesson 5. Lesson 5 only says that Ørsted showed currents make magnetic fields, and never mentions a compass.
+    - **Evidence:** phys250 Lesson 4 (em4) opens: "In 1820 Hans Christian Ørsted noticed that a current in a wire deflected a nearby compass needle: magnetism and electricity are connected." Lesson 5 (em5) has only "Ørsted showed that currents make magnetic fields. Michael Faraday spent years looking for the reverse…".
+    - **Fix target:** data/phys250.js. Change "(Lesson 5)" to "(Lesson 4)".
+
+15. **Wrong recap (S3 "cells")**
+    - **Where:** cs410, optional lesson cloudrisk, the paragraph after "Three recent failures".
+    - **Quote:** "Another is the "cells" of the S3 sidebar: divide a service into independent copies so that one failure has a limited blast radius."
+    - **Problem:** The S3 sidebar describes cells as smaller partitions of a subsystem, not as copies. In this course "copies" means replicas (Lesson 3), which is a different idea from partitioning (Lesson 6).
+    - **Evidence:** cs410 Lesson 8, "[SIDEBAR practice: The S3 outage of 2017]": "work was prioritized to break the index subsystem into smaller partitions, which Amazon calls cells, so that a failure affects less and a restart is faster."
+    - **Fix target:** data/cs410.js. Change to "divide a service into independent partitions (cells) so that one failure has a limited blast radius."
+
+16. **Duplication between new lessons (data-center electricity figures)**
+    - **Where:** cs470, optional lesson dlpeople, section 3 "Compute, energy and who can take part".
+    - **Quote:** "The International Energy Agency (IEA) estimated that data centres used about 415 TWh of electricity in 2024, about 1.5% of the world's total, and projected about 945 TWh by 2030, with AI the largest driver."
+    - **Problem:** The same IEA figures are already given, with the same wording, in PHYS 250's optional lesson (Year 2), and the 1.5% figure is also in CS 100 Lesson 5. CS 470 presents them as new and doesn't point back. PHYS 250's version also has newer information (2025 growth of 17%, LBNL's US figures), so a student who took both sees the same numbers twice with no link between them.
+    - **Evidence:** phys250 optional lesson gridethics: "The International Energy Agency (IEA) estimated in April 2025 that data centers used about 415 terawatt-hours (TWh) in 2024, about 1.5% of the world's electricity, and projected about 945 TWh by 2030, with AI the main driver." cs100 Lesson 5: "The International Energy Agency estimated that data centers used about 1.5% of the world's electricity in 2024". gridethics does point to CS 230's lesson, but neither CS 230 nor CS 470 points to gridethics.
+    - **Fix target:** data/cs470.js. Add "(PHYS 250's optional lesson on data centers and the grid gave these figures and what the demand does to power grids)", or cut the sentence down to a pointer plus the Epoch AI material, which is new.
+
+17. **Possible contradiction between new lessons (how much of the footprint comes from electricity)**
+    - **Where:** cs470, optional lesson dlpeople, section 3, compared with cs230, optional lesson hwethics, "Embodied and operational costs".
+    - **Quote (CS 470):** "Electricity is a small part of the money but not of the environmental footprint"
+    - **Quote (CS 230):** "'Chasing Carbon', argued that this success has shifted the balance: for phones and for data-center equipment alike, most of the carbon footprint now comes from manufacturing and infrastructure, not from use."
+    - **Problem:** A student who took CS 230 learned that for data-center equipment, most of the footprint now comes from manufacturing rather than electricity. CS 470 implies the opposite and doesn't mention embodied carbon. The two claims can be reconciled (it depends on how clean the grid is and how heavily the hardware is used, as CS 230's own "Replace or keep?" bullet says), but neither lesson does it.
+    - **Evidence:** CS 230 Q1: "where does most of a phone's carbon footprint now come from? … ans: Manufacturing and infrastructure". CS 470 Lesson 6 computes a training run's footprint from electricity alone ("605 MWh and about 242 tonnes of CO₂").
+    - **Fix target:** data/cs470.js. Qualify the sentence, for example "Electricity is a small part of the money but can be a large part of the footprint, depending on the grid; the hardware's manufacture adds embodied carbon too (CS 230's optional lesson on the physical cost of hardware)."
+
+18. **Contradiction with a core lesson (when to ask about ethics review)**
+    - **Where:** cs490, optional lesson codesign, section "Is your usability test "research"?"
+    - **Quote:** "Rules differ between universities and countries, so ask your instructor before you start, not after."
+    - **Problem:** CS 490 Lesson 7 gives a different time: before publishing. The optional lesson's advice is the correct one, since ethics approval has to come before data collection, and CS 491 Lesson 2 also says approval comes before the pilot. So the core lesson is the weaker of the two, and the optional lesson contradicts it without saying so.
+    - **Evidence:** cs490 Lesson 7 (pj7): "Usability testing to improve your own product is usually not research, but check with the instructor before you publish results." cs491 Lesson 2: "research ethics approval (CS 490 Lesson 7) before the pilot study, with the consent form, data plan and retention period approved in advance."
+    - **Fix target:** data/cs490.js, Lesson 7. Change to "check with the instructor before you collect any data you might publish", so that the core lesson and the optional lesson agree.
+
+19. **A tool the student hasn't met (two-variable Newton's method)**
+    - **Where:** cs430, optional lesson lphist, section 3, the barrier-method example.
+    - **Quote:** "each time with Newton's method (MATH 130 used it in one variable; here it runs in two) started from the previous answer"
+    - **Problem:** No course in the degree teaches Newton's method in more than one variable: no Hessian, and no step that solves a linear system. MATH 130 Lesson 9 covers only the one-variable root-finding version. A student can't see how the table was produced, or reproduce it. (I checked the table by running two-variable Newton, and it is correct.)
+    - **Evidence:** Searched every dump for "Hessian" and for multivariable Newton and found nothing. The only Newton's method section is MATH 130 Lesson 9, "Newton's method on the curve y = x squared minus 2".
+    - **Fix target:** data/cs430.js. Add one sentence: "in two variables, each step solves a 2 × 2 linear system built from the second partial derivatives (MATH 220 Lesson 2's elimination)", or say only that a standard minimizer was used for each μ.
+
+20. **Contradiction with a core sidebar (MATLAB)**
+    - **Where:** math220, optional lesson lahist, section 3.
+    - **Quote:** "He wrote a simple interactive matrix calculator to call them and named it MATLAB… In 1984 Jack Little rewrote and extended it for the new IBM PC"
+    - **Problem:** MATH 130's sidebar dates MATLAB to 1984 and credits that version with making matrix computation interactive. MATH 220 says the original, earlier MATLAB was already interactive, and that 1984 was a rewrite. The lesson never dates Moler's first version, so the student has no way to reconcile the two. (From general knowledge rather than the course text, Moler's first version dates to the late 1970s.)
+    - **Evidence:** math130 Lesson 8 (u5), "[SIDEBAR lang: Languages built for numbers]": "MATLAB (1984) made matrix computation interactive."
+    - **Fix target:** data/math130.js. Change to "MATLAB (late 1970s; sold commercially from 1984) made matrix computation interactive". Alternatively, add the first version's date to lahist and note the commercial release.
+
+21. **Duplication between new lessons ("externality")**
+    - **Where:** cs430, optional lesson objectives, introduction.
+    - **Quote:** "Economists call a cost that falls on someone outside a decision an externality."
+    - **Problem:** CS 210's optional lesson memsafety (Year 2) already introduced the term, with its own key-term entry and the same pollution-style explanation. CS 430 presents it as new, and also adds its own key-term entry. This is minor, but it is an unacknowledged repeat between two new lessons.
+    - **Evidence:** cs210 optional lesson memsafety: "Economists call a cost that falls on people outside a decision an externality. Pollution is the classic example…", and its key term "Externality: A cost (or benefit) of a decision that falls on people who did not make it."
+    - **Fix target:** data/cs430.js. Change to "…an externality (CS 210's optional lesson on memory-unsafe code used the idea)."
+
+## Professor's response (items 14 to 21)
+
+Items 14 to 19 and 21 were fixed by the professors revising Year 2 Spring and Year 4 Fall in the same round; item 20 was fixed directly.
+
+14. PHYS 250 telegraph: "(Lesson 5)" is now "(Lesson 4)", where Ørsted's compass experiment is told.
+15. CS 410 cloudrisk: cells are now "independent partitions (cells), each serving part of the data or the customers", not copies.
+16. CS 470 dlpeople: the IEA figures now point back to PHYS 250's optional lesson on data centers and the grid, and the 1.5% to CS 100 Lesson 5.
+17. CS 470 dlpeople: electricity "can be a large part of the environmental footprint, depending on how clean the grid is", and the paragraph adds embodied carbon from manufacturing, with a pointer to CS 230's optional lesson on the physical cost of hardware.
+18. CS 490 Lesson 7 now says "check with the instructor before you collect any data you might publish", which agrees with the codesign lesson and CS 491 Lesson 2.
+19. CS 430 lphist: each Newton step is now explained as solving a 2 × 2 linear system built from the second partial derivatives, by MATH 220 Lesson 2's elimination. The μ table was re-run and matches.
+20. MATH 130's sidebar now reads "MATLAB (written by Cleve Moler in the late 1970s and sold commercially from 1984) made matrix computation interactive", and MATH 220 lahist now dates Moler's first version to the late 1970s.
+21. CS 430 objectives: the externality sentence now credits CS 210's optional lesson on memory-unsafe code.
