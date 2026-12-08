@@ -825,3 +825,126 @@ CSA.addAsides("math230", {
     { kind: "history", title: "Galton and regression", html: `<p>Francis Galton, a cousin of Charles Darwin, measured the heights of hundreds of parents and their adult children and, in an 1886 paper, described their "regression towards mediocrity". He also developed early forms of the correlation coefficient. Galton coined the word "eugenics" and promoted it, and his statistical work was built in part to serve it. The methods outlived their origin, and some universities have since renamed buildings and positions that honored him: a reminder that tools and the purposes they serve should be judged separately.</p>` }
   ]
 });
+
+CSA.addOptional("math230", [
+  {
+    id: "testhist",
+    kind: "history",
+    title: "Student, Fisher, Neyman and Pearson: how the hypothesis test was invented",
+    minutes: 50,
+    summary: "A brewer with small samples, an agricultural statistician with a cup of tea, and two rivals who wanted rules for decisions. Where p-values, 0.05, randomization and type I and II errors came from, and why today's tests mix two philosophies.",
+    notes: `
+<p><a href="#c-math230-ps6">Lesson 6</a> mentioned that William Gosset, a chemist at the Guinness brewery, worked out the <em>t</em> distribution in 1908. <a href="#c-math230-ps7">Lesson 7</a> taught the logic of a test: a null hypothesis, a p-value, the 0.05 convention, two kinds of error and power. Those ideas did not arrive together. They came from different people with different goals, between 1908 and 1933, and the people disagreed sharply. Knowing the history explains why the textbook procedure can feel like two procedures stitched together.</p>
+
+<h3>1. A brewer's small samples (1908)</h3>
+<p>Guinness employed scientists to improve its beer, and their experiments, on varieties of barley or batches of hops, often had only a handful of measurements. The large-sample methods of the day used the sample standard deviation <em>s</em> as if it were the true σ, which, as Lesson 6 explained, makes intervals too narrow when <em>n</em> is small. Gosset worked out the right distribution for (<em>x̄</em> − μ)/(<em>s</em>/√<em>n</em>) and published it in 1908 in "The Probable Error of a Mean", in the journal <em>Biometrika</em>, edited by Karl Pearson.</p>
+<p>He signed it "Student". Guinness restricted what its staff could publish, to protect its trade secrets. According to the economist Stephen Ziliak's work in the Guinness archives, the company allowed its scientists to publish on condition that they did not mention beer, Guinness or their own surname. Gosset published most of his papers under the pseudonym, and the distribution is still called "Student's <em>t</em>".</p>
+
+<h3>2. Fisher: significance and randomization (1919–1935)</h3>
+<p>Ronald Fisher worked from 1919 to 1933 at Rothamsted, an agricultural research station in England, analyzing decades of crop experiments. His book <em>Statistical Methods for Research Workers</em> (1925) put tests into the hands of working scientists. It included tables for several distributions, among them Student's, which Gosset recomputed at Fisher's suggestion in terms of <em>n</em> − 1, now called the degrees of freedom. Because these distributions are not all normal, Fisher defined significance by tail probabilities instead of by a number of standard deviations. Computing an exact tail probability by hand was laborious, so tables gave the cut-off values at a few chosen levels, such as 5% and 1%.</p>
+<p>Where did 5% come from? In a 1926 paper, "The Arrangement of Field Experiments", Fisher reasoned that a result which chance would produce only once in twenty trials was at the "verge of significance". He added that anyone who found one in twenty not convincing enough could draw the line at one in fifty, or one in a hundred. He meant it as a convenient guide to be combined with judgment and with repeated experiments, not a fixed rule. For Fisher, a small p-value was evidence against the null hypothesis; a null hypothesis could be disproved but never proved.</p>
+<p>Fisher's other great contribution was <strong>randomization</strong>: assigning treatments to plots, or people, by chance, so that no hidden factor can line up with the treatment. His book <em>The Design of Experiments</em> (1935) opens with a famous example. A colleague, the biologist Muriel Bristol, claimed she could tell by taste whether milk or tea had been poured into the cup first. Fisher's test: prepare eight cups, four of each kind, and present them in random order; she must pick out the four milk-first cups. There are C(8, 4) = 70 ways to choose four cups of eight, so someone merely guessing picks exactly the right four with probability 1/70 ≈ 0.014. Getting at least three of the four right is far easier by chance: choosing three of the four milk-first cups and one of the four tea-first cups gives C(4, 3) × C(4, 1) = 16 ways to get exactly three right, plus the 1 way to get all four, so 17/70 ≈ 0.24. So only a perfect score would count as significant. This is an exact permutation test, the method of Lesson 7 with every relabelling counted instead of sampled. According to a later account, she identified all eight cups correctly.</p>
+
+<h3>3. Neyman and Pearson: decisions and their errors (1928–1933)</h3>
+<p>Jerzy Neyman, a Polish mathematician then working in Warsaw, and Egon Pearson of University College London, Karl Pearson's son, asked a different question. Fisher's p-value measured evidence, but it did not say how to choose a test statistic. They argued that a test is a rule for deciding between two hypotheses, and that such a rule can go wrong in two ways. In 1928 they described these "two sources of error", and they soon named them errors of the first and second kind: today's type I and type II errors (Lesson 7).</p>
+<p>Their 1933 paper, "On the Problem of the Most Efficient Tests of Statistical Hypotheses", gave a recipe. Fix in advance the probability α of a type I error. Then, among all tests with that α, choose the one with the greatest <strong>power</strong>, the smallest chance of a type II error. Their result, the <strong>Neyman–Pearson lemma</strong>, says that for two simple hypotheses (each of which fixes the distribution of the data completely) the most powerful test rejects when the ratio of the data's probability under one hypothesis to its probability under the other is large enough. In this view, α is a long-run promise: if you use this rule over many experiments, you will wrongly reject a true null hypothesis in about a fraction α of them.</p>
+<p>Fisher refereed the 1933 paper for the Royal Society in 1932, recommended it for publication and called it a considerable advance. Good relations did not last. Fisher came to reject the idea that science is a series of accept-or-reject decisions with long-run error rates, and Neyman rejected Fisher's view of p-values as evidence. Neyman later described a dispute with Fisher that lasted a quarter of a century.</p>
+
+<h3>4. The hybrid we use today</h3>
+<p>The procedure in Lesson 7 combines both schools. Choosing α = 0.05 in advance, thinking about type I and type II errors, and planning the sample size for 80% power are Neyman and Pearson. Reporting the p-value itself, and reading a smaller one as stronger evidence, is Fisher. Neither side would have fully approved of the mixture, and statisticians have argued that it causes some of the misreadings that Lesson 7 warns about, such as treating 0.05 as a bright line, or treating p as the probability that the null hypothesis is true. The American Statistical Association's 2016 statement on p-values (Lesson 7) was a response to exactly those habits.</p>
+
+<p class="note"><strong>Why it matters:</strong> when you run an A/B test, you are using Gosset's distribution, Fisher's randomization and p-values, and Neyman and Pearson's error rates and power all at once. Knowing which idea is which helps you say what your result does and does not show.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Guinness let Gosset publish only under a pseudonym. What do companies gain and lose by letting their researchers publish methods?</li>
+  <li>Fisher suggested 5% as a convenient line and said others might choose 2% or 1%. Why do you think 5% became a nearly universal rule?</li>
+  <li>For a company deciding whether to ship a new checkout page, is Fisher's "evidence" view or Neyman and Pearson's "decision" view a better fit? What about a scientist testing a new theory?</li>
+</ol>
+`,
+    terms: [
+      ["Student's t distribution", "Gosset's 1908 distribution of (x̄ − μ)/(s/√n) for normal data, published under the name \"Student\"."],
+      ["Randomization", "Assigning treatments by chance, so that no hidden factor can systematically line up with the treatment."],
+      ["Significance level", "The threshold α chosen before a test; Fisher suggested 5% as a convenient guide, and Neyman and Pearson made it a long-run error rate."],
+      ["Neyman–Pearson lemma", "For two simple hypotheses, the most powerful test at a given α rejects when the ratio of the data's probabilities under them is large enough."]
+    ],
+    quiz: [
+      { q: "Why did Gosset publish as \"Student\"?", choices: ["He was still a student", "Guinness restricted what its scientists could publish under their own names", "Biometrika required pseudonyms", "He disagreed with Karl Pearson"], answer: 1, why: "Guinness allowed publication on conditions that included not using the author's surname." },
+      { q: "In Fisher's tea test, with eight cups (four milk-first), what is the chance that someone guessing picks exactly the right four?", choices: ["1/8", "1/16", "1/70", "1/256"], answer: 2, why: "There are C(8, 4) = 70 equally likely ways to choose four cups, and only one is right." },
+      { q: "In the same test, why didn't three right out of four count as significant?", choices: ["Three right is impossible by guessing", "Guessing gets at least three right with probability 17/70, about 0.24", "Fisher only counted even numbers", "The test had no null hypothesis"], answer: 1, why: "16 ways give exactly three right and 1 gives all four, so a result that good happens by chance about a quarter of the time." },
+      { q: "Which idea comes from Neyman and Pearson rather than Fisher?", choices: ["Randomizing treatments", "The p-value as a measure of evidence", "Fixing α in advance and choosing the test with the greatest power", "The t distribution"], answer: 2, why: "They framed a test as a decision rule with two kinds of error, and sought the most powerful rule at a fixed α." }
+    ],
+    sources: ["gossetbio", "fisher25", "np33", "fisherref", "openintro"]
+  },
+  {
+    id: "replication",
+    kind: "ethics",
+    title: "The replication crisis, and what it means for A/B tests",
+    minutes: 55,
+    summary: "In the 2010s, large projects found that many published findings didn't hold up. How flexible analysis and publication incentives produced false positives, what preregistration changed, and why the same traps await every company that runs A/B tests.",
+    notes: `
+<p><a href="#c-math230-ps7">Lesson 7</a> ended with a list of ways p-values go wrong: multiple comparisons, peeking, p-hacking and confusing significance with importance. It said such practices contributed to the "replication crisis" of the 2010s. This lesson tells that story and its reforms, and asks what it means for anyone who analyzes experiments, including in industry. A <strong>replication</strong> is a repeat of a study, ideally by independent researchers following the same method, to see whether the result holds.</p>
+
+<h3>The alarms</h3>
+<p>In 2005 the physician and researcher John Ioannidis published an essay with a deliberately provocative title, "Why Most Published Research Findings Are False". Using a simple probability model, he argued that when studies are small, effects are small and researchers have a lot of flexibility in their analysis, a large share of statistically significant findings will be false positives.</p>
+<p>In 2011 two events made the argument concrete. A leading psychology journal published nine experiments by the respected psychologist Daryl Bem, reporting evidence for precognition: that future events could influence people's responses now. The methods were standard for the field, which made many readers ask what else those methods could "prove". The same year, Joseph Simmons, Leif Nelson and Uri Simonsohn published "False-Positive Psychology". In one real experiment, 20 undergraduates listened to either the Beatles song "When I'm Sixty-Four" or a control song. After an analysis that, among other choices, adjusted for each participant's father's age, the listeners to "When I'm Sixty-Four" were nearly a year and a half <em>younger</em> (p = .040). The point was that this is impossible. The result came from undisclosed flexibility: which measures to report, when to stop collecting data, which variables to adjust for. The authors called these choices <strong>researcher degrees of freedom</strong>, and their simulations showed that combining a few of them raises the false-positive rate far above the nominal 5%.</p>
+
+<h3>Measuring the problem</h3>
+<ul>
+  <li><strong>Cancer biology (2012).</strong> C. Glenn Begley and Lee Ellis reported that scientists at the drug company Amgen had tried to reproduce the core findings of 53 "landmark" studies in preclinical cancer research (laboratory and animal studies done before any testing in people) before building drug programs on them. They succeeded in only 6.</li>
+  <li><strong>Psychology (2015).</strong> The Open Science Collaboration, a team of hundreds of researchers, repeated 100 studies published in three psychology journals. Of the originals, 97% had reported significant results; of the replications, 36% did. On average, the effects in the replications were about half the size of the original effects.</li>
+</ul>
+<p>A failed replication does not prove the original finding false. The second study may differ in its participants or procedure, or may itself be unlucky. How large the problem is varies by field, and is still debated. Few dispute, though, that the published record contained far more false or exaggerated findings than a 5% significance level suggests.</p>
+
+<h3>Why it happens: base rates and incentives</h3>
+<p>Lesson 1's Bayes' rule explains much of it. Suppose a field tests 1,000 hypotheses, of which 10% are true, with α = 0.05 and power 0.5 (not unusual for small studies). Then:</p>
+<ul>
+  <li>Of the 100 true hypotheses, about 0.5 × 100 = 50 give significant results.</li>
+  <li>Of the 900 false ones, about 0.05 × 900 = 45 give significant results anyway.</li>
+</ul>
+<p>So of the 95 significant results, 45, or about 47%, are false positives, even with no p-hacking at all. With power 0.8, the 50 becomes 80, and the share falls to 45/125 = 36%. Flexible analysis raises the effective α above 0.05 and makes it worse.</p>
+<p>Two more forces add to this. <strong>Publication bias</strong>: journals have preferred significant, surprising results, so non-significant studies end up unpublished in a "file drawer", and the published record overstates how often effects are found. The <strong>winner's curse</strong>: in a small study, an estimate passes the significance bar only if it happens to come out large, so published estimates of effects that are real tend to be too big. That is one reason replication effects came out about half as large. Behind both are incentives. Careers, grants and promotions have rewarded new positive findings, not careful null results or replications.</p>
+
+<h3>Reforms</h3>
+<ul>
+  <li><strong>Preregistration.</strong> Before collecting data, write down the hypotheses, the sample size, the outcome measures and the analysis plan, and post them in a public, time-stamped registry. Medicine had already moved this way for clinical trials: the International Committee of Medical Journal Editors announced in 2004 that its journals would consider a trial only if it had been registered in a public registry before patients were enrolled, for trials starting after 1 July 2005.</li>
+  <li><strong>Registered reports.</strong> Launched at the journal <em>Cortex</em> in 2013 and now offered by hundreds of journals. Reviewers judge the question and the methods <em>before</em> the results exist, and the journal commits to publish whatever the results turn out to be. That removes the reward for a significant result.</li>
+  <li><strong>Openness and size.</strong> Sharing data and code so others can check analyses, larger samples with power calculated in advance (Lesson 7), and funding replications.</li>
+</ul>
+<p>Not everyone welcomes every reform. Critics worry that preregistration discourages exploration, which is how many discoveries begin. The usual answer is not to forbid exploration but to label it: an exploratory finding is a hypothesis for the next, preregistered study, not a conclusion.</p>
+
+<h3>The same traps in industry</h3>
+<p>An A/B test is the same statistical procedure, run at enormous scale. Large technology companies run thousands of experiments a year, and each one has its own researcher degrees of freedom: which of dozens of metrics to look at, which user segments to examine afterwards, when to stop, how to handle outliers. Teams rewarded for "wins" face the business version of publication bias. Experienced practitioners repeat a rule of thumb called <strong>Twyman's law</strong>: a figure that looks interesting or unusual is usually wrong. The standard practices are the industrial version of the reforms above: choose one primary metric in advance, fix the sample size or use a method designed for sequential looks (Lesson 7's peeking), rerun surprising wins before trusting them, and check whether the shipped "wins" actually add up in the company's long-run numbers.</p>
+<p>The sidebar "Experiments on users" in Lesson 7 asked about duty to the people in the experiment. This lesson's question is about honesty: to your colleagues, who will make decisions from your analysis, and to yourself.</p>
+
+<h3>Reasonable positions</h3>
+<ul>
+  <li><em>p-hacking is misconduct</em>: presenting a result as a test of a hypothesis when the hypothesis was chosen after seeing the data misleads readers, whatever the intent.</li>
+  <li><em>It is mostly a systems problem</em>: most researchers who p-hacked did not know they were doing anything wrong, and fixing incentives and training will do more than blaming individuals.</li>
+  <li><em>In business, speed can justify looser standards</em>, as long as decisions are cheap to reverse and the uncertainty is reported honestly. Others answer that many small false wins add up to a product that is worse than everyone believes.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Your manager asks you to "find something positive" in an A/B test that showed no significant effect on its main metric. What would you do, and what would you say?</li>
+  <li>Using the base-rate calculation above, what happens to the share of false positives if only 1% of tested ideas are real improvements? What does that suggest for a team testing many small ideas?</li>
+  <li>Should preregistration be required for A/B tests that affect important decisions, such as prices or medical apps? What would it cost?</li>
+  <li>Who is most responsible for the replication crisis: individual researchers, journals, universities or funders?</li>
+</ol>
+`,
+    terms: [
+      ["Replication", "Repeating a study, ideally independently and with the same method, to see whether its result holds."],
+      ["Researcher degrees of freedom", "The many choices in collecting and analyzing data which, when made after seeing the data, inflate the false-positive rate."],
+      ["Preregistration", "Publicly recording hypotheses, sample size and analysis plan before collecting data."],
+      ["Publication bias", "The tendency for significant results to be published and non-significant ones not, which distorts the published record."],
+      ["Winner's curse", "Effects that pass a significance threshold in small studies tend to be overestimated."]
+    ],
+    quiz: [
+      { q: "In the Open Science Collaboration's 2015 project, about what share of replications produced significant results?", choices: ["97%", "68%", "36%", "5%"], answer: 2, why: "97% of the original studies had been significant; only 36% of the replications were." },
+      { q: "A field tests hypotheses of which 10% are true, with α = 0.05 and power 0.5. About what fraction of significant results are false positives?", choices: ["5%", "About 25%", "About 47%", "About 90%"], answer: 2, why: "Per 1,000 hypotheses: 50 true positives and 45 false positives, and 45/95 ≈ 0.47." },
+      { q: "What does preregistration require?", choices: ["Publishing all raw data before analysis", "Recording hypotheses, sample size and analysis plan publicly before collecting data", "Getting approval from a government agency", "Running every study twice"], answer: 1, why: "Committing in advance removes the freedom to choose the analysis after seeing the results." },
+      { q: "An analyst checks 30 metrics in an A/B test and reports only the one with p = 0.03. What is the best next step?", choices: ["Ship the change", "Treat it as a lead and rerun the test with that metric chosen in advance", "Lower α to 0.03", "Report the p-value as the probability the effect is real"], answer: 1, why: "With 30 metrics, one p below 0.05 is likely by chance (Lesson 7's multiple comparisons). A new test with a pre-specified metric checks it honestly." }
+    ],
+    sources: ["osc15", "simmons11", "cosrr", "asa16", "kohavi20"]
+  }
+]);

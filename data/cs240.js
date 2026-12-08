@@ -1356,3 +1356,125 @@ CSA.addAsides("cs240", {
     { kind: "history", title: "The 2017 Equifax breach", html: `<p>In 2017 attackers stole personal data, including national identification numbers, of about 147 million people from Equifax, a credit-reporting company. They entered through a known vulnerability in Apache Struts, an open-source web framework. A fix had been published two months earlier, but Equifax hadn't applied it to that system, partly because nobody had a complete list of where Struts was used. Many failures had to line up: unpatched software, an expired certificate that blinded a monitoring tool for months (a <em>certificate</em> is the signed file that lets a system take part in encrypted connections; once it expired, the tool could no longer decrypt and inspect the network traffic, so the stolen data left unseen), and internal systems that let the attackers move from one database to the next. Most breaches look like this: not a brilliant attack, but known weaknesses left in place, which is why dependency tracking, patching, least privilege and defense in depth matter.</p>` }
   ]
 });
+
+CSA.addOptional("cs240", [
+  {
+    id: "processhist",
+    kind: "history",
+    title: "From waterfall to DevOps: what Royce actually wrote",
+    minutes: 45,
+    summary: "The 1970 paper that is blamed for the waterfall model and argued against it, how a defense standard made the sequence official, and how iterative methods, the Agile Manifesto and DevOps shortened the loop from idea to users.",
+    notes: `
+<p><a href="#c-cs240-se1">Lesson 1</a> described waterfall, iterative and agile processes, and its sidebar told how the 1968 NATO conference named "software engineering". This lesson follows what happened next: how the idea of a single, orderly sequence of phases became official, why it was criticized from the start, and how the industry moved, over forty years, to releasing many times a day.</p>
+
+<h3>1. The paper that defined waterfall</h3>
+<p>The idea of building software in phases is older than the name. A 1956 paper by Herbert Benington had already described development as a sequence of stages. But the paper usually credited with the waterfall model is Winston Royce's "Managing the Development of Large Software Systems", given at a conference in 1970. Royce drew the now-familiar diagram: stages from requirements through design and coding to testing and operations, each flowing down to the next like steps of a waterfall.</p>
+<p>Then he wrote: "I believe in this concept, but the implementation described above is risky and invites failure." His reason was the one Lesson 1 gave: testing comes at the end, so a design flaw discovered in testing can force a redesign of everything, when the schedule and budget are nearly spent. The rest of the paper proposed fixes. The most striking was to "do it twice": build a first, pilot version of the system to learn where the hard problems are, and only then build the version to deliver. He also proposed going back to earlier stages as problems were found, rather than passing through each stage once. In other words, the paper that is blamed for the waterfall model argued that the simple version of it doesn't work, and recommended iteration.</p>
+<p>Royce's paper never uses the word "waterfall". The earliest use of the word for his model that historians have found is in a 1976 paper by Bell and Thayer. In 1987 Barry Boehm, a leading researcher on software cost, wrote that Royce's paper was "generally considered" the one that defined the stagewise waterfall model. The diagram was remembered; the warning and the fixes that followed it were not.</p>
+
+<h3>2. Waterfall becomes official</h3>
+<p>One reason the simple sequence appealed to large organizations is that it fitted how they bought things: a contract for each phase, a document to approve at the end of it, and a clear point at which to pay. In June 1985 the US Department of Defense published a software standard, DOD-STD-2167, for its contractors. Critics said it favored the waterfall model: its formal reviews and audits pushed teams to document everything before writing code. In 1994 it was replaced by MIL-STD-498, which explicitly allowed development in incremental "builds", with iteration inside each.</p>
+<p>Meanwhile iterative development had never gone away. In a 2003 history, Craig Larman and Victor Basili showed that iterative and incremental practices dated back to the mid-1950s, and had been a common alternative to the single-pass approach all along.</p>
+
+<h3>3. The Agile Manifesto</h3>
+<p>Through the 1990s several "lightweight" methods grew up in reaction to heavy, document-driven processes, among them Scrum, Extreme Programming (XP), DSDM, Crystal and Feature-Driven Development. XP, developed by Kent Beck, took practices that worked and pushed them to the extreme: if code review is good, review all the time (pair programming); if testing is good, write the tests first; if integration is good, integrate many times a day. Several of this course's practices (test-first development, continuous integration, refactoring) were popularized by XP.</p>
+<p>In February 2001, seventeen people from these different methods met for three days at the Snowbird ski resort in Utah to look for common ground. They agreed on the word "agile" and on the Manifesto for Agile Software Development, whose four values Lesson 1 quoted. They also wrote twelve principles, one of which asks teams to deliver working software frequently, every few weeks to few months, and the more often the better. The manifesto described values, not a process, which is one reason it spread: teams could adopt it while keeping their own methods. It is also why, as Lesson 1 warned, it could be adopted in name only.</p>
+
+<h3>4. DevOps: from weeks to minutes</h3>
+<p>Agile shortened the loop between developers and customers, but a gap remained between the developers who wrote software and the <em>operations</em> staff who ran it in production. Developers were rewarded for change, operations staff for stability, and releases were handed over the wall between them, rarely and painfully.</p>
+<p>In June 2009, at the O'Reilly Velocity conference, John Allspaw and Paul Hammond of the photo-sharing site Flickr gave a talk about how Flickr's developers and operations staff worked together to deploy changes more than ten times a day. That number surprised many listeners. Their point was that small, frequent changes, automated deployment, shared tools and shared responsibility made each release <em>less</em> risky, not more. Patrick Debois, who had been working with Andrew Shafer on "agile system administration", followed the talk and organized a conference in Ghent in October 2009, which he called DevOpsDays. The short form, DevOps, became the name of the movement.</p>
+<p>DevOps is less a process than a set of practices you have already met in this course: continuous integration and continuous deployment with automated pipelines (<a href="#c-cs240-se7">Lesson 7</a>), and monitoring, service-level objectives and blameless postmortems (<a href="#c-cs240-se8">Lesson 8</a>). A research program called DORA (DevOps Research and Assessment) later measured delivery performance with four metrics, now widely used: how often a team deploys, how long a change takes to reach production, what fraction of changes cause a failure, and how long it takes to restore service after one. The first two measure speed and the last two stability. Measuring both together guards against going fast by breaking things, and against being safe by never changing anything.</p>
+
+<h3>5. The same lesson, four times</h3>
+<p>Royce in 1970, iterative developers through the 1980s, the agile authors in 2001 and DevOps in 2009 reached the same conclusion: find out early whether you are wrong. Each generation shortened the loop, from a pilot system to sprints of a few weeks to a deployment pipeline that runs in minutes. Waterfall-like, plan-driven processes have not disappeared. They remain common where requirements are fixed by regulation or contract, or where a release is physically hard to change, such as software burned into a spacecraft. Choosing a process is still an engineering decision about where the risks lie.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Why might Royce's first diagram have been remembered and his warnings forgotten? What does that suggest about how to write a technical document that people will skim?</li>
+  <li>For what kinds of software is deploying ten times a day impossible or unwise? What would you do instead to get early feedback?</li>
+  <li>The DORA metrics are easy to game (for example, by splitting one change into many tiny deploys). How would you use them without encouraging that?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> process names come and go, and each new one is often sold as a break with the past. Knowing the history lets you see the same few ideas underneath, and judge a new method by whether it shortens feedback loops, not by its vocabulary.</p>
+`,
+    terms: [
+      ["Waterfall model", "A process in which requirements, design, coding and testing happen once each, in sequence; usually traced to Royce (1970), who warned against its simple form."],
+      ["Iterative and incremental development", "Building and delivering a system in a series of small, complete cycles, each adding to and correcting the last."],
+      ["Extreme Programming (XP)", "An agile method that pushes good practices to the limit: pair programming, test-first development, continuous integration and frequent small releases."],
+      ["DevOps", "A movement and set of practices that join development and operations, using automation and shared responsibility to release small changes frequently and safely."],
+      ["DORA metrics", "Four delivery measures: deployment frequency, lead time for changes, change failure rate and time to restore service."]
+    ],
+    quiz: [
+      { q: "What did Royce's 1970 paper say about the simple sequential model it drew?", choices: ["That it was the best way to build large systems", "That it was risky and invited failure, and should be improved with iteration such as building it twice", "That it should replace iterative development", "Nothing; it only described it"], answer: 1, why: "Directly after the diagram he wrote that the implementation was 'risky and invites failure', and proposed fixes including a pilot version." },
+      { q: "Where does the name 'waterfall' come from?", choices: ["Royce's paper title", "Later writers' description of Royce's diagram; the earliest known use is from 1976", "The Agile Manifesto", "A Department of Defense standard"], answer: 1, why: "Royce never used the word; Bell and Thayer's 1976 paper is the earliest use historians have found." },
+      { q: "What was the main argument of Flickr's 2009 talk at the Velocity conference?", choices: ["Developers should not talk to operations", "Small, frequent, automated releases with shared responsibility make each release less risky", "Deploying often is fast but always less safe", "Operations should be outsourced"], answer: 1, why: "The talk argued that cooperation and small changes improve both speed and stability, the idea at the heart of DevOps." },
+      { q: "A team deploys daily but a third of deploys cause an incident. Which DORA metric shows the problem?", choices: ["Deployment frequency", "Lead time for changes", "Change failure rate", "None of them"], answer: 2, why: "Change failure rate measures the fraction of changes that cause a failure, a stability metric that balances the speed metrics." }
+    ],
+    sources: ["royce70", "larman03", "agilemanifesto", "doradocs"]
+  },
+  {
+    id: "seethics",
+    kind: "ethics",
+    title: "Professional responsibility: the Software Engineering Code and the Horizon scandal",
+    minutes: 50,
+    summary: "What the ACM/IEEE-CS Software Engineering Code of Ethics asks of you, read against a real case: the software defects behind the UK Post Office's prosecutions of its own subpostmasters, and the engineering questions they raise.",
+    notes: `
+<p>CS 100 <a href="#c-cs100-u3">Lesson 3</a> introduced the ACM Code of Ethics, which applies to all computing professionals. Software engineering has its own code, written for people in exactly the roles this course prepares you for: writing requirements, testing, maintaining systems, managing projects. This lesson reads that code closely, then tests it against a case in which software defects ruined hundreds of lives.</p>
+
+<h3>The Software Engineering Code of Ethics</h3>
+<p>The <strong>Software Engineering Code of Ethics and Professional Practice</strong> was written by a joint task force of the ACM and the IEEE Computer Society, and its final version, 5.2, was adopted by both societies at the end of the 1990s. It has eight principles, each with numbered clauses that give examples of what it requires:</p>
+<ol>
+  <li><strong>Public</strong>: "Software engineers shall act consistently with the public interest."</li>
+  <li><strong>Client and employer</strong>: act in the best interests of the client and employer, consistent with the public interest.</li>
+  <li><strong>Product</strong>: make products meet the highest professional standards possible.</li>
+  <li><strong>Judgment</strong>: keep integrity and independence in professional judgment.</li>
+  <li><strong>Management</strong>: managers and leaders should promote an ethical approach to managing software development and maintenance.</li>
+  <li><strong>Profession</strong>: advance the integrity and reputation of the profession, consistent with the public interest.</li>
+  <li><strong>Colleagues</strong>: be fair to and supportive of colleagues.</li>
+  <li><strong>Self</strong>: keep learning, and promote an ethical approach to the practice of the profession.</li>
+</ol>
+<p>The order is deliberate. In an earlier draft, version 3.0, the first principle was the product; in the final version it is the public. The phrase "consistent with the public interest" recurs in the principles about clients, employers and the profession: when they conflict, the code puts the public first. It is also concrete in ways a general code isn't. Its clauses ask software engineers, among other things, to disclose to appropriate people or authorities any actual or potential danger to the user, the public or the environment that they reasonably believe is associated with software they work on; to keep confidential information private, where that is consistent with the public interest and the law; to make sure software is adequately tested; and to be honest about the limits of their own knowledge.</p>
+<p>A code is not a law. Breaking it can cost you membership of a society, but most software engineers aren't members, and few countries license software engineers. Its value is that it gives you words and reasons for a position you may need to defend in a meeting: "this is a known risk to users, and our profession's code says we have to report it".</p>
+
+<h3>The case: Post Office Horizon</h3>
+<p>CS 101's optional lesson <a href="#c-cs101-ethics">When software fails people</a> gave the outline. From 1999 the UK Post Office used an accounting system called Horizon, built by Fujitsu, in its branches. Many branches are run by <strong>subpostmasters</strong>, self-employed people who run a post office, often inside their own shop, under contract to the Post Office, and who must make good any shortfall in the branch accounts. When Horizon showed shortfalls, the Post Office demanded the money and prosecuted more than 900 subpostmasters for theft and false accounting. People were jailed, bankrupted and shamed in their communities. Courts presumed the computer's records were reliable unless shown otherwise.</p>
+<p>A group of subpostmasters brought a civil claim against the Post Office, <em>Bates v Post Office</em>. In the "Horizon Issues" judgment of 16 December 2019, the High Court judge, Mr Justice Fraser, found that Horizon contained bugs, errors and defects that could and did cause discrepancies and shortfalls in branch accounts, and that there was a material risk that shortfalls had been caused by the system rather than by the subpostmasters. He found the earlier versions of Horizon were not robust. He also found that Fujitsu staff had wide abilities to change branch data remotely, and that the controls on that access were inadequate. The claim was settled soon afterwards. Most convictions were quashed by an Act of Parliament in 2024, and a public inquiry has been examining what Post Office and Fujitsu staff knew, and when. (Check the inquiry's website for its current findings; the facts here are as of November 2026.)</p>
+
+<h3>Reading the case with the code</h3>
+<p>Put yourself in the position of an engineer maintaining a system like Horizon, and the code's principles stop being abstract.</p>
+<ul>
+  <li><strong>Public (1) against client and employer (2).</strong> Subpostmasters were not Fujitsu's client; the Post Office was. A bug that creates false shortfalls hurts people outside the contract. Whose interests does the engineer serve? The code's answer is that the client's interests count only so far as they are consistent with the public interest, and that known dangers must be disclosed to people who can act on them.</li>
+  <li><strong>Product (3).</strong> An accounting system that can show a shortfall that never happened has failed at its one essential job. Lesson 3 of this course argued that testing has to cover failure modes, not only features. What tests would have caught a defect that silently changes a total? What audit trail would let someone prove afterwards what the system did?</li>
+  <li><strong>Judgment (4).</strong> When a system's records are used as evidence against a person, the people who know the system's defects hold information the court needs. Engineers asked to give evidence about a system's reliability must give an honest picture of what they know, including known defects and the limits of their knowledge, even when their employer is a party to the case.</li>
+  <li><strong>Remote access.</strong> If engineers can change data in a branch's accounts without the branch knowing, then the accounts show what the branch did <em>plus</em> what the engineers did. Lesson 8's principle of least privilege, and logs that record every change and who made it, are not only security measures; they decide whether anyone can later know the truth.</li>
+</ul>
+
+<h3>Where reasonable people disagree</h3>
+<ul>
+  <li><strong>Individuals or organizations?</strong> One view holds that the failures were institutional: contracts, legal strategy and management decisions, which no single engineer controlled. Another holds that institutions act through individuals, and that each person who knew of a defect and stayed silent shares responsibility. The code addresses individuals, but its Management principle (5) places extra duties on those who lead.</li>
+  <li><strong>How sure must you be?</strong> Reporting every suspected bug as a danger to the public would make reports meaningless. The code says "reasonably believe", which leaves judgment to you. How much evidence is enough to escalate, and to whom?</li>
+  <li><strong>Should the law presume computers are reliable?</strong> Without some presumption, every routine computer record would need expert proof. With it, a person accused on the basis of a computer record may have no way to show the computer was wrong, because the evidence is held by the other side. What would you, as an engineer, want the rule to be?</li>
+</ul>
+<p>Lesson 3's sidebar on the Boeing 737 MAX raises related questions about safety analysis. CS 480 in Year 4 returns to whistleblowing and the law that protects it.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>You maintain a billing system and find a bug that, in rare cases, records a payment twice. Your manager says the client hasn't noticed and a fix can wait until next quarter. Using the code's principles, what do you do, and in what order?</li>
+  <li>Which of the eight principles would most often conflict with each other in your future job? Give an example.</li>
+  <li>Design two features (tests, logs, access controls or reports) that would have made Horizon's defects visible to subpostmasters or courts earlier.</li>
+</ol>
+`,
+    terms: [
+      ["Software Engineering Code of Ethics", "The ACM/IEEE-CS code of eight principles for software engineers, which puts the public interest first."],
+      ["Public interest", "The health, safety and welfare of people affected by a system, including those who are not its clients or users."],
+      ["Subpostmaster", "A self-employed person who runs a UK post office branch under contract to the Post Office."],
+      ["Presumption of reliability", "A legal rule that treats a computer's records as correct unless someone shows otherwise."]
+    ],
+    quiz: [
+      { q: "Which principle comes first in the Software Engineering Code, and was moved there from a later position in an earlier draft?", choices: ["Product", "Public", "Client and employer", "Self"], answer: 1, why: "Version 3.0 put the product first; the final version 5.2 puts the public first." },
+      { q: "What did the High Court find in the 2019 Horizon Issues judgment?", choices: ["Horizon had no significant bugs", "Bugs, errors and defects in Horizon could and did cause shortfalls, and Fujitsu could change branch data remotely", "All subpostmasters were guilty", "Only the hardware was faulty"], answer: 1, why: "Mr Justice Fraser found a material risk that shortfalls were caused by the system, and that remote access controls were inadequate." },
+      { q: "Under the code, how should an engineer weigh the employer's interests against those of people harmed by a defect who are not clients?", choices: ["The employer always comes first", "The client's interests count only so far as they are consistent with the public interest", "Only users who pay count", "The engineer should follow the contract"], answer: 1, why: "Principle 2 is qualified by 'consistent with the public interest', and principle 1 asks engineers to disclose known dangers." },
+      { q: "Why do logs of every remote change matter in a case like Horizon?", choices: ["They speed up the system", "Without them nobody can later show which changes the branch made and which the engineers made", "They are required by the Agile Manifesto", "They replace testing"], answer: 1, why: "Audit trails and least privilege decide whether the truth about the data can be established afterwards." }
+    ],
+    sources: ["secode", "batesv2019", "horizon"]
+  }
+]);

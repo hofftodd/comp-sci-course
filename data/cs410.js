@@ -1272,3 +1272,119 @@ CSA.addAsides("cs410", {
     { kind: "practice", title: "The S3 outage of 2017", html: `<p>On 28 February 2017, Amazon's S3 storage service in its Northern Virginia region stopped serving requests for about four hours, taking down a large part of the web with it. Amazon's public summary explains why. An engineer debugging a slow billing system ran an established command meant to remove a small number of servers from one of S3's subsystems. One input was mistyped, and a much larger set of servers was removed, including those of two subsystems every request depends on: the index, which records where every object is stored, and the placement subsystem, which allocates space for new objects. Both had to be fully restarted, and because they had grown large over years without a full restart, the restart and its safety checks took hours. For a while Amazon couldn't even update its own status dashboard, because the dashboard depended on S3. The fixes named in the summary match this lesson: the tool was changed to remove capacity more slowly and to refuse removals that would take a subsystem below its minimum, other tools were audited for the same safety checks, and work was prioritized to break the index subsystem into smaller partitions, which Amazon calls cells, so that a failure affects less and a restart is faster.</p>`, sources: ["awss3_17"] }
   ]
 });
+
+CSA.addOptional("cs410", [
+  {
+    id: "cloudhist",
+    kind: "history",
+    title: "From shared computers to warehouse-scale computers",
+    minutes: 50,
+    summary: "How distributed systems grew from network mail and research prototypes into the clusters, papers and rented machines behind today's cloud, and why the same few ideas kept returning.",
+    notes: `
+<p><a href="#c-cs410-di7">Lesson 7</a> began with a 2004 paper from Google. This lesson tells the longer story around it: how distributed systems went from a research topic about a few connected machines to the way almost every large service is built. The same ideas keep returning: replicate data, expect machines to fail, and hide the many machines behind a simple interface.</p>
+
+<h3>1. A network of people writing to each other (1969 to the 1970s)</h3>
+<p>CS 100 Lesson 1 told how ARPANET began in 1969, and CS 330 how TCP/IP joined separate networks into one internet. The early network was mainly a way to reach a distant computer: log in to it, or copy a file from it. One of its most popular uses turned out to be people writing to each other. In 1971 Ray Tomlinson, an engineer at the company BBN, extended a mail program that worked inside one time-shared computer so that it could deliver messages to users on other ARPANET computers. He wrote an address as <em>user</em>@<em>host</em>, choosing the "@" because the user was "at" another machine. Mail inside a single computer was older; what was new was mail between computers.</p>
+<p>Mail between two machines is a simple protocol. Mail for a whole organization, with many servers, mailing lists and people who move between offices, is a distributed system: something has to know where each person's mailbox lives, and that knowledge has to survive the failure of any one machine.</p>
+
+<h3>2. Xerox PARC and Grapevine (1980s)</h3>
+<p>In the 1970s, researchers at Xerox's Palo Alto Research Center (PARC) each had a personal workstation, joined to the others by Ethernet, a local network invented there. PARC therefore met early the problems everyone would meet later. <strong>Grapevine</strong>, described in 1982 by Andrew Birrell, Roy Levin, Roger Needham and Michael Schroeder, delivered mail across Xerox's internal internet. It also named people, groups and machines, checked who users were (authentication), and helped programs find services. Its registration data was divided into registries, and each registry was copied onto several servers, so no server held everything and the loss of one server lost nothing. That is the replication of <a href="#c-cs410-di3">Lesson 3</a>, built and run for real; a 1984 follow-up paper reported what the team learned as the system grew under heavy use. Birrell, with Bruce Nelson, also described remote procedure calls in 1984, the idea <a href="#c-cs410-di1">Lesson 1</a> opened with.</p>
+<p>On 28 May 1987, Leslie Lamport (whose clocks you met in <a href="#c-cs410-di2">Lesson 2</a>) posted a definition to his laboratory's internal bulletin board that is still quoted: "A distributed system is one in which the failure of a computer you didn't even know existed can render your own computer unusable." It was a joke, and a fair summary of Lesson 1.</p>
+
+<h3>3. Clusters of ordinary machines (1990s)</h3>
+<p>Until the 1990s, a service that needed more capacity usually bought a bigger computer. The Network of Workstations (NOW) project at Berkeley argued for the opposite: join many cheap, ordinary computers with a fast network and treat them as one machine. Eric Brewer and Paul Gauthier built a search engine on this idea, first on four workstations, and in 1996 founded the company Inktomi, whose software powered the HotBot search engine. Brewer is the same Eric Brewer who conjectured the CAP theorem in 2000 (CS 340 Lesson 8). Building from cheap parts meant that some part was always broken, so the software, not the hardware, had to provide reliability.</p>
+
+<h3>4. Google's papers (2003 to 2006)</h3>
+<p>Google built its search engine the same way, at far larger scale, and then described its internal systems in a series of research papers that the whole industry read:</p>
+<ul>
+  <li><strong>The Google File System</strong> (Sanjay Ghemawat, Howard Gobioff and Shun-Tak Leung, 2003) stored huge files split into large chunks, each copied onto several machines, with a single master process keeping track of where every chunk was. Its introduction lists the observations behind the design, beginning with "component failures are the norm rather than the exception."</li>
+  <li><strong>MapReduce</strong> (Jeffrey Dean and Ghemawat, 2004), the subject of <a href="#c-cs410-di7">Lesson 7</a>, ran computations over those files on thousands of machines and simply re-ran the tasks of machines that failed.</li>
+  <li><strong>Bigtable</strong> (Fay Chang and colleagues, 2006) stored structured data on top of GFS. The paper defines it as "a sparse, distributed, persistent multi-dimensional sorted map", indexed by a row key, a column key and a timestamp, and lists web indexing, Google Earth and Google Finance among its users. Its tables are split into ranges of rows spread over many servers: the range partitioning of <a href="#c-cs410-di6">Lesson 6</a>. Bigtable used Chubby, a lock service built on Paxos (<a href="#c-cs410-di5">Lesson 5</a>), to keep one master in charge.</li>
+</ul>
+<p>The papers mattered outside Google because others copied them. Doug Cutting and Mike Cafarella, building an open-source search engine called Nutch, wrote their own versions of GFS and MapReduce; in 2006, with Cutting now at Yahoo, that code became a separate project, <strong>Hadoop</strong>, named after his young son's toy elephant. Amazon's 2007 paper on <strong>Dynamo</strong> (<a href="#c-cs410-di3">Lessons 3</a> and <a href="#c-cs410-di6">6</a>) chose availability over consistency, and Avinash Lakshman, one of its authors, then built Cassandra at Facebook with Prashant Malik, combining Dynamo's distribution with Bigtable's data model; Facebook released it as open source in 2008.</p>
+
+<h3>5. Renting the machines (2006 onward)</h3>
+<p>The companies that had learned to run huge clusters started renting them out. Amazon Web Services launched its storage service S3 on 14 March 2006, and a test version of EC2, which rents virtual machines (CS 310's virtualization), on 25 August 2006, at 10 cents an hour for its first machines. A 2009 Berkeley report, "Above the Clouds", named what was new: <strong>elasticity</strong>. With pay-per-use pricing, a thousand servers for one hour cost no more than one server for a thousand hours, so a small company could run a large computation, and a new service no longer had to guess its popularity in advance and buy hardware to match.</p>
+<p>Also in 2009, Luiz André Barroso and Urs Hölzle of Google published <em>The Datacenter as a Computer</em>, arguing that a modern data center should be designed as one <strong>warehouse-scale computer</strong>, with its own hardware, software and cost model, not as a room full of separate machines. The arc of this lesson runs from many people sharing one computer to one computer made of many machines.</p>
+
+<h3>What carried over</h3>
+<p>Each step reused the same ideas: replicate data so that no single machine matters (Grapevine, GFS, Dynamo); keep one coordinator, chosen safely (Chubby, Raft); let the framework recover from failures so the programmer doesn't have to (MapReduce); and present the whole thing through a simple interface (a mailbox, a file, a table, a rented machine). The cost of that simplicity is that many customers now depend on a few very large systems. The optional ethics lesson for this course looks at what happens when one of them fails.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Grapevine and Google both chose to replicate data in software rather than buy more reliable hardware. What made that choice more attractive as the number of machines grew?</li>
+  <li>Google published GFS, MapReduce and Bigtable but did not release the code. Why might a company publish its designs? Who benefited from Hadoop?</li>
+  <li>Lamport's definition was a joke in 1987. Is it more or less true now that many services run on a few cloud providers?</li>
+</ol>
+`,
+    terms: [
+      ["Grapevine", "A replicated mail, naming and authentication service built at Xerox PARC and described in 1982."],
+      ["Commodity cluster", "Many ordinary, inexpensive computers joined by a network and run as one system, with reliability provided by software."],
+      ["Elasticity", "The ability to rent more or fewer machines as needed, paying only for what is used."],
+      ["Warehouse-scale computer", "Barroso and Hölzle's term for a data center designed and programmed as a single large computer."]
+    ],
+    quiz: [
+      { q: "Which observation does the Google File System paper list first among those behind its design?", choices: ["Disks are faster than networks", "Component failures are the norm rather than the exception", "Most files are small", "Consistency matters more than availability"], answer: 1, why: "With thousands of cheap machines, some part is always failing, so the software has to tolerate it." },
+      { q: "Hadoop began as:", choices: ["A research project at Google", "Open-source versions of GFS and MapReduce written for the Nutch search engine", "Amazon's internal storage service", "A rewrite of Grapevine"], answer: 1, why: "Cutting and Cafarella wrote them for Nutch; the code became Hadoop in 2006." },
+      { q: "What did the 2009 Berkeley report identify as new about renting computing by the hour?", choices: ["Faster processors", "Elasticity: a thousand servers for an hour cost no more than one server for a thousand hours", "Free storage", "Stronger consistency"], answer: 1, why: "Pay-per-use pricing removed the need to buy hardware for peak demand in advance." },
+      { q: "Grapevine divided its registration data into registries and copied each one onto several servers. Which idea from this course is that?", choices: ["Vector clocks", "Replication", "Two-phase commit", "Hedged requests"], answer: 1, why: "Keeping copies on several servers so that losing one loses nothing is replication (Lesson 3)." }
+    ],
+    sources: ["grapevine82", "gfs03", "mapreduce04", "bigtable06", "dynamo07", "armbrust09", "barroso09"]
+  },
+  {
+    id: "cloudrisk",
+    kind: "ethics",
+    title: "When the cloud fails together",
+    minutes: 55,
+    summary: "A few providers now run much of the world's computing, so one mistake can stop thousands of organizations at once; who is responsible for that risk, and what can be done about it?",
+    notes: `
+<p>This course has assumed, again and again, that failures are independent. Replication (<a href="#c-cs410-di3">Lesson 3</a>) works because three replicas rarely fail at the same moment. The tail-latency arithmetic of <a href="#c-cs410-di8">Lesson 8</a> multiplied probabilities as if servers were slow independently. This lesson is about what happens when that assumption breaks at the scale of the whole economy, because many organizations depend on the same few providers.</p>
+
+<h3>Independence, and what breaks it</h3>
+<p>Suppose a service runs on a provider that is unavailable 0.1% of the time: about 8.8 hours a year. Run it on two providers, each able to serve everything alone, and if their failures are independent, both are down together only 0.001 × 0.001 = 10<sup>−6</sup> of the time, about 32 seconds a year. That calculation is the reason to replicate. It is only as good as the word "independent". Two copies fail together when they share something: the same software update, the same configuration system, the same region's power, or the same internal service that both secretly depend on. Failures caused by one shared cause are called <strong>correlated</strong> or <strong>common-mode</strong> failures.</p>
+<p><strong>Concentration</strong> makes correlation large. In the third quarter of 2025, the market research firm Synergy Research estimated that Amazon, Microsoft and Google together received 63% of worldwide spending on cloud infrastructure (29%, 20% and 13%). A handful of other companies provide services in front of many websites, such as content delivery and protection from attacks. When one of them fails, thousands of organizations that never chose to depend on each other fail at the same time.</p>
+
+<h3>Three recent failures</h3>
+<ul>
+  <li><strong>CrowdStrike, 19 July 2024.</strong> CrowdStrike sells security software that runs inside the Windows kernel (CS 310). It pushed a content update, a data file rather than new code, to its customers' machines worldwide at once. Its own analysis found that the new file supplied 21 input fields to code that expected 20, causing an out-of-bounds memory read in the kernel, which crashed the machine on every start. Tests had used a wildcard for the 21st field, so they never exercised it. Microsoft estimated that 8.5 million Windows devices were affected, less than 1% of all Windows machines, but they included machines that airlines, hospitals and banks depended on, and a machine that crashed on every start could not simply download a fix. CS 480 Lesson 5, next term, looks at who is liable.</li>
+  <li><strong>Amazon Web Services, 20 October 2025.</strong> A latent race condition (CS 310) in the automation that manages DNS records (CS 330) for DynamoDB, Amazon's key-value database, left the service's address in its US-East-1 region, in Northern Virginia, with an empty record. Clients could not find DynamoDB. Amazon's own internal systems depend on DynamoDB too, including the one that launches new virtual machines, so the DNS problem was fixed within about two and a half hours but other services took much longer to recover, and some customers reported problems for most of the day.</li>
+  <li><strong>Cloudflare, 18 November 2025.</strong> A change to database permissions made a query return duplicate rows, which doubled the size of a configuration file used to detect automated traffic. The file was pushed to every machine in Cloudflare's network, and the software that reads it had a size limit below the new size, so it failed. Core traffic was largely back to normal after about three hours. Cloudflare first suspected a large attack.</li>
+</ul>
+<p>The pattern matches the 2017 S3 outage in <a href="#c-cs410-di8">Lesson 8</a>'s sidebar: a small change, applied everywhere at once, to a component that many others depend on. One standard defence is a <strong>staged rollout</strong>: send a change to a small fraction of machines first (a <em>canary</em>), watch for errors, and widen it in steps, so that a bad change hurts a few customers instead of all of them. Another is the "cells" of the S3 sidebar: divide a service into independent copies so that one failure has a limited <em>blast radius</em>.</p>
+
+<h3>Who is responsible?</h3>
+<p>Cloud providers describe a <strong>shared responsibility model</strong>. Amazon's guidance, for example, says it is responsible for "resiliency of the cloud" (the hardware, software, networking and buildings that run its services) and the customer for "resiliency in the cloud": choosing to run in several of a region's separate data-center groups (Availability Zones) or several regions, planning capacity, and testing recovery. That division is reasonable, but it leaves hard cases. A customer who spread its service across zones was still hurt in October 2025 if the failing piece was a regional service that every zone used. A customer cannot inspect the provider's internal dependencies, and a provider cannot know which customers are hospitals.</p>
+<p>Governments have started to treat the biggest providers as critical infrastructure for finance. Under the European Union's Digital Operational Resilience Act (DORA), European financial supervisors in November 2025 designated 19 "critical ICT third-party providers", including Amazon Web Services, Google Cloud and Microsoft, bringing them under direct EU oversight. A UK regime, in force since 1 January 2025, lets the Treasury designate "critical third parties" to financial firms and gives regulators powers over them.</p>
+
+<h3>Reasonable positions</h3>
+<ul>
+  <li><strong>Concentration is efficient and, on balance, safer.</strong> Large providers employ more reliability engineers than almost any customer could, and most organizations running their own servers would have more outages, not fewer. The rare shared outage is the price of better reliability the rest of the time.</li>
+  <li><strong>Concentration is a systemic risk that markets underprice.</strong> Each customer weighs only its own outage, not the cost of everyone failing together, so no one pays for diversity. In 2003 a group of security researchers including Dan Geer and Bruce Schneier made this argument about Windows: a "monoculture", where almost everyone runs the same software, lets one flaw hit everyone. The same reasoning applies to cloud providers and to security vendors.</li>
+  <li><strong>Customers should diversify.</strong> Running on two providers, or keeping a way to operate without one, removes the common cause. But it roughly doubles the engineering work, limits you to features both providers offer, and can add new shared dependencies (the tool that switches between providers can itself fail).</li>
+  <li><strong>Providers should carry more of the cost.</strong> Service agreements usually limit compensation to credits on the bill, which is small beside the losses of a hospital or an airline. Stronger liability or regulation would push providers toward staged rollouts and smaller blast radii, but could also slow changes, including security fixes that customers need quickly.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Pick a service you use daily. Which cloud provider and which other outside services does it depend on? Could you find out? Should its users be told?</li>
+  <li>CrowdStrike's update was a data file, not code. Should data and configuration files go through the same staged rollout as code, even when speed matters, as it can for a security product reacting to a new attack?</li>
+  <li>A hospital's scheduling system ran in one cloud region and stopped for a day. Using the shared responsibility model, who should have prevented that: the hospital, its software vendor, or the provider? What would each have needed to know?</li>
+  <li>Is designating a few providers as "critical" and supervising them a good answer to concentration, or does it make them even more entrenched?</li>
+</ol>
+`,
+    terms: [
+      ["Correlated (common-mode) failure", "Failures of several components with one shared cause, so they happen together instead of independently."],
+      ["Concentration risk", "The risk that comes from many organizations depending on the same few providers."],
+      ["Staged rollout", "Releasing a change to a small fraction of machines first and widening it in steps while watching for errors."],
+      ["Blast radius", "The part of a system, or the set of customers, affected when one component fails."],
+      ["Shared responsibility model", "A provider's division of duties: the provider keeps its infrastructure working; the customer designs its own use of it to survive failures."]
+    ],
+    quiz: [
+      { q: "Two providers are each unavailable 0.1% of the time. If their failures are independent, what fraction of the time are both down?", choices: ["0.2%", "0.1%", "0.0001% (one in a million)", "0.05%"], answer: 2, why: "0.001 × 0.001 = 10⁻⁶; the calculation depends entirely on independence." },
+      { q: "What caused the CrowdStrike crash of July 2024, according to the company's analysis?", choices: ["A cyberattack", "A content file supplying 21 input fields to code that expected 20", "A power failure in a data center", "A Windows update from Microsoft"], answer: 1, why: "The mismatch led to an out-of-bounds read in the kernel; tests had used a wildcard for the 21st field." },
+      { q: "In the October 2025 AWS outage, why did services keep failing after the DNS record was fixed?", choices: ["Customers had deleted their data", "Amazon's own internal systems, including the one that launches virtual machines, depended on DynamoDB and took longer to recover", "The DNS fix was rolled back", "Other providers failed at the same time"], answer: 1, why: "A dependency inside the provider spread the failure beyond DynamoDB." },
+      { q: "What does a staged rollout limit?", choices: ["The cost of the cloud bill", "The number of customers hurt by a bad change", "The size of configuration files", "Network latency"], answer: 1, why: "A change goes to a small fraction first, so a bad one is caught before it reaches everyone." }
+    ],
+    sources: ["awss3_17", "synergy25", "crowdstrike24", "awsoct25", "cloudflare25", "awsresilience", "esactpp25"]
+  }
+]);

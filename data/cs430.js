@@ -868,3 +868,128 @@ CSA.addAsides("cs430", {
     { kind: "history", title: "Where competitive analysis came from", html: `<p>Before 1985, online problems such as paging were analyzed by assuming a probability model of the requests, and conclusions depended on the model. Daniel Sleator and Robert Tarjan's 1985 paper on list updating and paging (the same pair who invented splay trees, Lesson 1) instead compared an online algorithm with the optimal offline one on every sequence, proving that the move-to-front rule for lists and LRU for paging are within constant factors of optimal. The term "competitive" was introduced soon after by Anna Karlin, Mark Manasse, Larry Rudolph and Sleator in a 1986 paper on caches in multiprocessors, and competitive analysis became a field of its own. The secretary problem is older and has a murkier history. It circulated among mathematicians in the 1950s, reached a wide audience through Martin Gardner's "Mathematical Games" column in Scientific American in 1960, and was solved in print by Dennis Lindley in 1961 and in general by Eugene Dynkin in 1963. Its 1/<em>e</em> rule is now the template for online auctions and for "prophet inequalities", which ask how well an online decision maker can do against one who sees the future.</p>`, sources: ["sleatortarjan85", "roughgarden20"] }
   ]
 });
+
+CSA.addOptional("cs430", [
+  {
+    id: "lphist",
+    kind: "history",
+    title: "Linear programming from the diet problem to the patent office",
+    minutes: 50,
+    summary: "The first large linear program solved by hand, the 1984 newspaper sensation of Karmarkar's algorithm, the discovery that its core idea was older, and the fight over patenting it.",
+    notes: `
+<p>The sidebar "Planning by linear programming" in <a href="#c-cs430-aa4">Lesson 4</a> told who invented linear programming: Kantorovich in 1939, Dantzig and the simplex method in 1947, Khachiyan's ellipsoid method in 1979 and Karmarkar's interior-point method in 1984. This lesson follows the algorithms out of the papers: the first large LP solved, by people with desk calculators; the public excitement over Karmarkar's method and the doubts that followed; and the argument over whether a method for solving equations could be owned.</p>
+
+<h3>1. Kantorovich in translation</h3>
+<p>Kantorovich's 1939 booklet, <em>Mathematical Methods of Organizing and Planning Production</em>, was published by Leningrad University. It did not appear in English until 1960, when the journal <em>Management Science</em> printed a translation with an introductory note by Tjalling Koopmans. By then, linear programming had been developed again, independently, in the United States. The same mathematics was invented twice, in two economic systems, for the same reason: to allocate scarce resources well.</p>
+
+<h3>2. The diet problem, solved by hand (1945 to 1947)</h3>
+<p>In 1945 the economist George Stigler asked a question that sounds simple: what is the cheapest diet that meets an adult's daily needs for calories, protein, vitamins and minerals, chosen from 77 foods at 1939 prices? It is an LP: one variable per food (how much to buy), one constraint per nutrient (the amounts must add up to at least the requirement), and the objective is total cost. Stigler had no algorithm for it. He searched by reasoning and trial and estimated the minimum at $39.93 a year.</p>
+<p>In 1947, soon after Dantzig invented the simplex method, Jack Laderman of the US National Bureau of Standards used it on Stigler's problem, with 9 nutrient constraints and 77 unknowns. Nine clerks with hand-operated desk calculators took about 120 person-days. The optimum was $39.69 a year, only 24 cents below Stigler's guess, but now proven optimal. Today a simplex solver such as the one in Google's OR-Tools solves it in about a third of a second.</p>
+<p>Lesson 4's geometry explains a feature of the answer. A vertex of the feasible region in 77 dimensions is a point where 77 constraints hold with equality. Only 9 of the constraints are nutrient constraints, so at least 68 of the tight constraints are of the form <em>x<sub>j</sub></em> ≥ 0, which means at least 68 foods are not bought at all. The simplex method's optimal diet uses at most 9 foods, whatever they cost. That is mathematically optimal and also why such diets are unappetizing: nothing in the model says people want variety.</p>
+
+<h3>3. Karmarkar's method and the doubts (1984 to 1986)</h3>
+<p>In 1984 Narendra Karmarkar, a 28-year-old mathematician at AT&amp;T Bell Laboratories, presented a new polynomial-time algorithm for linear programming. On 19 November 1984 <em>The New York Times</em> reported it on its front page, in an article by James Gleick, saying that people who had tested early versions at Bell Labs found it many times faster than the simplex method. Later accounts summarized the claim as about 50 times faster on the largest problems tested.</p>
+<p>The method did not walk along the edges of the polytope, as simplex does. It moved through the interior, which is why such methods are called <strong>interior-point methods</strong>. The claims were hard to check, because the implementation details and the test problems were not released at first. Researchers who wrote their own implementations found that the method did need few iterations, as promised, but each iteration was expensive, and early comparisons with good simplex codes were mixed.</p>
+<p>In 1986 Philip Gill, Walter Murray, Michael Saunders, John Tomlin and Margaret Wright showed that, for a particular choice of a parameter, Karmarkar's method was equivalent to a <strong>projected Newton barrier method</strong>, a kind of method already studied for nonlinear optimization. The idea of a <strong>barrier</strong> goes back to Ragnar Frisch in the 1950s and was developed by Anthony Fiacco and Garth McCormick in their 1968 book. For the paint factory of Lesson 4, instead of maximizing 5<em>x</em> + 4<em>y</em> directly, minimize</p>
+<p style="text-align:center">−(5<em>x</em> + 4<em>y</em>) − μ · (log <em>s</em><sub>1</sub> + log <em>s</em><sub>2</sub> + log <em>x</em> + log <em>y</em>)</p>
+<p>where <em>s</em><sub>1</sub> = 24 − 6<em>x</em> − 4<em>y</em> and <em>s</em><sub>2</sub> = 6 − <em>x</em> − 2<em>y</em> are the slacks and μ &gt; 0 is a weight. Each log term goes to −∞ as its slack or variable approaches 0, so the function grows without bound near the boundary and its minimum is strictly inside the region. Making μ smaller lets the minimum move closer to the boundary. Minimizing for a shrinking sequence of μ, each time with Newton's method (MATH 130 used it in one variable; here it runs in two) started from the previous answer, traces a curve through the interior toward the optimal vertex:</p>
+<table>
+  <thead><tr><th>μ</th><th>(<em>x</em>, <em>y</em>)</th><th>5<em>x</em> + 4<em>y</em></th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td>(1.699, 1.064)</td><td>12.752</td></tr>
+    <tr><td>1</td><td>(3.102, 0.992)</td><td>19.479</td></tr>
+    <tr><td>0.1</td><td>(3.060, 1.377)</td><td>20.807</td></tr>
+    <tr><td>0.01</td><td>(3.007, 1.487)</td><td>20.980</td></tr>
+    <tr><td>0.001</td><td>(3.001, 1.499)</td><td>20.998</td></tr>
+  </tbody>
+</table>
+<p>The points approach the corner (3, 1.5) with value 21 found by simplex in Lesson 4, from inside. Karmarkar's contribution was a version of this idea with a proof that it takes polynomial time, and the push to make it practical; the equivalence showed that it also belonged to an older tradition.</p>
+
+<h3>4. Can you patent an algorithm?</h3>
+<p>AT&amp;T patented the method. US patent 4,744,028, "Methods and apparatus for efficient resource allocation", was granted in May 1988, and AT&amp;T sold a system called KORBX, special hardware with software built on the method, for millions of dollars. The patent drew strong objections. In <em>Gottschalk v. Benson</em> (1972) the US Supreme Court had held that a method for converting binary-coded decimal numbers to binary, a pure calculation, was not a patentable process. Critics argued that Karmarkar's patent claimed mathematics in the language of "apparatus" and "resource allocation", and that it damaged the open exchange between researchers and industry that had made linear programming useful. Defenders argued that AT&amp;T had paid for the research, that the patent rewarded publishing the method instead of keeping it secret, and that it applied to commercial use, not to studying the mathematics. The patent expired in 2006. CS 480 Lesson 2, next term, explains the current US law on software patents.</p>
+
+<h3>5. What happened next</h3>
+<p>Interior-point methods became a standard part of optimization, developed by many researchers into primal–dual methods that use the duality of Lesson 4. The simplex method improved too, and Lesson 6's smoothed analysis later explained why it is fast in practice. Modern solvers include both. Solvers have kept improving: Thorsten Koch and colleagues measured that from 2001 to 2020, hardware made LP solving about 20 times faster and better algorithms about 9 times faster, about 180 times in all, and for mixed-integer programs the algorithms alone gave about 50 times. Laderman's nine clerks took 120 days; the same problem now takes less time than a key press.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>The 1984 claims of speed were reported before others could test them. What should a researcher, a company and a newspaper each do before announcing that an algorithm is much faster?</li>
+  <li>Was the Karmarkar patent a patent on mathematics? Argue both sides, using the barrier function above as your example.</li>
+  <li>The cheapest diet used few foods because the model said nothing about variety. What other constraints would you add, and what would each cost?</li>
+</ol>
+`,
+    terms: [
+      ["Diet problem", "Stigler's 1945 LP: the cheapest combination of foods that meets every nutrient requirement."],
+      ["Interior-point method", "An LP algorithm that moves through the inside of the feasible region toward the optimum instead of along its edges."],
+      ["Barrier function", "A term added to the objective, such as −μ log s, that grows without bound near the boundary and so keeps points strictly inside."],
+      ["Software patent", "A patent on a process carried out by software; in the US, abstract ideas and pure calculations are not patentable."]
+    ],
+    quiz: [
+      { q: "Stigler's diet problem has 9 nutrient constraints. At most how many foods does an optimal vertex buy?", choices: ["77", "68", "9", "1"], answer: 2, why: "A vertex in 77 dimensions has 77 tight constraints; at most 9 are nutrient constraints, so at least 68 foods are at 0." },
+      { q: "What did Gill and colleagues show in 1986?", choices: ["Karmarkar's method was slower than simplex on every problem", "Karmarkar's method was equivalent to a projected Newton barrier method for a particular parameter choice", "The ellipsoid method was practical", "Linear programming is NP-hard"], answer: 1, why: "It connected the new method to barrier methods from nonlinear optimization." },
+      { q: "In the barrier method, what happens as μ is made smaller?", choices: ["The minimizer moves toward the boundary and approaches the LP optimum", "The minimizer moves to the center of the region", "The LP becomes infeasible", "The objective changes sign"], answer: 0, why: "A smaller weight on the barrier lets the minimizer approach the optimal vertex from inside." },
+      { q: "What did Gottschalk v. Benson (1972) hold?", choices: ["All software is patentable", "A method of converting binary-coded decimal to binary was not a patentable process", "Linear programming is in the public domain", "AT&T's patent was invalid"], answer: 1, why: "A pure calculation was not patentable, which is why critics objected to patenting an LP algorithm." }
+    ],
+    sources: ["kantorovich60", "stiglerdiet", "gill86", "karmarkarpatent", "benson72", "koch22"]
+  },
+  {
+    id: "objectives",
+    kind: "ethics",
+    title: "Whose cost is in the objective?",
+    minutes: 55,
+    summary: "An optimizer minimizes exactly what it is told to, and a cost left out of the objective counts as zero. Routing apps and neighborhoods, Braess's paradox, and algorithmic work schedules.",
+    notes: `
+<p>Every optimization problem in this course has an objective: <strong>c</strong> · <strong>x</strong> in <a href="#c-cs430-aa4">Lesson 4</a>, the cost of a cover in <a href="#c-cs430-aa3">Lesson 3</a>, page faults in <a href="#c-cs430-aa6">Lesson 6</a>. An optimizer is relentless about the objective and indifferent to everything else. A cost that isn't in the objective or the constraints isn't treated as small; it is treated as zero. Economists call a cost that falls on someone outside a decision an <strong>externality</strong>. This lesson looks at two places where optimization moved costs onto people who were not in the model, and at the choices you have when you write one.</p>
+
+<h3>1. Routing: each driver's optimum and everyone's</h3>
+<p>A navigation app minimizes each user's travel time. When every driver does that, the result is an <em>equilibrium</em>: no driver can arrive sooner by switching routes alone. It need not be good for drivers as a group. In 1968 Dietrich Braess gave an example in which adding a road makes everyone slower. Take 4,000 drivers from S to E. Two routes exist: S→A→E and S→B→E. The roads S→A and B→E are congested: crossing takes <em>n</em>/100 minutes when <em>n</em> drivers use them. The roads A→E and S→B are wide highways that take 45 minutes regardless.</p>
+<ul>
+  <li>At equilibrium the drivers split evenly, 2,000 per route, and each trip takes 2,000/100 + 45 = 65 minutes.</li>
+  <li>Now add a free shortcut from A to B that takes 0 minutes. Every driver now prefers S→A→B→E: with everyone on it, the trip takes 4,000/100 + 0 + 4,000/100 = 80 minutes, and switching to S→A→E or S→B→E alone would take 40 + 45 = 85 minutes, so no one switches.</li>
+</ul>
+<p>Everyone is 15 minutes slower, and no individual driver can fix it. This is <strong>Braess's paradox</strong>. The ratio between the equilibrium's total travel time and the best possible total in the same network is called the <strong>price of anarchy</strong>. With the shortcut, a planner who could assign routes would send 500 drivers through it and 1,750 along each of the other two routes: those 500 take 22.5 + 0 + 22.5 = 45 minutes, the others 22.5 + 45 = 67.5, an average of about 64.7 minutes. So the price of anarchy here is 80/64.7 ≈ 1.24. Tim Roughgarden and Éva Tardos proved in 2000 that when travel times grow linearly with traffic, as here, the price of anarchy is at most 4/3, so selfish routing wastes at most a third more time than a coordinated optimum, but with steeper delays it can be much worse.</p>
+<p>Apps also move costs onto people who aren't drivers at all. Leonia, New Jersey, a small town next to a congested approach to the George Washington Bridge into New York, found navigation apps sending commuters down its residential streets. In 2018 it closed many of its streets to non-residents during rush hours, with $200 fines, and its mayor said the main goal was to get the apps to stop recommending those streets. A state judge voided the ordinances that August, because roads near a state highway needed approval from the state transportation department, and the dispute continued in court into 2020. The app's objective was drivers' time. The residents' safety and quiet, and the town's road budget, were not in it.</p>
+
+<h3>2. Scheduling: cheap for the store, costly for the worker</h3>
+<p>Retail and restaurant chains schedule staff with software that forecasts customer demand hour by hour and then solves an integer program much like Lesson 4's: minimize wage cost subject to enough staff at every hour. A schedule that changes every week, posted a few days ahead, with a closing shift followed by an opening shift the next morning, can be optimal for that objective. The costs it creates for workers, such as arranging childcare at short notice, sleeping six hours between shifts, or not knowing next month's income, are not in it.</p>
+<p>They are real. Daniel Schneider and Kristen Harknett surveyed hourly workers at large US retail and food-service chains through the Shift Project and reported in 2019 that unstable and unpredictable schedules were associated with psychological distress, poor sleep and unhappiness, more strongly than low wages were. Several governments responded by moving the cost into the constraints. Seattle's Secure Scheduling Ordinance, in effect since 1 July 2017 for large retail and food-service employers, requires schedules to be posted two weeks in advance and limits a closing shift followed by an opening shift the next morning. San Francisco's rules for large chain stores also require two weeks' notice, and Oregon passed the first statewide law of this kind in 2017.</p>
+<p>Lesson 4's duality gives this debate a number. Each constraint in an LP has a dual price: how much the optimal cost would change if the constraint were relaxed by one unit. A scheduler can report the shadow price of a rest-period constraint, the extra wage cost per week it causes, so that the argument becomes "this protection costs this much" instead of "this protection is expensive". Deciding whether it is worth it is still a judgment the numbers don't make.</p>
+
+<h3>3. Three ways to include a cost</h3>
+<ul>
+  <li><strong>As a term in the objective</strong>, with a weight: minimize travel time plus λ times the extra traffic through residential streets. This needs someone to choose λ, which means putting a price on residents' quiet, and different choices give different answers.</li>
+  <li><strong>As a constraint</strong>: no more than a fixed number of cars per hour on a residential street; schedules posted 14 days ahead. A constraint is a line that may not be crossed, whatever the price, and duality tells you what it costs.</li>
+  <li><strong>As several objectives</strong>, kept separate: compute the solutions that cannot improve one objective without worsening another (the <em>Pareto front</em>), and let people choose among them. This hides less, but someone still has to choose.</li>
+</ul>
+<p>Each choice is a decision about whose interests count and how much. CS 370 Lesson 5's sidebar "When the label is a proxy" showed the same problem in machine learning, where a model faithfully optimized the wrong quantity.</p>
+
+<h3>Reasonable positions</h3>
+<ul>
+  <li><strong>The optimizer's owner is responsible only for its users.</strong> An app serves drivers; regulating roads is the town's job. Building every externality into every product is impossible.</li>
+  <li><strong>Whoever writes the objective is responsible for its foreseeable effects.</strong> If routing through a school zone is predictable, leaving it out is a choice, not an accident (the ACM Code's principle 1.2, "avoid harm", applies).</li>
+  <li><strong>The public should set the constraints.</strong> Companies optimize; democratic processes decide the limits, as scheduling laws do. This works only if the public can see what the optimizer does.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>In the Braess example, which single rule, imposed by the city, would return everyone to 65 minutes? Who would object to it?</li>
+  <li>Should a navigation app avoid residential streets even when that makes its users' trips slower? By how much?</li>
+  <li>A store's scheduling LP reports that a 10-hour rest rule costs $40 a week per store. Is that a reason to adopt the rule, a reason not to, or neither?</li>
+  <li>Pick an optimizer you use daily (a feed, a delivery app, a price). Whose costs are probably not in its objective?</li>
+</ol>
+`,
+    terms: [
+      ["Externality", "A cost or benefit that falls on someone outside a decision, and so is not counted by the decision maker."],
+      ["Braess's paradox", "Adding capacity to a network can make every user slower at equilibrium."],
+      ["Price of anarchy", "The ratio of the total cost at a selfish equilibrium to the best possible total cost."],
+      ["Pareto front", "The set of solutions where no objective can be improved without making another worse."]
+    ],
+    quiz: [
+      { q: "In the notes' Braess example, what is each driver's trip time before and after the shortcut is added?", choices: ["65 then 45 minutes", "65 then 80 minutes", "80 then 65 minutes", "85 then 80 minutes"], answer: 1, why: "Split evenly, 20 + 45 = 65; with the shortcut, everyone takes it and 40 + 0 + 40 = 80." },
+      { q: "For linear travel-time functions, Roughgarden and Tardos proved the price of anarchy is at most:", choices: ["1", "4/3", "2", "Unbounded"], answer: 1, why: "Selfish routing wastes at most a third more total time when delays grow linearly." },
+      { q: "A cost that appears in neither the objective nor the constraints of an optimization is treated as:", choices: ["Small", "Zero", "Infinite", "Average"], answer: 1, why: "The optimizer ignores it entirely." },
+      { q: "How does LP duality help a debate about a scheduling rule?", choices: ["It proves the rule is fair", "It gives the rule's shadow price: how much the optimal cost changes because of the constraint", "It removes the need for the rule", "It makes the LP integer"], answer: 1, why: "The dual price of a constraint measures what the constraint costs, which turns a vague claim into a number." }
+    ],
+    sources: ["roughgarden02", "leonia20", "schneider19", "acm"]
+  }
+]);

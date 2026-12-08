@@ -1160,3 +1160,126 @@ CSA.addAsides("cs491", {
     { kind: "history", title: "The left-pad incident", html: `<p>On 22 March 2016 Azer Koçulu, an open-source developer, unpublished all 273 of his packages from npm, the JavaScript package registry, after a naming dispute in which npm gave the name of one of them, <code>kik</code>, to the messaging company of the same name. One of the others was <code>left-pad</code>, a function of about a dozen lines that pads a string on the left to a given length. Thousands of projects depended on it, most without knowing, because it was a transitive dependency of widely used build tools. For about two and a half hours, builds that installed it failed around the world. Within minutes another developer published a replacement, but projects whose lockfiles or constraints named the original version 0.0.3 still failed, until npm took the unprecedented step of restoring the unpublished version from a backup. npm then changed its rules so that a package other packages depend on can no longer simply be unpublished. The incident started a long argument about tiny dependencies: whether a dozen lines are worth a dependency at all, given that every package added is code, a maintainer and a registry you trust. Its lessons for a maintainer are this lesson's: know your transitive dependencies, pin them in a lockfile, keep a cache or mirror of what your builds install, and treat every new dependency as a decision.</p>`, sources: ["leftpad16"] }
   ]
 });
+
+CSA.addOptional("cs491", [
+  {
+    id: "rescue",
+    kind: "history",
+    title: "Rescuing HealthCare.gov",
+    minutes: 45,
+    summary: "How the largest US government website launch of its decade failed on its first day, how a small team got it working in about two months, and the government digital teams that grew out of the rescue.",
+    notes: `
+<p>HealthCare.gov failed on its first day in October 2013, was made to work in about two months by a small team, and changed how parts of the US government build software. Most of the practices that rescued it are ones this course teaches.</p>
+
+<h3>The launch (October 2013)</h3>
+<p>The Affordable Care Act of 2010 created health insurance <em>marketplaces</em>: websites where people without insurance through an employer could compare private plans, find out whether they qualified for government help with the cost, and sign up. Most states let the federal government run their marketplace, so a single federal site had to serve people across much of the country. It was built for the Centers for Medicare &amp; Medicaid Services (CMS), the federal agency that runs those health programs, under about 60 contracts with outside companies. While an applicant waited, the site had to check what they said against records held by other federal agencies.</p>
+<p>The site opened on 1 October 2013 and was overwhelmed at once. Visitors couldn't create accounts, pages stalled on "Please wait", and the system was down for long stretches. Internal notes later released by a committee of Congress recorded six people enrolling on the first day; another document gave a different count, so treat the exact figure loosely. At the start of November the site was still available only 43% of the time.</p>
+
+<h3>Why it failed</h3>
+<p>Two later reviews looked for causes: one by the Government Accountability Office (GAO, Congress's auditing agency) and one by the Office of Inspector General (OIG, the internal watchdog) of the Department of Health and Human Services, which oversees CMS. Both found mainly management problems, of kinds a capstone team will recognize:</p>
+<ul>
+  <li><strong>No one in charge of the whole.</strong> CMS acted as its own <em>systems integrator</em>, the party responsible for making separately built parts work together end to end, while each contractor was responsible only for its part. The OIG's 2016 case study, based on interviews with 86 officials, staff and contractors, found that the most critical problem was the absence of clear leadership, which delayed decisions.</li>
+  <li><strong>Testing too late.</strong> The fully assembled system was tested end to end only about two weeks before launch. GAO found that the site had not been fully tested and that test documents lacked criteria for deciding whether a test had passed.</li>
+  <li><strong>A plan nobody could trust.</strong> GAO also found an unreliable schedule, no estimates of the work remaining, and outdated documentation. A fixed public date with fixed scope and no honest estimate is the situation <a href="#c-cs491-cx1">Lesson 1</a>'s re-scoping exists to avoid.</li>
+  <li><strong>No view of production.</strong> Accounts of the rescue report that there was no dashboard showing how the whole site was behaving, so nobody could see where requests were failing.</li>
+</ul>
+
+<h3>The rescue (October to December 2013)</h3>
+<p>In mid-October the White House asked whether the site could be patched or should be scrapped and rebuilt. It chose repair, and on 22 October announced that Jeff Zients, a former business executive serving as an economic adviser, would lead a "tech surge". A small group of engineers from technology companies, some of them veterans of the 2012 Obama campaign's technology team, joined the contractors in a command center in Columbia, Maryland. Among them was Mikey Dickerson, a site reliability engineer on leave from Google, who coordinated much of the day-to-day repair work. What they did follows the order of this course's Lessons 3 and 4:</p>
+<ul>
+  <li><strong>Measure first.</strong> They built monitoring so that decisions rested on what the system was doing, not on what each contractor believed about its own part (<a href="#c-cs491-cx4">Lesson 4</a>'s SLIs).</li>
+  <li><strong>Fix the worst problems first.</strong> They worked through hundreds of urgent repairs in a few weeks, starting with the ones that blocked the most users.</li>
+  <li><strong>Add capacity where it was the bottleneck.</strong> Hardware upgrades raised how many people could use the site at once (<a href="#c-cs491-cx3">Lesson 3</a>'s capacity plan).</li>
+  <li><strong>Repair, don't rewrite.</strong> Rebuilding from scratch under that deadline would have repeated the original project's risks. CS 240 Lesson 8 made the same argument for gradual repair over rewrites.</li>
+</ul>
+<p>On 1 December Zients published a progress report. Capacity had risen to at least 50,000 people using the site at the same time, and availability had risen from 43% at the start of November to 95%. The site was far from finished, but most people could now use it. By the end of the first enrollment period in April 2014, about 8 million people had chosen plans through the marketplaces, federal and state together.</p>
+
+<h3>What changed afterwards</h3>
+<p>The rescue persuaded people in government that a few experienced engineers working inside government could make a large difference, and that how software was bought and managed mattered as much as how it was written. Two organizations followed in 2014:</p>
+<ul>
+  <li><strong>18F</strong>, named after the address of its parent agency at 1800 F Street, was founded on 19 March 2014 by Presidential Innovation Fellows (technologists recruited for short terms in government) inside the General Services Administration (GSA, the agency that buys goods and services for the federal government). It worked as an in-house consultancy, helping other agencies build, buy and share technology.</li>
+  <li><strong>The United States Digital Service (USDS)</strong> was launched by the White House in August 2014, with Dickerson as its first administrator, to send small teams of engineers and designers to the government's most important and most troubled services. Its first product was the <em>Digital Services Playbook</em>, 13 "plays" drawn from industry practice. Play 1 is "Understand what people need"; Play 4 is "Build the service using agile and iterative practices"; Play 9 is "Deploy in a flexible hosting environment". You have practiced most of the 13 in CS 490 and this course.</li>
+</ul>
+<p>People involved have said that USDS was modeled on the UK's Government Digital Service, formed in 2011.</p>
+<p>Teams built around people can be reorganized quickly. On 20 January 2025 an executive order renamed USDS the United States DOGE Service, keeping its initials, and made it the home of the new administration's "Department of Government Efficiency" initiative. On 1 March 2025 GSA closed 18F. The practices the two teams spread remain written down in public, in the Playbook and elsewhere.</p>
+
+<h3>What a capstone team can take from it</h3>
+<ul>
+  <li>Someone must own the system end to end, not only its parts. On a team, that means integration, and in week 13 the handover (Lesson 7).</li>
+  <li>Test the assembled system under realistic load early, not after the last feature (Lesson 3).</li>
+  <li>You can't fix what you can't see. Monitoring belongs before launch, not after the first outage (Lesson 4).</li>
+  <li>A fixed date with fixed scope is a bet. Re-scoping in the open (Lesson 1) is cheaper than failing in public.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>The White House chose to repair the site rather than rebuild it. What would you have needed to know to make that decision, and how could you have found it out within a week?</li>
+  <li>CMS was its own systems integrator. On your capstone team, who played that role in practice, and what went wrong at the boundaries between people's work?</li>
+  <li>The rescue depended on a handful of experienced engineers who joined for months, not years. Is that a sustainable way for a government to build services? What would make the improvements last after those people leave?</li>
+</ol>
+`,
+    terms: [
+      ["Systems integrator", "The party responsible for making separately built components work together end to end, and for the behavior of the whole system."],
+      ["End-to-end test", "A test of the fully assembled system, following a real user's journey through every component."],
+      ["Tech surge", "The name given to the October to December 2013 effort that brought outside engineers in to repair HealthCare.gov."],
+      ["18F and USDS", "Two US federal digital teams founded in 2014 after the rescue: 18F as a consultancy inside GSA, USDS as White House-backed teams sent to critical services."],
+      ["Digital Services Playbook", "USDS's 2014 list of 13 practices for building government services, starting with 'Understand what people need'."]
+    ],
+    quiz: [
+      { q: "What did the OIG's 2016 case study identify as the most critical problem behind HealthCare.gov's failed launch?", choices: ["A programming language that couldn't scale", "The absence of clear leadership, which delayed decisions", "A cyberattack on launch day", "Too few contractors"], answer: 1, why: "The OIG found the causes were mainly organizational, and above all the lack of clear leadership." },
+      { q: "When was the fully assembled system first tested end to end?", choices: ["A year before launch", "About two weeks before launch", "After the December rescue", "It never was"], answer: 1, why: "Integrated testing came only about two weeks before 1 October 2013, too late to fix what it found." },
+      { q: "What did the 1 December 2013 progress report show?", choices: ["The site had been rebuilt from scratch", "Capacity of at least 50,000 simultaneous users and availability up from 43% to 95%", "All 8 million enrollments were complete", "The site had been taken offline"], answer: 1, why: "Hardware upgrades and hundreds of fixes raised capacity and availability; the team repaired rather than rebuilt." },
+      { q: "Which is the first play in the Digital Services Playbook?", choices: ["Deploy in a flexible hosting environment", "Automate everything", "Understand what people need", "Hire a systems integrator"], answer: 2, why: "Play 1 starts from the needs of the people who will use the service." }
+    ],
+    sources: ["oighcgov", "usdsplaybook"]
+  },
+  {
+    id: "afterlife",
+    kind: "ethics",
+    title: "After handover: who looks after the software people depend on?",
+    minutes: 50,
+    summary: "Products are switched off, companies close and maintainers move on, while people still rely on what was built. What builders owe users when support ends, and how far that duty reasonably goes.",
+    notes: `
+<p><a href="#c-cs491-cx7">Lesson 7</a>'s handover assumes that someone stays: a client who owns the accounts and a named maintainer who keeps the system running. Often nobody stays. A company closes a product line, a start-up fails, or a volunteer moves on, while people still depend on what was built. This lesson looks at what happens then, and at what builders owe the people left behind.</p>
+
+<h3>Four endings</h3>
+<p><strong>A home hub that stopped working (2016).</strong> Revolv sold a smart-home hub, a box that controlled other connected devices in a home from an app, with "lifetime" service. Nest, part of Google's parent company Alphabet, bought Revolv in October 2014 and stopped selling the hub. In 2016 it announced that every hub would stop working on 15 May 2016, because the servers it depended on would be shut down. Owners objected that working hardware they had bought was being disabled. Nest said it would compensate owners case by case; reports put the compensation at up to the hub's $300 price. Disabling a device permanently by a remote action is called <strong>bricking</strong> it, because it leaves the owner with something as useful as a brick.</p>
+<p><strong>A car accessory (2024).</strong> Spotify's Car Thing, a small dashboard controller for its music app, stopped working on 9 December 2024. Spotify told owners to throw the devices away. After complaints and a class-action lawsuit filed in May 2024, it set up refunds for owners with proof of purchase.</p>
+<p><strong>An implant (2020).</strong> The Argus II, made by Second Sight, was a retinal implant that gave some blind people a limited form of sight. It was approved in Europe in 2011 and in the US in 2013, and more than 350 people received one. Second Sight stopped making it in 2019 and in March 2020 laid off most of its staff. In 2022 IEEE Spectrum reported on patients whose implants had stopped working or might, with no company to repair or upgrade the device inside their bodies.</p>
+<p><strong>An operating system after its end of life (2017).</strong> Microsoft ended support for Windows XP in April 2014 (<a href="#c-cs491-cx5">Lesson 5</a>'s end of life). In May 2017 the WannaCry ransomware spread through a Windows flaw that Microsoft had patched in March for supported versions only. Microsoft then released an emergency patch for XP, a step it called highly unusual. Patching an unsupported system protects the people still using it, but it also weakens the incentive to upgrade, and no company can do it for every old product.</p>
+
+<h3>Why this happens</h3>
+<p>Much modern software is a product plus a service. A device or app that depends on its maker's servers works only while the maker pays for them. Lehman's first law (Lesson 5) applies too: software must keep changing to stay useful and safe, so it needs someone to change it. When the business case or the people disappear, so does the software, and its users carry the cost: lost money, lost function, lost data, and in the Argus case lost sight.</p>
+
+<h3>Positions on what builders owe</h3>
+<p><strong>"Support for as long as people reasonably expect."</strong> The EU's Cyber Resilience Act (CS 480 Lesson 6) turns this into law for products with digital elements sold in the EU. From 11 December 2027 the manufacturer must set a <strong>support period</strong> for security updates that reflects how long users can reasonably expect to use the product. It must be at least five years, unless the product is expected to be in use for less time (Article 13(8)). On this view, selling a device implies a promise about its life, and the seller must keep it.</p>
+<p><strong>"Leave the door open when you leave."</strong> A second view accepts that support must end, but asks for a decent exit: warning well in advance, refunds where a product dies early, a way to export users' data, and enough released (source code, server protocols, signing keys) for others to keep it running. In January 2025 Google released the source code of PebbleOS, the software for a smartwatch whose company had closed in 2016, after its founder asked; volunteers had kept the watches working in the meantime. Google left out proprietary code for the watch's chips and Bluetooth, so volunteers must write replacements. That shows the limit of this remedy: a maker can release only the code it has the right to release, and products are built from components other companies own. In contracts, a related tool is <strong>software escrow</strong>: the source code is deposited with a third party and released to the customer if the vendor fails.</p>
+<p><strong>"Support costs money, and someone has to pay."</strong> Against both, firms argue that long support periods raise prices for everyone, that a failing company has no money to fund an exit, and that releasing old code can expose security flaws to attackers and code the firm doesn't own. Volunteers are in a different position again: the MIT license you probably chose in Lesson 7 says the software comes "as is", with no warranty, and the Cyber Resilience Act applies to free and open-source software only when it is supplied in the course of a commercial activity. Demanding indefinite support from unpaid maintainers would drive people away from sharing code at all (CS 102's optional lesson on open source discusses the burden on volunteers).</p>
+<p><strong>The professional view.</strong> The ACM Code of Ethics added a principle in 2018 (3.7) asking computing professionals to recognize and take special care of systems that become part of the infrastructure of society. A food pantry's check-in system is small, but for its users it is infrastructure: it decides whether a family's visit goes smoothly.</p>
+
+<h3>Your own system</h3>
+<p>Your team graduates in a few weeks, and Lesson 7's support statement limits what you promise. That is honest, but it doesn't settle what happens if the maintainer leaves next year. Some teams add a short <strong>sunset plan</strong> to the handover: what the client should do if nobody can maintain the system any more (how to export the data, which features to switch off first, how to shut it down without losing records), and which simple alternative, such as a spreadsheet, could replace it. Choosing widely used, boring technology (CS 490's architecture decisions) is also a decision about the system's afterlife: more people can maintain it.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Rank the four endings by how much harm the people affected suffered, and by how much the builder could reasonably have done. Do the two rankings agree?</li>
+  <li>Should a medical implant's maker be required to put its source code and documentation in escrow, released if it stops supporting the device? Who would pay for it, and who would maintain the code?</li>
+  <li>The Cyber Resilience Act exempts free and open-source software supplied outside commercial activity. Is that a fair line? Consider a volunteer project that hospitals rely on.</li>
+  <li>Write the sunset plan for your capstone system in one paragraph. What did you learn about your system by writing it?</li>
+</ol>
+`,
+    terms: [
+      ["Bricking", "Making a device permanently unusable, often by a remote action such as shutting down the servers it depends on."],
+      ["Support period", "Under the EU Cyber Resilience Act, the time for which a manufacturer must handle vulnerabilities and provide security updates: at least five years unless expected use is shorter."],
+      ["Software escrow", "An arrangement in which source code is deposited with a third party and released to the customer if the vendor fails or stops support."],
+      ["Sunset plan", "A plan for what users should do if a system can no longer be maintained: exporting data, switching it off safely and replacing it."]
+    ],
+    quiz: [
+      { q: "Under the EU Cyber Resilience Act, how long must a product's support period normally be?", choices: ["One year", "At least five years, unless the product is expected to be in use for less time", "Forever", "Whatever the manufacturer chooses, with no minimum"], answer: 1, why: "Article 13(8) sets five years as the floor, tied to how long users can reasonably expect to use the product." },
+      { q: "Why did Microsoft call its May 2017 Windows XP patch highly unusual?", choices: ["It was the first patch ever released", "XP had been out of support since 2014", "It removed features", "It was paid"], answer: 1, why: "XP had reached its end of life in 2014; WannaCry led Microsoft to make an exception." },
+      { q: "What limited Google's 2025 release of the PebbleOS source code?", choices: ["It was released without a license", "Proprietary code for the chips and Bluetooth was left out, so volunteers must replace it", "Only the documentation was released", "It could run only on new watches"], answer: 1, why: "A maker can release only code it has the right to release, and products contain components other companies own." },
+      { q: "What is software escrow?", choices: ["A backup of user data", "A payment plan for licenses", "Depositing source code with a third party, to be released to the customer if the vendor fails", "A type of open-source license"], answer: 2, why: "Escrow gives customers a way to keep a system alive if its vendor disappears." }
+    ],
+    sources: ["spectrumargus", "cra2024", "acm", "lehman80"]
+  }
+]);

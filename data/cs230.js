@@ -883,3 +883,128 @@ CSA.addAsides("cs230", {
     { kind: "history", title: "The Apollo Guidance Computer", html: `<p>The computer that guided Apollo 11 to the Moon in 1969 was built from about 2,800 integrated circuits, each holding two three-input NOR gates (Lesson 1). Its clock ticked about a million times a second (1.024 MHz, so about 1 µs per tick), but one step of its work, a memory access, took 12 ticks: its basic machine cycle was about 12 µs (11.7 µs), and an addition took two such cycles, so it managed about 40,000 additions a second. It had 2,048 words of erasable memory. Its software, led by Margaret Hamilton at MIT, was designed to drop low-priority work when overloaded, which saved the landing when the computer raised alarms during the descent. A phone today has billions of transistors and millions of times its speed.</p>` }
   ]
 });
+
+CSA.addOptional("cs230", [
+  {
+    id: "rischist",
+    kind: "history",
+    title: "The RISC revolution: from microcode to RISC-V",
+    minutes: 50,
+    summary: "Why instruction sets grew large and complex in the 1970s, how measurement led IBM, Berkeley and Stanford to simplify them, how a small British company's RISC chip ended up in nearly every phone, and why an open instruction set followed.",
+    notes: `
+<p><a href="#c-cs230-ar4">Lesson 4</a> described RISC-V as a load/store architecture with about 40 instructions, all 32 bits long, and said this regularity is the "RISC" idea. CS 210's x86-64 has over 1,000 instructions of many lengths. This lesson tells how the two styles came about, why the argument between them mattered, and how it ended.</p>
+
+<h3>1. Why instruction sets grew (1960s and 1970s)</h3>
+<p>In the 1960s and 1970s memory was expensive and slow, and much software was written directly in assembly language. Both facts favored <em>rich</em> instructions: one instruction that did a lot of work saved memory, saved the programmer effort, and needed fewer slow fetches from memory. Designers also hoped that instructions close to high-level languages would make compilers easier to write.</p>
+<p>Complex instructions were practical because of <strong>microcode</strong>. Instead of building a control unit as one combinational circuit, as <a href="#c-cs230-ar5">Lesson 5</a> did, a microcoded processor contains a small memory holding a program of simpler internal steps for each instruction. A complex instruction runs as a sequence of these micro-steps, several clock cycles long. Adding an instruction meant writing more microcode, not designing new circuits, so instruction sets grew. DEC's VAX, a widely used computer of the late 1970s and 1980s, had hundreds of instructions, including one, <code>POLY</code>, that evaluated a whole polynomial. Such machines came to be called <strong>CISC</strong>, for complex instruction set computer.</p>
+
+<h3>2. Measuring what programs do</h3>
+<p>At IBM in the mid-1970s, John Cocke's group designed an experimental machine, the 801, starting from a different question: what do real programs, compiled by real compilers, actually execute? Measurements showed that programs spent most of their time on a few simple operations (loads, stores, adds, branches), and that compilers rarely used the complex instructions at all. If so, it was better to make the simple instructions very fast, and let the compiler build anything complex out of them. The 801 itself was never sold as a product, and Cocke later received the Turing Award.</p>
+<p>David Patterson came to the same conclusion by a different route. On a leave at DEC, he worked on improving VAX microcode and was struck by how complex and error-prone it was. He came to believe that microcode was not the solution but the problem.</p>
+
+<h3>3. Berkeley RISC and Stanford MIPS (1980 to 1982)</h3>
+<p>In 1980 Patterson and his colleagues at Berkeley began a series of graduate classes to test what they called the RISC hypothesis. Their students designed RISC-I, a single-chip processor with 31 instructions, each designed to complete in one clock cycle, and 78 registers of 32 bits. Working chips arrived in 1981 and, once their bugs were fixed, outperformed the VAX on most benchmarks. At the same time, John Hennessy's group at Stanford built MIPS, which put even more emphasis on the compiler's role in using simple hardware well.</p>
+<p>The key ideas are the ones you have now studied in Lessons 4 to 6:</p>
+<ul>
+  <li><strong>Fixed-length instructions with few formats</strong>, so the next instruction can be fetched and decoded without first working out how long the current one is.</li>
+  <li><strong>Load/store</strong>: only loads and stores touch memory, so every other instruction takes a predictable number of steps.</li>
+  <li><strong>Many registers</strong>, so the compiler can keep values out of slow memory.</li>
+  <li><strong>Hardwired control</strong> instead of microcode, so the control unit is a fast combinational circuit.</li>
+</ul>
+<p>Together they made instructions uniform enough to <em>pipeline</em> well (<a href="#c-cs230-ar6">Lesson 6</a>): with every instruction going through the same five stages, a new one can start every cycle. That, more than the smaller number of instructions, was the source of RISC's speed.</p>
+
+<h3>4. A British chip that ended up everywhere</h3>
+<p>In Cambridge, England, the home-computer maker Acorn decided to design its own RISC processor. Sophie Wilson designed the instruction set and Steve Furber the chip's architecture. The first chips, made by the chip company VLSI Technology, arrived on 26 April 1985 and ran a test program the same afternoon. The ARM1 had about 25,000 transistors, and it used so little power that, when first tested, it ran on current leaking in through its input and output connections before its own power supply was connected.</p>
+<p>That accident pointed to ARM's future. In November 1990 Acorn, Apple and VLSI Technology set up a joint company, Advanced RISC Machines Ltd, partly because Apple wanted a low-power processor for its Newton handheld. The company chose not to make chips itself but to license its designs to manufacturers. When phones became computers, power was the constraint that mattered most, and ARM designs came to dominate phones and many other battery-powered devices.</p>
+
+<h3>5. CISC survives by becoming RISC inside</h3>
+<p>If RISC was faster, why does your laptop probably run x86? Because of compatibility: decades of software were compiled for x86, and a new instruction set can't run it. Intel's answer was to keep the x86 instruction set on the outside and build a RISC-like machine inside. From the Pentium Pro (1995), Intel processors translate each x86 instruction, as it is decoded, into one or more simple internal <strong>micro-operations</strong>, which are then pipelined and executed out of order. (NexGen's Nx586, in 1994, had done this first.) The cost is a complicated decoder and some power; the benefit is that old programs keep running. In that sense both sides won: the RISC ideas about the core of the machine prevailed, and the x86 instruction set prevailed in the market.</p>
+<p>When ACM gave Hennessy and Patterson the 2017 Turing Award, "for pioneering a systematic, quantitative approach to the design and evaluation of computer architectures", it noted that 99% of the more than 16 billion microprocessors made each year were RISC processors. The phrase "quantitative approach" is the real lesson: they won the argument by measuring programs, not by appealing to taste.</p>
+
+<h3>6. An open instruction set</h3>
+<p>ARM and x86 are proprietary: to build a chip that runs them, you need a license (for ARM) or, in practice, you need to be Intel or AMD. In May 2010 Krste Asanović and his graduate students Yunsup Lee and Andrew Waterman, at Berkeley, needed an instruction set for a research project and found none they could freely use and modify. So they designed one, RISC-V, with Patterson's help, and published it openly. A foundation was formed in 2015 to maintain the standard. In 2019 it announced a move to Switzerland, citing uncertainty about US trade rules, and in March 2020 it became RISC-V International, a Swiss nonprofit association. Anyone can now build a RISC-V processor without paying license fees, and companies use it from tiny microcontrollers to data-center chips.</p>
+<p>In their 2018 Turing lecture, "A New Golden Age for Computer Architecture", Hennessy and Patterson argued that, with Moore's law slowing (<a href="#c-cs230-ar8">Lesson 8</a>), progress would come from domain-specific architectures, such as the accelerators of Lesson 8, and from open instruction sets, which would free architects "from the chains of proprietary instruction sets". RISC-V is one bet on that future.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>RISC won by measuring what compiled programs do. What might such measurements miss? (Think about which programs get measured.)</li>
+  <li>x86 kept its market through compatibility, at the cost of complexity. When is compatibility worth that cost, and who pays it?</li>
+  <li>An open instruction set lets anyone build a processor without permission. Who gains from that, and does anyone lose?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> the RISC story is the clearest case in computer architecture of measurement beating intuition. The habit it taught, measure the common case and make it fast, applies to software as much as hardware.</p>
+`,
+    terms: [
+      ["Microcode", "A program of simple internal steps, stored inside a processor, that carries out each complex instruction."],
+      ["CISC", "Complex instruction set computer: an instruction set with many instructions, some doing a lot of work, often of varying lengths; x86 and the VAX are examples."],
+      ["RISC", "Reduced instruction set computer: few, simple, fixed-length instructions, load/store memory access and many registers, designed to pipeline well."],
+      ["Micro-operation", "A simple internal operation into which a modern x86 processor translates each instruction before executing it."],
+      ["Open instruction set", "An instruction set that anyone may implement without a license fee, such as RISC-V."]
+    ],
+    quiz: [
+      { q: "What evidence led to the RISC idea?", choices: ["Complex instructions were impossible to build", "Measurements showed programs spent most of their time on a few simple instructions, and compilers rarely used complex ones", "Memory became more expensive", "Assembly programmers asked for fewer instructions"], answer: 1, why: "IBM's 801 group and the Berkeley and Stanford groups measured what compiled programs actually execute." },
+      { q: "Which feature of RISC designs most directly made them fast?", choices: ["Fewer instructions to memorize", "Uniform, fixed-length, load/store instructions that pipeline well", "Larger chips", "Microcode"], answer: 1, why: "Uniform instructions let a new one start every cycle in a pipeline; the smaller count was a means, not the goal." },
+      { q: "How do modern x86 processors use RISC ideas while keeping x86 compatibility?", choices: ["They don't", "They translate x86 instructions into simple micro-operations internally", "They run a RISC-V emulator", "They removed the complex instructions"], answer: 1, why: "Since the Pentium Pro (1995), Intel chips decode x86 instructions into micro-operations that are pipelined and executed out of order." },
+      { q: "Why did the Berkeley group design RISC-V in 2010?", choices: ["To replace x86 in laptops", "They needed an instruction set they could freely use and modify for research, and none existed", "Intel asked them to", "ARM had stopped licensing"], answer: 1, why: "Existing instruction sets were proprietary; RISC-V was published openly so anyone can implement it." }
+    ],
+    sources: ["patthen", "ethwrisc", "acmturing17", "armhistory", "riscvspec"]
+  },
+  {
+    id: "hwethics",
+    kind: "ethics",
+    title: "The physical cost of hardware",
+    minutes: 45,
+    summary: "Chips and devices have a cost beyond their price: the carbon of making them, the minerals mined for them and the waste they become. The figures, the rules so far, and the tradeoffs engineers face.",
+    notes: `
+<p>This course has treated hardware as logic: gates, registers and pipelines. But every chip is also a physical object, made from mined materials in energy-hungry factories, and eventually thrown away. This lesson looks at those costs, what is known about their size, and who decides how they are shared. (PHYS 150's sidebar "Energy and computing" discussed the electricity computers use while running; this lesson is mostly about the rest of a device's life.)</p>
+
+<h3>Embodied and operational costs</h3>
+<p>A device's environmental cost has two parts. <strong>Operational</strong> cost comes from running it: the electricity it draws over its life, and the greenhouse gases released in generating that electricity. <strong>Embodied</strong> cost comes from everything else: mining and refining materials, manufacturing chips (which takes ultra-pure water, chemicals and large amounts of energy), assembly, shipping and disposal. Emissions are usually counted in tonnes of carbon dioxide equivalent, a single number that converts other greenhouse gases into the amount of CO₂ with the same warming effect.</p>
+<p>For decades, engineers focused on operational energy, and they made great progress: the end of Dennard scaling (<a href="#c-cs230-ar8">Lesson 8</a>) made energy per operation a first-class design goal. A 2021 study by Udit Gupta and colleagues, "Chasing Carbon", argued that this success has shifted the balance: for phones and for data-center equipment alike, most of the carbon footprint now comes from manufacturing and infrastructure, not from use. As operation gets more efficient and electricity gets cleaner, the embodied share grows.</p>
+<p>That changes the engineering question. If most of a phone's footprint is spent before you switch it on, then keeping it in use longer is often the most effective thing anyone can do, and a design that makes devices last, or be repaired, can matter more than one that saves a few milliwatts.</p>
+
+<h3>Minerals</h3>
+<p>A phone or laptop contains dozens of elements. Some come from places where mining harms people.</p>
+<ul>
+  <li><strong>Cobalt</strong> is used in many lithium-ion batteries, including those in phones and laptops. The Democratic Republic of the Congo (DRC) produced about 74% of the world's mined cobalt in 2023, according to the US Geological Survey. Part of it comes from <strong>artisanal mining</strong>: digging by hand, by individuals or small groups, without industrial equipment or safety rules. A 2016 report by Amnesty International and the Congolese group Afrewatch, <em>This Is What We Die For</em>, documented children working in such mines and traced cobalt from them through traders and a Chinese processing company to battery makers whose customers included major electronics brands. The companies' responses varied: some acknowledged the link, and others denied buying cobalt from the DRC.</li>
+  <li><strong>Tin, tantalum, tungsten and gold</strong> (together called <strong>3TG</strong>) are used in solder, capacitors and contacts. In the eastern DRC, armed groups financed themselves by controlling mines and taxing these minerals, which is why they are called <strong>conflict minerals</strong>.</li>
+</ul>
+<p>Two kinds of law have responded, both based on <strong>due diligence</strong>: a duty to investigate and report on one's supply chain, rather than a ban. In the United States, Section 1502 of the Dodd-Frank Act (2010) requires listed companies to disclose whether their products contain 3TG from the DRC or neighbouring countries, and what checks they did. The EU's Conflict Minerals Regulation (2017/821), whose main duties have applied since 1 January 2021, covers 3TG from any conflict-affected or high-risk area, but applies to importers of the raw minerals and metals above set volumes, not to companies that import finished electronics. Neither covers cobalt.</p>
+<p>The tradeoffs are real. Critics of strict rules point out that when companies simply avoid a whole region, miners who were working legally lose their income, and the minerals move to buyers who ask no questions. Supporters reply that without rules, companies have little reason to look at their supply chains at all. Whether the rules have helped the miners themselves is still debated.</p>
+
+<h3>E-waste</h3>
+<p>According to the UN's <em>Global E-waste Monitor 2024</em>, the world generated a record 62 million tonnes of electronic waste in 2022, and only 22.3% of it was documented as formally collected and recycled. Generation is rising about five times faster than documented recycling, and was projected to reach 82 million tonnes by 2030. The rest is stored in drawers, thrown into ordinary landfill, or exported and taken apart informally, sometimes by burning cables to recover copper, which releases toxic fumes. Even good recycling recovers only some materials: chips and circuit boards are mixtures of many elements in tiny amounts, which are hard to separate.</p>
+
+<h3>Repair and lifetime</h3>
+<p>Because embodied costs are large, rules increasingly target device lifetime. From 20 June 2025, EU rules on smartphone and tablet design (Regulation 2023/1670) require manufacturers to make important spare parts, such as batteries and displays, available for seven years after a model stops being sold, and to provide operating-system updates for at least five years after that. Critics argue that such rules add cost and constrain design; repair advocates argue that they correct a market in which the maker profits from early replacement.</p>
+<p>Software matters here too. A phone often becomes "obsolete" not because its hardware fails but because updates stop, or because new software needs more memory and speed than it has. The programmers who decide how long to support old devices, and how much an app should demand of the hardware, are making decisions about embodied carbon, usually without counting it.</p>
+
+<h3>Weighing it up</h3>
+<ul>
+  <li><strong>Replace or keep?</strong> A new server may do the same work with much less electricity. Whether replacing an old one saves carbon depends on the embodied cost of the new one, how heavily it is used and how clean the local electricity is. There is no general answer, only a calculation.</li>
+  <li><strong>Who pays?</strong> The harms of mining and informal recycling fall mostly on people in poorer countries, who see few of the benefits. The cost of rules falls on companies, and through prices on consumers.</li>
+  <li><strong>What can one engineer do?</strong> Design for repair and long life; support older hardware for longer; measure before claiming a "green" improvement; and ask where the materials came from.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Your team can make an app 20% faster by requiring a newer phone, which would leave about a tenth of your users unable to update. How would you weigh this, and what would you measure?</li>
+  <li>Should a company that sells phones be responsible for conditions in the mines that supply its batteries, several companies up the supply chain? Where should responsibility stop?</li>
+  <li>Is a rule that guarantees five years of updates a fair burden on small manufacturers? Who benefits and who pays?</li>
+</ol>
+`,
+    terms: [
+      ["Embodied carbon", "The greenhouse-gas emissions from making, transporting and disposing of a device, as opposed to running it."],
+      ["Artisanal mining", "Mining by hand, by individuals or small groups, without industrial equipment and often without safety rules."],
+      ["Conflict minerals (3TG)", "Tin, tantalum, tungsten and gold, whose trade has financed armed groups in the eastern DRC."],
+      ["Due diligence", "A legal or ethical duty to investigate and report on risks in one's own supply chain."],
+      ["E-waste", "Discarded electrical and electronic equipment."]
+    ],
+    quiz: [
+      { q: "According to 'Chasing Carbon' (2021), where does most of a phone's carbon footprint now come from?", choices: ["Charging it", "Manufacturing and infrastructure", "Mobile networks", "Recycling"], answer: 1, why: "As operation became more efficient, the embodied share, mostly from making the chips, grew to dominate." },
+      { q: "What share of the world's e-waste in 2022 was documented as formally collected and recycled?", choices: ["About 5%", "About 22%", "About 50%", "About 80%"], answer: 1, why: "The Global E-waste Monitor 2024 reported 22.3% of 62 million tonnes." },
+      { q: "What do the US and EU conflict-minerals laws mainly require?", choices: ["A ban on all minerals from Africa", "Due diligence: investigating and reporting on where certain minerals come from", "Recycling quotas", "Paying miners a minimum wage"], answer: 1, why: "Both rely on supply-chain checks and disclosure rather than bans." },
+      { q: "Why do rules on spare parts and software updates target embodied carbon?", choices: ["They reduce electricity use while charging", "Keeping a device in use longer spreads its manufacturing footprint over more years and delays a new device's", "They make chips smaller", "They don't affect carbon"], answer: 1, why: "When most of the footprint is spent in manufacturing, lifetime is the biggest lever." }
+    ],
+    sources: ["gupta21", "gem2024", "usgscobalt23", "amnesty16", "eucm2017", "euecodesign23"]
+  }
+]);

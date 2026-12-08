@@ -805,3 +805,129 @@ CSA.addAsides("cs480", {
     { kind: "history", title: "Why Section 230 exists", html: `<p>Two New York court decisions in the early 1990s created what looked like a trap. In <em>Cubby v. CompuServe</em> (1991), CompuServe, which didn't review the content of its forums, was treated like a bookstore and was not liable for a defamatory newsletter it carried without knowing what was in it. In <em>Stratton Oakmont v. Prodigy</em> (1995), Prodigy, which advertised itself as a family-friendly service and moderated its boards, was treated like a publisher and could be liable for a user's post accusing the brokerage Stratton Oakmont of fraud. The lesson for online services was perverse: moderate and be liable, or don't look at all. Representatives Chris Cox and Ron Wyden wrote Section 230 to remove that choice, and it passed in 1996 as part of the Communications Decency Act. The Supreme Court struck down the Act's indecency provisions the next year (<em>Reno v. ACLU</em>, 1997, brought by the American Civil Liberties Union), but Section 230 survived, and its 26 words in (c)(1) became the legal foundation for search engines, social media, review sites and Wikipedia.</p>`, sources: ["usc230"] }
   ]
 });
+
+CSA.addOptional("cs480", [
+  {
+    id: "lawhist",
+    kind: "history",
+    title: "Forty years of computing law, from WarGames to the AI Act",
+    minutes: 50,
+    summary: "The order in which computing law arrived (data protection, computer crime, communications privacy, platform immunity, then duties on builders) and the patterns that repeat across it.",
+    notes: `
+<p>Each core lesson took one area of law as it stands in November 2026. This lesson goes the other way and follows the order in which the law arrived. Two patterns run through it. First, law usually follows a vivid event, years after the technology. Second, laws are written around the technology of their day, and their words outlive the assumptions behind them, so courts spend decades reinterpreting them.</p>
+
+<h3>The 1970s: records about people</h3>
+<p>The first computing laws weren't about hackers. They were about government databases. In 1970 the West German state of Hesse passed the first law aimed specifically at automated processing of personal data, covering government files. Sweden's Data Act of 1973 was the first national data protection law. In the US, a 1973 government advisory report, <em>Records, Computers and the Rights of Citizens</em>, set out the Fair Information Practices (people should know what records are kept about them, be able to correct them, and so on), and the Privacy Act of 1974 applied them to federal agencies. Europe's line continued through the Data Protection Directive of 1995 to the GDPR, adopted in 2016 and applied from 2018 (<a href="#c-cs480-et3">Lesson 3</a>). The US line stayed sector by sector: education records and children's data among them (Lesson 3).</p>
+
+<h3>The 1980s: computer crime</h3>
+<p>In June 1983 the film <em>WarGames</em> showed a teenager using a home computer and modem to dial into a military computer and nearly start a nuclear war. It was fiction, but it reached Congress: a House committee report on the first federal computer-crime bill described the film as a realistic picture of what personal computers could dial into and reach. The result was a 1984 law within a larger crime act, rewritten in 1986 as the Computer Fraud and Abuse Act (CFAA, <a href="#c-cs480-et6">Lesson 6</a>). The first person convicted under it was Robert Morris, whose 1988 worm (CS 380 Lesson 8) crashed or slowed thousands of internet hosts. He was sentenced in 1990 to three years' probation, 400 hours of community service and a fine of about $10,000.</p>
+<p>Congress later widened the law, until its "protected computer" covered essentially every computer on the internet. Its key words, access "without authorization" and "exceeds authorized access", were never defined clearly. Prosecutors and companies used them against people who broke terms of service or used data they could reach for a forbidden purpose. The prosecution of the activist Aaron Swartz, charged under the CFAA in 2011 for mass-downloading academic articles over MIT's network and facing more than a dozen felony counts when he died in 2013, led members of Congress to propose "Aaron's Law" to exclude terms-of-service violations. It was not enacted. The narrowing came instead from the Supreme Court in <em>Van Buren</em> (2021), 35 years after the words were written (Lesson 6).</p>
+
+<h3>1986: communications privacy</h3>
+<p>The Electronic Communications Privacy Act (ECPA, 1986) extended wiretap protections from telephone calls to electronic communications. Part of it, the Stored Communications Act, set the rules for when the government can make a provider hand over stored messages. Two legal tools matter here. A <strong>warrant</strong> requires a judge to find <em>probable cause</em>, good reason to believe evidence of a crime will be found. A <strong>subpoena</strong> can be issued by a prosecutor or agency without a judge. The 1986 Act required a warrant for email stored for 180 days or less, but allowed email older than 180 days to be obtained with a subpoena. Commentators explain the line by the assumptions of 1986: email left on a provider's server for months was treated as if it had been abandoned, like paper mail put out with the garbage.</p>
+<p>In <em>United States v. Warshak</em> (6th Cir. 2010), the court held that people have a reasonable expectation of privacy in the contents of their email held by a provider, so the Fourth Amendment (the US Constitution's protection against unreasonable searches) requires a warrant, whatever the statute says. The ruling binds only courts in the Sixth Circuit (Lesson 1 explained circuits). Congress has not caught up: the House passed the Email Privacy Act, which would require a warrant for all stored content, by 419 votes to 0 in 2016, and passed it again in the next two Congresses, but each time it stalled in the Senate.</p>
+
+<h3>1996–1998: helping a young industry grow</h3>
+<p>The commercial internet brought laws that shielded companies in the middle. Section 230 (1996) protected services from liability for what their users post and for moderating it (<a href="#c-cs480-et7">Lesson 7</a>, with the sidebar on why it was written); the rest of the Communications Decency Act, which restricted indecent material online, was struck down in <em>Reno v. ACLU</em> (1997). The Digital Millennium Copyright Act (1998) did two things: it banned circumventing copy protection (§ 1201, Lesson 6), and it gave hosts a safe harbor from copyright liability if they took down infringing material on notice (§ 512, the notice-and-takedown process Lesson 7 mentions). The Children's Online Privacy Protection Act, also 1998, was an early exception that placed duties on services (Lesson 3). The common idea of the era was that intermediaries should be protected so that the new industry could grow.</p>
+
+<h3>The 2010s and 2020s: duties on builders</h3>
+<p>The most recent laws, mostly from the EU, take a different approach. Instead of punishing outsiders (crime laws) or shielding the companies in the middle (safe harbors), they place continuing duties on those who build and run systems: the GDPR's data protection by design and breach reporting (Lesson 3), the Digital Services Act's risk assessments for large platforms (Lesson 7), the Cyber Resilience Act's vulnerability handling and reporting (Lesson 6), and the AI Act's risk management, documentation and human oversight (<a href="#c-cs480-et8">Lesson 8</a>). AI law also regulates uses and risk levels rather than a technology: the AI Act's tiers depend on what a system is used for. A law tied to one technology, like the 180-day rule, ages badly; a law tied to uses and harms can apply to technologies not yet invented, at the price of vaguer words that courts and regulators must interpret.</p>
+
+<h3>Patterns to watch for</h3>
+<ul>
+  <li><strong>The prompting event.</strong> A film (WarGames), a worm (Morris), a court decision that seemed absurd (<em>Stratton Oakmont</em>, Lesson 7's sidebar). </li>
+  <li><strong>Words outlive assumptions.</strong> "Exceeds authorized access" and the 180-day rule were reasonable in 1986. Engineers who comment on draft laws (Lesson 8) can point out which assumptions will age.</li>
+  <li><strong>Courts fill gaps slowly.</strong> <em>Van Buren</em> took 35 years and <em>Warshak</em> 24, and each settled only part of the question.</li>
+  <li><strong>Shields become duties.</strong> As an industry grows powerful, the argument for protecting it weakens, and law moves from immunity toward responsibility. Section 230 still stands on the shield side, and is among the most argued-about laws in the US (Lesson 7).</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Pick a rule from this course that you expect to age badly, as the 180-day rule did. Which assumption about today's technology does it rest on?</li>
+  <li>Is it better for a law to name a technology precisely (clear, but quickly outdated) or to describe uses and harms (lasting, but vague)? Use one example from each side.</li>
+  <li>Early internet laws protected intermediaries so that the industry could grow. Should new AI developers get similar protection now, or has the history shown that the duties should come first?</li>
+</ol>
+`,
+    terms: [
+      ["Fair Information Practices", "Principles from a 1973 US government report for handling records about people, such as notice, access and correction; the root of much later privacy law."],
+      ["Warrant", "A court order, issued by a judge on a finding of probable cause, authorizing a search or seizure."],
+      ["Subpoena", "An order to produce evidence or testify, which a prosecutor or agency can often issue without a judge."],
+      ["Stored Communications Act", "The part of the 1986 ECPA that governs when the government can obtain stored messages and records from providers."],
+      ["Technology-neutral law", "A law written in terms of uses and harms rather than a particular technology, so that it can apply to new technologies."]
+    ],
+    quiz: [
+      { q: "Which film was cited in Congress during work on the first federal computer-crime law?", choices: ["Tron", "WarGames", "The Matrix", "Sneakers"], answer: 1, why: "A House committee report described WarGames as a realistic picture of what personal computers could reach." },
+      { q: "Under the Stored Communications Act as written in 1986, how could the government obtain email stored for more than 180 days?", choices: ["Only with a warrant", "With a subpoena, without a judge's finding of probable cause", "Never", "Only with the user's consent"], answer: 1, why: "The 1986 Act treated older stored email as needing less protection, an assumption from an era of expensive storage." },
+      { q: "What did United States v. Warshak (6th Cir. 2010) hold?", choices: ["The CFAA doesn't cover email", "Email providers may read users' mail", "People have a reasonable expectation of privacy in stored email contents, so the Fourth Amendment requires a warrant", "The Stored Communications Act was repealed"], answer: 2, why: "The court held the Constitution requires a warrant even where the statute allowed less." },
+      { q: "How do the EU's recent laws (GDPR, DSA, CRA, AI Act) differ from the 1990s laws on intermediaries?", choices: ["They protect intermediaries more strongly", "They only create crimes", "They place continuing duties on those who build and run systems", "They apply only to governments"], answer: 2, why: "The shift is from shielding intermediaries toward risk assessment, documentation and reporting duties." }
+    ],
+    sources: ["cfaa", "warshak10", "usc230", "gdpr", "cra2024"]
+  },
+  {
+    id: "ethicshist",
+    kind: "history",
+    title: "How computing ethics became a field",
+    minutes: 45,
+    summary: "From Norbert Wiener's warnings in the 1940s, through Donn Parker's first professional code, Joseph Weizenbaum's critique and James Moor's policy vacuums, to the ACM codes you use today.",
+    notes: `
+<p>Since CS 100 Lesson 3 you have used the ACM Code of Ethics as if it had always existed. It is the latest version of a document first written in the 1960s, and the field that studies these questions, computer ethics, is only about fifty years old. This lesson follows the people who started it. Their arguments, about automation and jobs, about handing judgment to machines and about the gap between new technology and old rules, are the arguments of this course.</p>
+
+<h3>Norbert Wiener: the first warnings (1940s–1950s)</h3>
+<p>Norbert Wiener was an MIT mathematician who worked during World War II on anti-aircraft fire control: predicting where an aircraft would be so that a gun could hit it. From that work he developed <strong>cybernetics</strong>, the study of control and communication in machines and living things, named in his 1948 book <em>Cybernetics</em>. He was among the first scientists to ask in public what such machines would do to society.</p>
+<ul>
+  <li>In January 1947 <em>The Atlantic Monthly</em> published his letter refusing a researcher at an aircraft company who had asked for a copy of his wartime work on controlled missiles. Having seen how science was used in the war, he wrote that he would not publish future work that could be misused by irresponsible militarists.</li>
+  <li>In a letter of 13 August 1949 to Walter Reuther, president of the United Automobile Workers union, he warned that automatic factories, such as an automated car assembly line, could cause disastrous unemployment under the industrial system of the time, perhaps within ten to twenty years.</li>
+  <li>His 1950 book <em>The Human Use of Human Beings</em> addressed a general audience on how computing and automation would change work and society.</li>
+</ul>
+<p>The mass unemployment Wiener feared didn't arrive in the form he predicted, but the question he asked returns with every new wave of automation, including today's AI. Terrell Bynum, a historian of the field, argues that Wiener founded computer ethics, although he never used the name.</p>
+
+<h3>Donn Parker: rules for professionals (1960s–1970s)</h3>
+<p>In the mid-1960s Donn Parker, a researcher at SRI International in California, began collecting cases in which computing professionals had used computers unethically or illegally. In 1968 he published "Rules of Ethics in Information Processing" in <em>Communications of the ACM</em>, presenting the guidelines for professional conduct that the ACM's Council had adopted in 1966. He went on to lead the work on the ACM's first code of professional conduct, which the ACM dates to 1972 (some accounts say 1973), and his study of computer crime fed into his 1976 book <em>Crime by Computer</em>.</p>
+
+<h3>Joseph Weizenbaum: what computers should not do (1976)</h3>
+<p>CS 100 Lesson 5's sidebar told how Weizenbaum's ELIZA (1966) led people to confide in a simple program. His 1976 book <em>Computer Power and Human Reason</em> drew a distinction between <strong>deciding</strong> and <strong>choosing</strong>. Deciding is a computation: given the rules and the data, a program can do it. Choosing is an act of judgment that weighs things that can't all be put on one scale, and it depends on human values. His argument was that some tasks require choice, and so should not be handed to computers even if computers could perform them. The book divided him from many colleagues in artificial intelligence. Its question sits behind the AI Act's requirement of human oversight for high-risk systems (<a href="#c-cs480-et8">Lesson 8</a>): which decisions must a person still make?</p>
+
+<h3>Naming the field (1970s–1985)</h3>
+<p>In the mid-1970s Walter Maner, who taught at Old Dominion University in Virginia, planned a new course for computer science students. He considered calling the subject "information ethics" and chose <strong>computer ethics</strong>. The field arrived in 1985 with two works. Deborah Johnson's textbook <em>Computer Ethics</em> became the standard text for university courses and went through four editions. James Moor's paper "What Is Computer Ethics?" gave the field a framework that this course still uses:</p>
+<ul>
+  <li>Computers are <strong>logically malleable</strong>: they can be shaped to do any task that can be described as inputs, outputs and logical steps in between. So they keep creating new possibilities for action.</li>
+  <li>New possibilities create <strong>policy vacuums</strong>: situations no existing rule covers. In Moor's words, "A typical problem in computer ethics arises because there is a policy vacuum about how computer technology should be used."</li>
+  <li>Filling a vacuum often first requires clearing up a <strong>conceptual muddle</strong>. Is software a piece of writing (copyright) or an invention (patent)? Is scraping a public page "access without authorization"?</li>
+</ul>
+<p><a href="#c-cs480-et1">Lesson 1</a> separated law, ethics and policy; Moor's framework explains why computing keeps needing all three. Each lesson of this course is a history of a policy vacuum and the attempts to fill it.</p>
+
+<h3>The codes</h3>
+<table>
+  <tr><th>Year</th><th>Code</th><th>What changed</th></tr>
+  <tr><td>1966</td><td>ACM Guidelines for Professional Conduct in Information Processing</td><td>The first guidelines, reported by Parker in 1968</td></tr>
+  <tr><td>1972</td><td>ACM Code of Professional Conduct</td><td>A formal code, part of the ACM's bylaws, with rules members could be disciplined for breaking</td></tr>
+  <tr><td>1992</td><td>ACM Code of Ethics and Professional Conduct</td><td>Rules tied to particular technologies replaced by broad principles; emphasis moved from disciplining members to education and guidance</td></tr>
+  <tr><td>1999</td><td>Software Engineering Code of Ethics and Professional Practice (ACM and IEEE Computer Society)</td><td>Eight principles for software engineers, with the public first</td></tr>
+  <tr><td>2018</td><td>ACM Code of Ethics and Professional Conduct</td><td>An update of 1992, adding care for systems that become part of society's infrastructure (principle 3.7)</td></tr>
+</table>
+<p>The direction of change is from rules toward principles and judgment. Rules are easy to check but are outdated by new technology, the same problem Moor described. Principles last longer but need judgment to apply, which is why this course has asked you to reason with cases.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Wiener refused to share military research; many engineers today work on defense systems. Was his refusal right, and does your answer depend on the kind of system?</li>
+  <li>Give an example of a current policy vacuum in computing, and say what conceptual muddle you would need to clear up before filling it.</li>
+  <li>Weizenbaum said some tasks require choice and should not be given to computers. Name one such task, and one that seems to require judgment but that you think a computer could reasonably do.</li>
+  <li>The ACM moved from enforceable rules to broad principles. What is gained and lost? Should software engineering have enforceable rules, as licensed professions do?</li>
+</ol>
+`,
+    terms: [
+      ["Cybernetics", "Wiener's name for the study of control and communication in machines and living things."],
+      ["Computer ethics", "The study of ethical questions raised by computing technology; the name was chosen by Walter Maner in the mid-1970s."],
+      ["Policy vacuum", "Moor's term for a situation in which computing makes new actions possible and no existing rule says how to handle them."],
+      ["Logical malleability", "Moor's term for the fact that computers can be shaped to perform any task that can be described as inputs, outputs and logical steps."],
+      ["Deciding and choosing", "Weizenbaum's distinction between computation from rules and data, which machines can do, and judgment that rests on human values."]
+    ],
+    quiz: [
+      { q: "Who chose the name 'computer ethics' for a new course in the mid-1970s?", choices: ["Norbert Wiener", "Walter Maner", "Joseph Weizenbaum", "Donn Parker"], answer: 1, why: "Maner considered 'information ethics' and chose 'computer ethics' for a course at Old Dominion University." },
+      { q: "What is a policy vacuum, in James Moor's sense?", choices: ["A law that has been repealed", "A situation where computing makes new actions possible and no rule yet covers them", "A company without an ethics policy", "A gap in a database"], answer: 1, why: "Moor argued that computing's flexibility keeps creating choices that existing policies don't address." },
+      { q: "What distinction did Weizenbaum draw in Computer Power and Human Reason?", choices: ["Hardware and software", "Deciding, a computation, and choosing, a judgment resting on human values", "Law and ethics", "Analog and digital"], answer: 1, why: "He argued that tasks requiring choice should not be handed to computers." },
+      { q: "How did the 1992 ACM code differ from the 1972 code?", choices: ["It added rules for specific technologies", "It replaced technology-specific rules with broad principles and emphasized education over discipline", "It applied only to students", "It abolished the code"], answer: 1, why: "Broad principles last longer than rules tied to particular technologies." }
+    ],
+    sources: ["sep", "acmprev", "moor85", "secode", "acm"]
+  }
+]);

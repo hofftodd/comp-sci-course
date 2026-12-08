@@ -1206,3 +1206,125 @@ CSA.addAsides("cs450", {
     { kind: "history", title: "From Turing to Hoare", html: `<p>On 24 June 1949, at a conference in Cambridge, Alan Turing gave a three-page talk, "Checking a large routine". He asked how one could be sure that a program computing factorials by repeated addition was right, and answered that the programmer should make "a number of definite assertions" about the machine's state at points in the program, which could be checked one by one, and should separately show that the program terminates by finding a quantity that decreases. Those are invariants and variants. The paper was almost forgotten. In 1967 Robert Floyd attached assertions to the edges of flowcharts and showed how to prove them, and in 1969 C. A. R. Hoare, then at Queen's University Belfast, recast Floyd's method as an axiomatic system for structured programs, with triples written <em>P</em> {<em>S</em>} <em>Q</em> (the braces later moved to the assertions). In 1975 Edsger Dijkstra introduced weakest preconditions, which turned proof into calculation and let programs be derived from their specifications. Hoare received the Turing Award in 1980, Floyd in 1978 and Dijkstra in 1972.</p>`, sources: ["floyd67", "hoare69", "dijkstra75"] }
   ]
 });
+
+CSA.addOptional("cs450", [
+  {
+    id: "industry",
+    kind: "history",
+    title: "Formal methods at work: trains, planes, drivers and apps",
+    minutes: 50,
+    summary: "Four industrial stories the course's sidebars don't tell: a driverless metro line built by refinement and proof, abstract interpretation for Airbus flight software, model checking for Windows drivers, and separation logic in a social network's code review.",
+    notes: `
+<p>The sidebars in <a href="#c-cs450-fm3">Lesson 3</a> and <a href="#c-cs450-fm4">Lesson 4</a> told how the Pentium division bug pushed chip makers toward proof, and how Amazon checks designs with TLA+. This lesson tells four other stories. Each uses a different technique and gives a different guarantee, and together they show that how a method is deployed matters as much as the mathematics.</p>
+
+<h3>1. A driverless metro line, proved by refinement (1998)</h3>
+<p>Line 14 of the Paris Métro, opened in October 1998, was the city's first driverless line. The safety-critical part of its automatic train control software was developed by Matra Transport International with the <strong>B method</strong>, created by Jean-Raymond Abrial. In B you first write an abstract model of the system: its state, the operations on it, and invariants that every operation must preserve, as in Lesson 1. Then you <strong>refine</strong> it step by step into something closer to code, for example replacing an abstract set with an array. Each step generates proof obligations, much like Lesson 5's verification conditions: that the operations preserve the invariants, and that the concrete version behaves as the abstract one allows. A prover discharges most of them automatically, engineers prove the rest interactively, and the final model is translated mechanically into a programming language.</p>
+<p>For Line 14 that meant over 110,000 lines of B models, translated into 86,000 lines of Ada. The project's engineers and other proponents of B have reported that no bugs were found after the proofs were complete: not in validation, not in testing on site, and not after the line opened. That is the method's own advocates reporting, not an independent audit, but the Paris metro operator went on using formal methods in later projects.</p>
+
+<h3>2. Airbus and abstract interpretation (2003–2005)</h3>
+<p>Fly-by-wire aircraft are flown through computers: the pilot's controls send commands to software, which moves the control surfaces. A run-time error in that software, such as a division by zero, an integer overflow or an array index out of bounds, could be catastrophic. Testing can't cover every input, so a team at the École normale supérieure in Paris, including Patrick and Radhia Cousot, built <strong>Astrée</strong>, a static analyzer to prove such errors absent.</p>
+<p>Astrée is based on <strong>abstract interpretation</strong>, introduced by Patrick and Radhia Cousot in 1977. The idea is to run the program on abstract values that describe sets of possible concrete values. The simplest abstraction is an interval. Below, each abstract value is a pair (lo, hi) meaning "somewhere from lo to hi", and add and mul return an interval containing every possible result:</p>
+<pre><code>def add(a, b):
+    return (a[0] + b[0], a[1] + b[1])
+
+def mul(a, b):
+    products = [x * y for x in a for y in b]
+    return (min(products), max(products))
+
+x = (-10, 10)          # all we know: -10 &lt;= x &lt;= 10
+y = (0, 5)             # and 0 &lt;= y &lt;= 5
+z = add(mul(x, x), y)  # z = x*x + y
+print(z)
+print(z[1] &lt;= 32767)   # can z overflow a 16-bit signed integer?
+print(z[0] &gt;= 0)       # is z never negative?</code></pre>
+<pre data-label="Output"><code>(-100, 105)
+True
+False</code></pre>
+<p>The analysis is <strong>sound</strong>: every value z can really take lies in the interval, so the answer "no overflow" holds for all inputs at once. It is not exact: x·x is never negative, but the interval analysis treats the two copies of x as unrelated and allows −100. If the program later took the square root of z, the analyzer would warn about a negative argument that can never occur. Such a warning is a <strong>false alarm</strong>. A sound analyzer never misses a real error of the kinds it checks, but it may raise false alarms, and engineers must examine each one. Astrée's designers added more precise abstractions, tailored to the patterns in flight-control code, until false alarms disappeared on that code.</p>
+<p>In November 2003 Astrée proved, fully automatically, that the primary flight control software of the Airbus A340, 132,000 lines of C, had no run-time errors. The analysis took about an hour and twenty minutes on a PC. From January 2004 it was extended to the flight control code then being developed for the A380, and Airbus put it into use at the end of 2004, before the A380's first flight in April 2005. Since 2011 the aviation standard DO-178C (CS 480 Lesson 5) has had a supplement, DO-333, that lets applicants earn certification credit for formal methods such as abstract interpretation, model checking and theorem proving, instead of having to justify each use as an alternative method.</p>
+
+<h3>3. Windows drivers and model checking (2000s)</h3>
+<p>A <em>device driver</em> is the code that lets an operating system use a piece of hardware, such as a network card. Drivers run inside the kernel, are mostly written by hardware makers rather than by Microsoft, and Microsoft reported that they caused the large majority of Windows XP crashes. A driver must follow rules about how it calls the kernel: for example, a lock it acquires must be released, and not acquired twice.</p>
+<p>The SLAM project, started at Microsoft Research in 2000 by Thomas Ball and Sriram Rajamani, checks whether a C program obeys such rules. A real driver has far too many states to model-check directly (Lesson 4), so SLAM builds an abstraction: a program over Boolean variables, each recording whether some condition, such as "the lock is held", is true. It model-checks the abstraction. If it finds a path that breaks a rule, it checks whether the path is possible in the real program, using a solver as in Lesson 3. If the path is impossible, it adds a new condition that rules it out and tries again. This loop is called <strong>counterexample-guided abstraction refinement</strong>. SLAM became the <strong>Static Driver Verifier</strong>, shipped in Microsoft's kit for driver developers, so that hardware makers could check their own drivers before release.</p>
+
+<h3>4. Separation logic in code review (2013–2015)</h3>
+<p>Lesson 5's Hoare logic struggles with pointers: if two variables might point to the same memory, changing one may change the other, and every proof must consider it. <strong>Separation logic</strong> extends Hoare logic so that an assertion can say that two data structures occupy separate parts of memory, so a change to one can't affect the other. That lets a proof about one part of a program ignore the rest. In 2013 Facebook acquired Monoidics, a start-up whose analyzer, Infer, applied separation logic to find bugs such as null-pointer dereferences and resource leaks. Infer was open-sourced in June 2015.</p>
+<p>The lesson from Facebook was about deployment. Infer ran on each proposed change to the company's mobile apps and posted its findings as comments in code review, while the author was still working on that change. Peter O'Hearn reported that about 70% of the bugs reported this way were fixed, against roughly 0% when the same analysis's results had been delivered as batch lists of bugs, outside engineers' daily work. Infer is not a full proof: it targets particular kinds of bugs and was tuned to report few false alarms, accepting that it may miss some bugs.</p>
+
+<h3>What the stories share</h3>
+<p>None of the four guarantees "the system is correct". Each proves or checks a precise property: code that implements a safe abstract model, no run-time errors, obedience to API rules, or a search for particular kinds of bugs in each change. Intel's later work fits the pattern too: for the Core i7 (2008), formal verification replaced testing as the main way of validating the processor's execution cluster, the part that carries out its micro-operations, at a cost of about twenty person-years. In each story the guarantee was worth paying for because the property mattered and the method fitted the way engineers already worked.</p>
+
+<p class="note"><strong>Why it matters:</strong> when you choose a verification method (Lesson 6's portfolio), ask both what it guarantees and how it will reach the engineers who must act on its results. A sound analysis that nobody reads protects nothing.</p>
+`,
+    terms: [
+      ["Refinement", "Turning an abstract model step by step into concrete code, proving at each step that the concrete version behaves as the abstract one allows."],
+      ["Abstract interpretation", "Analyzing a program by running it on abstract values, such as intervals, that describe sets of concrete values, so that one analysis covers all inputs."],
+      ["False alarm", "A warning from a sound analyzer about an error that cannot actually occur, caused by imprecision in its abstraction."],
+      ["Counterexample-guided abstraction refinement", "Model checking an abstraction, checking whether a counterexample is real, and refining the abstraction when it is not."],
+      ["Separation logic", "An extension of Hoare logic whose assertions can state that data structures occupy separate memory, so proofs about one part can ignore the rest."]
+    ],
+    quiz: [
+      { q: "An interval analysis gives z the range (-100, 105) although z = x*x + y can never be negative. What is a warning that z might be negative?", choices: ["A real bug", "A false alarm caused by imprecision in the abstraction", "Proof that the analysis is unsound", "An overflow"], answer: 1, why: "The analysis is sound (it includes every real value) but imprecise, because it treats the two copies of x as unrelated." },
+      { q: "What did Astrée prove about the Airbus A340's primary flight control software in 2003?", choices: ["That it meets its full functional specification", "That it has no run-time errors such as division by zero or overflow", "That it runs fast enough", "That its tests are complete"], answer: 1, why: "Astrée proves the absence of run-time errors, a narrower property than full correctness." },
+      { q: "What does SLAM do when the model checker finds a path that breaks a rule but the path is impossible in the real program?", choices: ["Reports it as a bug", "Gives up", "Refines the abstraction with a new condition that rules the path out, and checks again", "Runs the driver"], answer: 2, why: "That is counterexample-guided abstraction refinement." },
+      { q: "Why did Infer's findings get fixed far more often when posted in code review?", choices: ["The analysis became more precise", "Engineers saw them while still working on the change, inside their normal workflow", "Fixing became compulsory", "Batch lists contained no real bugs"], answer: 1, why: "O'Hearn reported about 70% fixed at review time against roughly 0% for batch lists of the same analysis's results." }
+    ],
+    sources: ["behm99", "astree", "cousot77", "ball11", "calcagno15", "ohearn18", "kaivola09"]
+  },
+  {
+    id: "promises",
+    kind: "ethics",
+    title: "What a proof doesn't promise",
+    minutes: 50,
+    summary: "Formal verification gives strong guarantees about precisely stated properties under stated assumptions. What happens when specifications, assumptions or the word 'verified' itself are misunderstood, and what engineers owe the people who rely on the claim.",
+    notes: `
+<p><a href="#c-cs450-fm6">Lesson 6</a> ended with costs and limits: a proof is about a specification, it rests on a trusted computing base, and it is expensive. Those are technical facts. This lesson is about what people do with them. A claim that a system is "formally verified" travels from the engineers who did the work to managers, regulators, buyers and the public, who can't read the proof. What does the claim promise, and what do engineers owe the people who rely on it?</p>
+
+<h3>Three questions behind every claim</h3>
+<p>A verification claim is complete only when it answers three questions: <em>what</em> was verified (which component, which version, which property), <em>against what</em> specification, and <em>assuming what</em>. Real failures have come through each gap.</p>
+
+<h4>Against what: the specification gap</h4>
+<p>Lesson 1 showed that "the output of sort is in order" is satisfied by a function that always returns []. Real specifications fail in subtler ways. In 2017 Pedro Fonseca and colleagues studied three formally verified distributed systems from research groups (IronFleet, Verdi and Chapar). By testing and reading the code they found 16 bugs, some serious: servers that crashed, wrong results returned to clients, and verification guarantees that no longer held. None was in the verified protocol logic itself. The bugs came from assumptions the verified parts relied on but that were violated, mostly at the boundary between verified code and the unverified world around it: the network, the operating system, the libraries and the tools. The authors also found that the unverified systems they compared contained protocol bugs that the verified ones did not. Both findings are true at once: verification removed one class of bugs, and the bugs that remained were where nobody had looked.</p>
+
+<h4>Assuming what: the trusted computing base</h4>
+<p>seL4's proof (Lesson 6) shows that its C code implements its specification, and later proofs showed that the kernel keeps data confidential between isolated programs. Those confidentiality proofs explicitly don't cover <strong>timing channels</strong>: leaks of information through how long operations take, which depend on hardware details such as caches that the proofs don't model. In 2018 the Meltdown and Spectre attacks (CS 380 Lesson 7) showed that modern processors leak secrets through exactly such channels, and seL4 was affected by Meltdown like other kernels. The proof was not wrong; its assumptions about the hardware did not hold. Ken Thompson's "Reflections on Trusting Trust" (a sidebar in CS 380 Lesson 8, and in CS 365 if you took it) makes the same point about compilers: a compiler can insert a backdoor into the programs it compiles, and into new copies of itself, with no trace in any source code. What you didn't prove, you trusted.</p>
+
+<h4>What, exactly: was it finished?</h4>
+<p>In the 1980s the UK's Royal Signals and Radar Establishment designed VIPER, a microprocessor for safety-critical uses, and it was marketed as a chip whose design had been proved correct. Mechanized proofs did connect some levels of its description. A 1991 review for NASA by Bishop Brock and Warren Hunt concluded that the formal verification of VIPER as a whole was never completed. By 1990 its first commercial user was threatening legal action over alleged misrepresentation. The sociologist Donald MacKenzie, writing in <em>Nature</em> in 1991, argued that the dispute showed a deep disagreement about what the word "proof" means. The proofs that existed were real; what was oversold was how much they covered.</p>
+
+<h3>An old argument</h3>
+<p>Whether proofs of programs deserve the trust that proofs in mathematics get has been argued for decades. In 1979 Richard DeMillo, Richard Lipton and Alan Perlis argued in <em>Communications of the ACM</em> that mathematical proofs become trusted through a <strong>social process</strong>: other mathematicians read them, discuss them, use them and find their mistakes. Program verifications, long and dull and read by nobody, get no such process, so they would not earn the same trust. In 1988 the philosopher James Fetzer argued that a proof about a program describes an abstract machine, while a running program is a physical process, so no proof can guarantee what a real computer will do.</p>
+<p>Both arguments have answers today. Proof assistants replace much of the social process with a small checking kernel that anyone can inspect (Lesson 6's de Bruijn criterion), and Fetzer's point is exactly the trusted computing base, which can be stated and shrunk but never removed. In 1996 Tony Hoare asked how software had become as reliable as it was without proof, and answered that most of the gain came from reviews, testing, defensive programming and correcting errors found in use, with formal methods contributing mainly the concepts that guide that practice. The debate's lasting lesson is that assurance comes from a whole process, of which proof is one strong part.</p>
+
+<h3>What engineers owe</h3>
+<p>Reasonable people disagree about how verification should be described to people who can't read proofs.</p>
+<ul>
+  <li><strong>State the scope every time.</strong> On this view a verification claim should always come with its three answers, as a drug comes with its approved uses. The ACM Code asks for honesty (principle 1.3) and for "comprehensive and thorough evaluations of computer systems and their impacts, including analysis of possible risks" (principle 2.5). "Verified" with no scope invites readers to hear "cannot fail".</li>
+  <li><strong>Simplification is unavoidable.</strong> Others answer that a buyer or a regulator can't weigh pages of assumptions, that a verified system really is far more trustworthy in the verified respects than an unverified one, and that loading every claim with caveats would push buyers toward unverified products whose risks nobody states at all. The fair comparison is with the alternative, not with perfection.</li>
+  <li><strong>Let standards define the words.</strong> A third view puts the duty on institutions. Standards such as DO-333 (described in this course's other optional lesson) define what a formal method must show to earn certification credit, so that "verified" means something checkable in that setting.</li>
+</ul>
+<p>Two further risks deserve attention whichever view you hold. A proof can make people less careful: testing budgets cut because "it's verified", monitoring skipped, a specification never reviewed by anyone who knows the domain. Knuth's warning in Lesson 6 is about this. And as AI systems write both code and specifications, someone must still check that the specification says what people actually need. A proof that machine-written code meets a machine-written specification moves the question; it doesn't answer it.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Write the one-paragraph claim you would put on a product page for a kernel verified like seL4, including the three answers. Then write the one sentence a journalist would use. What is lost between them, and does it matter?</li>
+  <li>Fonseca's study found bugs in verified systems, and also that the verified parts had no protocol bugs where unverified systems did. Write a headline that is fair to both findings.</li>
+  <li>Should a company that markets a product as "formally verified" be legally liable if it fails in a way the proof didn't cover? Consider CS 480 Lesson 5's discussion of liability.</li>
+  <li>DeMillo, Lipton and Perlis said program proofs lack a social process. Do open proof libraries and proof assistants supply one? What part of their argument still stands?</li>
+</ol>
+`,
+    terms: [
+      ["Verification claim", "A statement that a system was verified, which is complete only when it says what was verified, against which specification and under which assumptions."],
+      ["Specification gap", "The difference between what a specification states and what the system's users actually need."],
+      ["Timing channel", "A leak of information through how long operations take, which most functional proofs don't model."],
+      ["Social process of proof", "DeMillo, Lipton and Perlis's account of how proofs earn trust: by being read, discussed, used and corrected by other people."]
+    ],
+    quiz: [
+      { q: "Where did Fonseca and colleagues find the 16 bugs in three verified distributed systems?", choices: ["In the verified protocol logic", "Where assumptions the verified parts relied on were violated, mostly at the boundary with unverified code and tools", "Only in comments", "In the proof checkers' kernels"], answer: 1, why: "The verified logic held; the bugs were in what it assumed about its surroundings." },
+      { q: "Why don't the Meltdown and Spectre attacks contradict seL4's confidentiality proofs?", choices: ["seL4 wasn't affected by either", "The proofs explicitly exclude timing channels, which those attacks use", "The proofs were withdrawn", "The attacks only affect Windows"], answer: 1, why: "A proof covers only its stated assumptions; hardware timing was outside them." },
+      { q: "What did the 1991 NASA-funded review conclude about VIPER?", choices: ["Its design was fully verified", "Some levels were linked by mechanized proof, but the formal verification as a whole was never completed", "It had no specification", "It was never built"], answer: 1, why: "The proofs were real but covered less than the marketing suggested." },
+      { q: "What was DeMillo, Lipton and Perlis's main argument in 1979?", choices: ["Programs can't be specified", "Proofs gain trust through a social process of reading and checking that program verifications don't get", "Testing is useless", "Computers can't check proofs"], answer: 1, why: "They argued program proofs are too long and dull for anyone to read, so they would not earn trust the way mathematical proofs do." }
+    ],
+    sources: ["fonseca17", "klein09", "brockhunt91", "mackenzie91", "demillo79", "hoare96", "acm"]
+  }
+]);
