@@ -309,7 +309,7 @@ db.commit()
 
 def q(sql, params=()):
     return db.execute(sql, params).fetchall()</code></pre>
-<p><code>executemany</code> runs the statement once per tuple, filling each <code>?</code> from it, exactly as in CS 240 Lesson 8; Lesson 3 explains why values should always be passed this way. Python's <code>None</code> becomes SQL's NULL: Dara has started MATH220 but has no grade yet. <code>commit()</code> makes the changes permanent (Lesson 7 explains transactions). The data is Lesson 1's, plus the courses table and Dara's new enrollment. Constraints now protect it:</p>
+<p><code>executemany</code> runs the statement once per tuple, filling each <code>?</code> from it (the placeholder of CS 240 Lesson 8); Lesson 3 explains why values should always be passed this way. Python's <code>None</code> becomes SQL's NULL: Dara has started MATH220 but has no grade yet. <code>commit()</code> makes the changes permanent (Lesson 7 explains transactions). The data is Lesson 1's, plus the courses table and Dara's new enrollment. Constraints now protect it:</p>
 <pre><code>for bad in ["INSERT INTO enrolled VALUES (9, 'CS201', 50)",      # no student 9
             "INSERT INTO students VALUES (1, 'Fay', 'CS', 1)",   # sid 1 exists
             "INSERT INTO students VALUES (6, 'Gus', 'CS', 7)"]:  # year 7
@@ -1185,7 +1185,7 @@ print(d1.reads, d2.reads, len(a), sorted(a) == sorted(b))   # 330 40 600 True</c
 <ul>
 <li><em>a</em> = constant: 1 / <em>V</em>(<em>R</em>, <em>a</em>), assuming values are equally common;</li>
 <li><em>a</em> &gt; constant <em>v</em>: (max − <em>v</em>) / (max − min), assuming values are spread evenly;</li>
-<li><em>p</em> AND <em>q</em>: sel(<em>p</em>) · sel(<em>q</em>), assuming the conditions are independent (MATH 230's independent events); <em>p</em> OR <em>q</em>: sel(<em>p</em>) + sel(<em>q</em>) − sel(<em>p</em>) · sel(<em>q</em>);</li>
+<li><em>p</em> AND <em>q</em>: sel(<em>p</em>) · sel(<em>q</em>), assuming the conditions are independent (MATH 121 Lesson 6's independent events); <em>p</em> OR <em>q</em>: sel(<em>p</em>) + sel(<em>q</em>) − sel(<em>p</em>) · sel(<em>q</em>);</li>
 <li><em>R</em> ⋈ <em>S</em> on <em>R</em>.<em>a</em> = <em>S</em>.<em>b</em>: <em>T</em>(<em>R</em>) · <em>T</em>(<em>S</em>) / max(<em>V</em>(<em>R</em>, <em>a</em>), <em>V</em>(<em>S</em>, <em>b</em>)). Each <em>R</em> row matches about <em>T</em>(<em>S</em>) / <em>V</em>(<em>S</em>, <em>b</em>) rows, if its value occurs in <em>S</em>; dividing by the larger <em>V</em> assumes the column with fewer distinct values has its values among the other's.</li>
 </ul>
 <p>When a selection's result feeds a join, the join formula needs <em>V</em> for the filtered table, so the optimizer estimates that too. After <em>a</em> = constant, <em>V</em>(σ(<em>R</em>), <em>a</em>) = 1. For any other column <em>b</em>, the simplest estimate is <em>V</em>(σ(<em>R</em>), <em>b</em>) = min(<em>V</em>(<em>R</em>, <em>b</em>), <em>T</em>(σ(<em>R</em>))): the values are assumed to survive, but there can't be more distinct values than rows. A key column keeps one distinct value per remaining row.</p>

@@ -478,7 +478,7 @@ printf("%d\\n", p[1]);                  /* 20: p[1] means *(p + 1) */</code></pr
 <li>The <strong>heap</strong> holds memory the program requests explicitly, which lives until the program explicitly gives it back. It's needed when data must outlive the function that creates it, or when its size is only known while the program runs. (No relation to CS 201's binary heap: this "heap" just means a pool of memory, with no ordering.)</li>
 <li>Global variables and the program's code live in their own fixed regions.</li>
 </ul>
-<p>Heap memory is managed with two functions from <code>&lt;stdlib.h&gt;</code>. <code>malloc(n)</code> reserves <em>n</em> bytes and returns a pointer to them (or <code>NULL</code> if it can't). <code>free(p)</code> returns them.</p>
+<p>Heap memory is managed with two functions from <code>&lt;stdlib.h&gt;</code>. <code>malloc(n)</code> reserves <em>n</em> bytes and returns a pointer to them (or <code>NULL</code> if it can't), and <code>free(p)</code> returns them. Since <code>malloc</code> doesn't know what the bytes will hold, its result has type <code>void *</code>, a "generic pointer": an address with no type attached, which can't be dereferenced. C converts a <code>void *</code> to any other pointer type automatically on assignment, so the same call can be stored in an <code>int *</code> or a <code>char *</code>; the variable's type then says how the bytes are read.</p>
 <pre data-label="C"><code>int n = 5;
 int *squares = malloc(n * sizeof(int));   /* room for 5 ints */
 if (squares == NULL) {
@@ -1108,3 +1108,130 @@ CSA.addAsides("cs210", {
     { kind: "ethics", title: "The first internet worm", html: `<p>On 2 November 1988, Robert Tappan Morris, a Cornell graduate student, released a self-copying program that exploited a stack buffer overflow in the <code>fingerd</code> network service, along with weak passwords and a debugging feature in the mail system. A bug made it reinfect machines far more aggressively than intended, and it slowed or stopped thousands of the roughly 60,000 computers then on the internet. Morris became the first person convicted under the U.S. Computer Fraud and Abuse Act. The incident led to the creation of the first Computer Emergency Response Team (CERT) and to decades of work on the vulnerability class it used.</p>` }
   ]
 });
+
+CSA.addOptional("cs210", [
+  {
+    id: "fphist",
+    kind: "history",
+    title: "Taming floating point: how IEEE 754 was made",
+    minutes: 45,
+    summary: "Before 1985, the same arithmetic could give different answers on different computers. How a consultant to Intel, a committee and an eight-year argument over tiny numbers produced the format in Lesson 2.",
+    notes: `
+<p><a href="#c-cs210-sy2">Lesson 2</a> described the IEEE 754 format as if it had always existed: a sign, a biased exponent, a fraction, subnormal numbers near zero, infinities and NaN. CS 101's sidebar mentioned that William Kahan led the work. This lesson tells how the standard came about, and why its stranger features are there.</p>
+
+<h3>1. Before the standard</h3>
+<p>In the 1960s and 1970s, every computer maker designed its own floating-point arithmetic. Formats differed in how many bits went to the exponent and fraction, and even in the base: IBM's System/360 family, for example, used base 16 instead of base 2. Rounding rules differed, and so did what happened on overflow and underflow.</p>
+<p>Worse, some machines broke rules that programmers took for granted. In a 1998 interview with Charles Severance, Kahan described several such machines. On one fast computer, some numbers behaved as nonzero when compared or added but as zero when multiplied or divided, so careful programmers multiplied a value by 1.0 and compared it with zero before dividing by it. On another, multiplying certain numbers by 1.0 could cause an overflow. Most computers of the time could produce 0 from <em>x</em> − <em>y</em> even when <em>x</em> and <em>y</em> were different, so a test like this was not safe:</p>
+<pre data-label="C"><code>if (x != y)
+    z = 1.0 / (x - y);    /* could still divide by zero */</code></pre>
+<p>Programmers coped with tricks such as inserting <code>x = (x + x) - x;</code> at critical points, a line that does nothing in exact arithmetic but changed the result on a few unusual machines. Numerical software that worked on one computer could give badly wrong answers on another, so libraries had to be adapted and tested for each machine.</p>
+
+<h3>2. Intel and the 8087</h3>
+<p>In 1976, John Palmer at Intel asked Kahan, a numerical analyst at the University of California, Berkeley, to help design floating-point arithmetic for Intel's future chips. The first would be the 8087, a <strong>coprocessor</strong>: a separate chip that sits beside the main processor and carries out floating-point instructions for it. Kahan was the main designer of the 8087's number formats and arithmetic, and he asked Intel's management to let him develop that arithmetic toward a public standard instead of keeping it as a company design. Intel announced the 8087 in 1980, as the first floating-point coprocessor for its 8086 family. Its formats and arithmetic became the basis of IEEE 754, although because the chip came out before the standard was final, it differed from it in some details.</p>
+
+<h3>3. The committee and the fight over underflow</h3>
+<p>Meanwhile, in 1977 the IEEE (a large professional organization of engineers that publishes technical standards) formed a working group, called p754, to standardize binary floating point. Kahan attended its second meeting, in November 1977. With his graduate student Jerome Coonen and the visiting professor Harold Stone, he wrote a proposal that the committee called the K-C-S draft. Intel allowed him to propose the formats and rules, but not to reveal how the 8087 implemented them.</p>
+<p>The main rival proposal came from Digital Equipment Corporation (DEC), based on the format of its popular VAX computers. The biggest disagreement was about underflow. The K-C-S draft had <strong>gradual underflow</strong>: as results get smaller than the smallest normal number, they become subnormal numbers with fewer and fewer significant digits, instead of suddenly becoming 0. The VAX simply flushed such results to zero. DEC argued that gradual underflow could not be built to run fast. In 1980, after forty months of debate, the committee still could not agree. DEC then had an outside expert study the question, hoping to show that gradual underflow was a bad idea; the study concluded the opposite, and DEC gave way. Kahan later also credited the numerical analyst G. W. (Pete) Stewart with helping to close the divide.</p>
+<p>The standard was finally approved in 1985, eight years after the subcommittee was founded. By then many manufacturers were already building it into their hardware, so it was a <strong>de facto standard</strong> (one followed in practice) before it was an official one.</p>
+
+<h3>4. Why the odd features are there</h3>
+<p>Each feature of Lesson 2 answers a problem from the years before the standard.</p>
+<ul>
+  <li><strong>Subnormal numbers</strong> make <em>x</em> − <em>y</em> = 0 happen only when <em>x</em> = <em>y</em>, which is exactly the guarantee missing from the C fragment above. That is the property Lesson 2's "Special values" section mentions.</li>
+  <li><strong>Correct rounding.</strong> Each basic operation must give the exact result rounded to the nearest representable number. So the same operations on the same inputs give the same bits on every conforming machine, and errors can be analyzed with one rule instead of one rule per manufacturer.</li>
+  <li><strong>Infinity and NaN</strong> let a computation keep going after an overflow or an undefined operation, and let the program check the result at the end, instead of stopping the whole program at the first problem.</li>
+</ul>
+<p>Kahan received the 1989 Turing Award for this work. Standards do not prevent hardware bugs, though: Lesson 2's sidebar on the 1994 Pentium division bug describes a chip that followed the standard's rules on paper and broke them in silicon.</p>
+
+<h3>5. After 1985</h3>
+<p>The standard was revised in 2008. The revision added 16-bit and 128-bit binary formats and three decimal formats, along with new operations. A smaller revision followed in 2019. Machine learning has since pushed toward 16-bit and even smaller formats, as Lesson 2's practical rules mention. One of the most widely used, <strong>bfloat16</strong>, was developed by Google Brain for the second version of Google's TPUs (Tensor Processing Units, chips Google designed for neural networks), released in 2017. It has 1 sign bit, 8 exponent bits and 7 fraction bits: the same exponent range as single precision, with far fewer digits. It is not one of the standard's formats, but it is a shortened version of the standard's single-precision format, so converting between the two is easy.</p>
+
+<p class="note"><strong>Why it matters:</strong> almost every floating-point result you compute, in Python, C, a spreadsheet or a graphics card, follows rules written by this committee. Their choices are why 0.1 + 0.2 gives the same wrong answer everywhere, and a predictable wrong answer is far easier to program around than an unpredictable one.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>DEC argued that gradual underflow would make hardware slower. When should a standard require a feature that costs speed in exchange for predictable behavior?</li>
+  <li>Kahan worked for Intel but pushed for a public standard. Who gains from a public standard, and why might a company agree to one?</li>
+  <li>bfloat16 trades digits for range. Why might that be a good trade for training neural networks but a bad one for computing a bank balance?</li>
+</ol>
+`,
+    terms: [
+      ["Coprocessor", "A separate chip that carries out a class of instructions, such as floating-point arithmetic, for the main processor."],
+      ["Gradual underflow", "Representing results smaller than the smallest normal number as subnormals with fewer digits, instead of flushing them to zero."],
+      ["Correct rounding", "Giving the exact result of an operation rounded to the nearest representable value, so every conforming machine gets the same bits."],
+      ["De facto standard", "A design followed in practice by most makers, whether or not an official standard requires it."],
+      ["bfloat16", "A 16-bit format from Google Brain with 8 exponent bits and 7 fraction bits: single precision's range with fewer digits."]
+    ],
+    quiz: [
+      { q: "Which guarantee does gradual underflow provide that many pre-standard machines lacked?", choices: ["x + y = y + x", "x − y = 0 only when x = y", "Every decimal fraction is exact", "Division by zero raises an error"], answer: 1, why: "Subnormals fill the gap near zero, so the difference of two different numbers is never rounded all the way to 0." },
+      { q: "Which chip's arithmetic became the basis of IEEE 754?", choices: ["The IBM System/360", "The DEC VAX", "The Intel 8087", "The Pentium"], answer: 2, why: "Kahan designed the 8087's formats and arithmetic and brought the same design to the committee as the K-C-S draft." },
+      { q: "What was DEC's main objection to the K-C-S draft?", choices: ["It used base 16", "Gradual underflow could not be made fast", "It had no infinity", "It used too many exponent bits"], answer: 1, why: "The VAX flushed tiny results to zero, and DEC argued gradual underflow would be too slow; a study it commissioned concluded otherwise." },
+      { q: "Why does bfloat16 keep 8 exponent bits?", choices: ["To get more significant digits", "To keep the same range as single precision", "To match the IEEE 754 binary16 format", "Because 8 is the minimum allowed"], answer: 1, why: "Single precision also has 8 exponent bits, so bfloat16 covers the same range of magnitudes, at the cost of precision." }
+    ],
+    sources: ["kahan98", "ieee754ms", "goldberg91"]
+  },
+  {
+    id: "memsafety",
+    kind: "ethics",
+    title: "Who pays for memory-unsafe code?",
+    minutes: 55,
+    summary: "C lets a program read and write memory it shouldn't, and the people harmed are rarely the ones who chose C. The evidence, the government push toward memory-safe languages since 2023, and the real costs of rewriting versus hardening.",
+    notes: `
+<p><a href="#c-cs210-sy4">Lesson 4</a> listed the memory bugs that C allows, such as buffer overflows and use after free, and reported that about 70% of the serious security vulnerabilities fixed by Microsoft and Google are bugs of these kinds. <a href="#c-cs210-sy6">Lesson 6</a> showed how a stack buffer overflow lets an attacker take over a program, and its sidebar told the story of the 1988 Morris worm. This lesson asks the ethical question behind those facts: when memory-unsafe code is exploited, who pays, and what should be done about it?</p>
+
+<h3>The people who pay didn't choose</h3>
+<p><a href="#c-cs102-oss">CS 102's optional lesson on open source</a> told the story of Heartbleed (2014): a missing bounds check in OpenSSL, a C library that encrypted a large share of the web's traffic, let attackers read up to 64 KB of a server's memory at a time, including passwords and private keys. The cost fell on server operators, who had to patch their software and replace their keys, and on millions of users told to change passwords. None of them had chosen to write OpenSSL in C.</p>
+<p>Economists call a cost that falls on people outside a decision an <strong>externality</strong>. Pollution is the classic example: a factory chooses how to dispose of waste, and the neighbors breathe it. Memory-unsafe code works the same way. The people who choose the language and the coding practices are developers and their employers. The people who suffer when it fails are users, who usually cannot even find out what language a product uses. When costs fall on others, the decision-makers have less reason to avoid them.</p>
+
+<h3>The evidence</h3>
+<p>In 2019 Microsoft's security response center reported that about 70% of the vulnerabilities it assigned a public identifier each year were memory-safety issues, and that the share had stayed about the same for over a decade despite training, tools and code review. Google's Chrome team reported a similar figure.</p>
+<p>The most striking evidence that something can be done came from Android. Around 2019, Google began writing new Android code in memory-safe languages, mainly Rust, Java and Kotlin (a language similar to Java), while leaving most existing C and C++ in place. In September 2024 it reported that the share of Android vulnerabilities caused by memory-safety bugs had fallen from 76% in 2019 to about 24% in 2024 (the 2024 figure extrapolated from part of the year). Google's explanation is that most vulnerabilities are found in new code, and code becomes safer as it ages and is fixed, so changing the language of <em>new</em> code pays off quickly even if old code stays.</p>
+
+<h3>Governments step in</h3>
+<p>From 2023, governments began treating language choice as a matter of public policy. Some milestones:</p>
+<ul>
+  <li><strong>March 2023.</strong> The U.S. National Cybersecurity Strategy proposed shifting liability for insecure software toward makers that fail to take reasonable precautions, and working with Congress to stop software companies from disclaiming all liability in their license terms. <strong>Liability</strong> is legal responsibility to pay for harm caused.</li>
+  <li><strong>26 February 2024.</strong> The White House Office of the National Cyber Director published "Back to the Building Blocks", urging software makers to adopt memory-safe languages to remove whole classes of vulnerabilities. For cases where that isn't feasible, such as some space systems, it pointed to memory-safe hardware and formal methods (machine-checked proofs that code meets its specification, which MATH 120's optional lesson on proof assistants describes).</li>
+  <li><strong>October 2024.</strong> CISA and the FBI (U.S. security agencies) listed "product security bad practices". One was having no published <strong>memory-safety roadmap</strong> (a plan for removing memory-safety bugs from an existing product, starting with its most exposed parts, such as network-facing code) by 1 January 2026, for products written in memory-unsafe languages.</li>
+</ul>
+<p>These documents are recommendations, not laws, and the policies of one administration can change under the next. In the EU, the Cyber Resilience Act (2024) does create legal duties for makers of software products; CS 480 Lesson 6 covers it and the wider question of software liability.</p>
+
+<h3>The options and what they cost</h3>
+<ul>
+  <li><strong>Rewrite in a memory-safe language.</strong> This removes the bug classes rather than making them harder to exploit. But a rewrite of a large, mature C library costs years of work, introduces new bugs of other kinds, and throws away decades of fixes for strange inputs that the old code already handles. Some platforms, such as small embedded chips, have good compilers only for C.</li>
+  <li><strong>New code only.</strong> Android's approach: leave tested old code alone and write new components in safer languages. The cost is two languages and the boundary between them, where unsafe code is still needed.</li>
+  <li><strong>Harden C.</strong> Use bounds-checked functions such as <code>fgets</code> (Lesson 6), sanitizers such as AddressSanitizer (Lesson 4), and fuzzing (running a program on huge numbers of random or mutated inputs to find ones that crash it). Add mitigations such as stack canaries and ASLR (Lesson 6). These find bugs or make them harder to exploit, but they don't prevent them, and Lesson 6 notes that attackers have found ways around each mitigation.</li>
+  <li><strong>Change the hardware.</strong> CHERI, a research project at the University of Cambridge and SRI International since 2010, replaces ordinary pointers with <em>capabilities</em>: pointers that also carry the bounds of the memory they may access, checked by the processor on every use, and that cannot be forged. Existing C code can run on it with fairly small changes. Arm built experimental Morello boards with CHERI in 2022. The cost is new hardware, which takes many years to spread.</li>
+</ul>
+
+<h3>Reasonable positions</h3>
+<ul>
+  <li><em>Starting new network-facing code in C or C++ today is negligent</em>, given the evidence, much as building without fire exits would be.</li>
+  <li><em>Language is one factor among many.</em> Skilled teams with strong testing write safe C; mandates may push organizations into risky rewrites, or put burdens on unpaid open-source volunteers (CS 102's lesson asks what maintainers owe users).</li>
+  <li><em>Liability is the right lever, not language rules.</em> Make makers pay for harm, and let them choose how to avoid it.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Who should pay when a widely used open-source C library is exploited: its volunteer maintainers, the companies that ship it in their products, or the users who were harmed? Does your answer change if the library was written before memory-safe alternatives existed?</li>
+  <li>You lead a team maintaining 500,000 lines of well-tested C, of which 20,000 lines parse messages arriving from the network. List the arguments for rewriting all of it, for rewriting only the parsing code, and for hardening it in place. Which would you choose?</li>
+  <li>Is it fair to call a language choice an ethical decision? What would make it one?</li>
+  <li>Should governments regulate programming practices, or only the results (for example, by making makers liable for breaches)?</li>
+</ol>
+`,
+    terms: [
+      ["Externality", "A cost (or benefit) of a decision that falls on people who did not make it."],
+      ["Memory-safe language", "A language, such as Python, Java, Go or Rust, whose rules prevent out-of-bounds access and use after free in ordinary code."],
+      ["Memory-safety roadmap", "A published plan for removing memory-safety bugs from an existing product, starting with its most exposed code."],
+      ["Liability", "Legal responsibility to pay for harm caused."],
+      ["Capability (CHERI)", "A hardware-checked pointer that carries the bounds of the memory it may access and cannot be forged."]
+    ],
+    quiz: [
+      { q: "Why is a memory-safety vulnerability often called an externality?", choices: ["It happens outside the computer", "Its cost falls mostly on users and operators who did not choose the language or practices", "It only affects external libraries", "It is caused by external hardware"], answer: 1, why: "The developers chose; the users, who usually can't see that choice, bear the harm." },
+      { q: "What did Google report about Android between 2019 and 2024?", choices: ["It rewrote all its C code in Rust", "The memory-safety share of its vulnerabilities fell from 76% to about 24% as new code moved to memory-safe languages", "Memory-safety bugs rose to 90%", "It stopped finding vulnerabilities"], answer: 1, why: "Most existing C and C++ stayed; changing the language of new code was enough to drive the share down." },
+      { q: "How does CHERI protect existing C code?", choices: ["It translates C into Rust", "Pointers carry bounds that the processor checks on every use, and cannot be forged", "It disables pointers", "It adds a garbage collector"], answer: 1, why: "Capabilities make out-of-bounds accesses fail in hardware, with fairly small changes to the C code." },
+      { q: "Why can rewriting a mature C library in a safer language introduce risk?", choices: ["Safe languages are always slower", "New code has new bugs, and the rewrite may lose years of fixes for unusual inputs", "Safe languages can't parse network data", "Rewrites are illegal under the Cyber Resilience Act"], answer: 1, why: "Old code has been tested against many real inputs; the rewrite starts that process over, even if it removes memory bugs." }
+    ],
+    sources: ["msrc19", "android24", "oncd24", "cisabad24", "heartbleed", "cra2024"]
+  }
+]);

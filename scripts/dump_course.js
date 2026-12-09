@@ -2,7 +2,7 @@
 // Superscripts are kept (as Unicode where possible, otherwise ^(...)); subscripts use Unicode digits and
 // an underscore for letters (x₁, v_x, Σ_(i=1)); line breaks inside table cells become "; ",
 // table cells are separated with " | ", figures appear as [figure: description], short bold
-// symbols (vectors) appear as **v**, key terms are printed as plain text (they aren't HTML), blank lines in code are kept, and key terms and hints are included.
+// symbols (vectors) appear as **v**, key terms are printed as plain text (they aren't HTML), items of numbered lists keep their numbers (1. 2. ...), blank lines in code are kept, and key terms and hints are included.
 // Usage (from the repository root): node scripts/dump_course.js . <courseId> > course.txt
 const fs = require("fs"), path = require("path");
 const [root, cid] = process.argv.slice(2);
@@ -40,6 +40,7 @@ const txt = s => s
   .replace(/<sup>([\s\S]*?)<\/sup>/g, (_, s) => script(s, SUP, "^"))
   .replace(/<sub>([\s\S]*?)<\/sub>/g, (_, s) => sub(s))
   .replace(/<(strong|b)>([^<]{1,3})<\/\1>/g, "**$2**")
+  .replace(/<ol[^>]*>([\s\S]*?)<\/ol>/g, (_, body) => { let n = 0; return body.replace(/<li>/g, () => `${++n}. `); })
   .replace(/<pre[^>]*>/g, "\n```\n").replace(/<\/pre>/g, "\n```\n")
   .replace(/<br\s*\/?>/g, "; ").replace(/<\/t[dh]>/g, " | ")
   .replace(/<\/(p|li|h3|h4|tr|figcaption|thead|tbody)>/g, "\n").replace(/<h3>/g, "\n### ").replace(/<h4>/g, "\n#### ").replace(/<li>/g, "- ")

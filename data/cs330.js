@@ -66,7 +66,7 @@ CSA.addCourse({
       minutes: 90,
       summary: "Packet switching, protocols and the five layers of the internet, encapsulation, how the internet is put together from access networks and ISPs, and performance: transmission, propagation and queueing delay, throughput and the bandwidth-delay product, with worked numbers.",
       notes: `
-<p>CS 100 Lesson 1 told how ARPANET sent data as <strong>packets</strong>, small pieces routed separately, in 1969. CS 240 Lesson 6 sent HTTP requests to a server, and CS 310 Lesson 1 noted that a network card interrupts the processor when a packet arrives. This course fills in everything in between: how a request typed in one program reaches another program on a machine across the world, and why it takes the time it does.</p>
+<p>CS 100 Lesson 1 told how ARPANET sent data as <strong>packets</strong>, small pieces routed separately, in 1969. CS 240 Lesson 6 showed the HTTP requests a client sends and the responses a server returns, and CS 310 Lesson 1 noted that a network card interrupts the processor when a packet arrives. This course fills in everything in between: how a request typed in one program reaches another program on a machine across the world, and why it takes the time it does.</p>
 
 <h3>Packets and protocols</h3>
 <p>A <strong>network</strong> is a set of <strong>nodes</strong> joined by <strong>links</strong>. Nodes at the edge, such as laptops, phones and servers, are <strong>hosts</strong> (or end systems); nodes inside that pass data along are <strong>switches</strong> and <strong>routers</strong>. A link may be a copper cable, an optical fibre or a radio channel; what matters for now is that it carries bits at some <strong>rate</strong> (or bandwidth), in bits per second.</p>

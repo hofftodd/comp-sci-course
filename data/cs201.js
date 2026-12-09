@@ -99,7 +99,7 @@ CSA.addCourse({
 <li><strong>Keep the dominant term of a sum:</strong> <em>n</em>² + <em>n</em> log <em>n</em> = Θ(<em>n</em>²). If one part of a program is Θ(<em>n</em>²) and the next is Θ(<em>n</em>), the whole is Θ(<em>n</em>²).</li>
 <li><strong>Multiply for nesting:</strong> a loop that runs <em>n</em> times, whose body costs Θ(<em>m</em>), costs Θ(<em>nm</em>).</li>
 <li><strong>The base of a logarithm doesn't matter:</strong> log₂ <em>n</em> = log₁₀ <em>n</em> / log₁₀ 2, a constant multiple, so we just write O(log <em>n</em>).</li>
-<li><strong>The standard ladder:</strong> 1 &lt; log <em>n</em> &lt; <em>n</em> &lt; <em>n</em> log <em>n</em> &lt; <em>n</em>² &lt; <em>n</em>³ &lt; 2<sup><em>n</em></sup> &lt; <em>n</em>!, each growing strictly slower than the next. (MATH 130's L'Hôpital lesson shows why powers beat logarithms and exponentials beat powers.)</li>
+<li><strong>The standard ladder:</strong> 1 &lt; log <em>n</em> &lt; <em>n</em> &lt; <em>n</em> log <em>n</em> &lt; <em>n</em>² &lt; <em>n</em>³ &lt; 2<sup><em>n</em></sup> &lt; <em>n</em>!, each growing strictly slower than the next. (MATH 130's L'Hôpital lesson shows why powers beat logarithms and exponentials beat powers. For the last step, compare factor by factor: <em>n</em>! = 1·2·3·…·<em>n</em> and 2<sup><em>n</em></sup> = 2·2·…·2. Once <em>n</em> ≥ 4, <em>n</em>!/2<sup><em>n</em></sup> = (1/2)(2/2)(3/2)(4/2)⋯(<em>n</em>/2) ≥ (3/4)·(<em>n</em>/2), which grows without bound.)</li>
 </ul>
 
 <h3>Best, worst and average case</h3>
@@ -408,7 +408,7 @@ m = ChainedMap()
 for word in ["ant", "bee", "cat", "ant"]:
     m.put(word, len(word))
 print(m.get("bee"), m._size)   # 3 3</code></pre>
-<p>The <strong>load factor</strong> α = <em>n</em>/<em>m</em> is the average number of keys per slot. If the hash function spreads keys like random throws (the <em>simple uniform hashing</em> assumption), each chain has α keys on average, so a lookup costs Θ(1 + α) expected: 1 to compute the hash and find the slot, α to scan the chain. Keeping α bounded by a constant (here, at most 2) makes every operation Θ(1) expected.</p>
+<p>The <strong>load factor</strong> α = <em>n</em>/<em>m</em> is the average number of keys per slot. If the hash function spreads keys like random throws (the <em>simple uniform hashing</em> assumption), each chain has α keys on average, so a lookup costs Θ(1 + α) expected: 1 to compute the hash and find the slot, α to scan the chain. Keeping α bounded by a constant (here, at most 2) makes every operation Θ(1) expected. This counts computing one hash and comparing two keys as one step each, which is true for keys of fixed size such as numbers. A string of length <em>L</em> takes Θ(<em>L</em>) to hash and to compare, so for string keys each operation is Θ(<em>L</em>) expected: still independent of how many keys are stored.</p>
 <p>Keeping α bounded means growing the table as keys arrive. Resizing rehashes every key into a table twice as big, Θ(<em>n</em>); by the same argument as for dynamic arrays (Lesson 2), doubling makes this Θ(1) amortized per insertion.</p>
 <p>Notice the two kinds of guarantee combined here. "Expected" refers to randomness in where keys land; "amortized" refers to spreading the resize cost over many insertions. And the worst case is still bad: if every key collides, every chain but one is empty and lookups are Θ(<em>n</em>). Hash tables are fast in expectation, not in the worst case.</p>
 
@@ -1000,7 +1000,7 @@ print(counting_sort_by(people, lambda p: code_number(p[1]), 676))
 <li>In an <strong>undirected</strong> graph, an edge {<em>u</em>, <em>v</em>} goes both ways (friendship). In a <strong>directed</strong> graph, an edge (<em>u</em>, <em>v</em>) goes from <em>u</em> to <em>v</em> (a link, a prerequisite).</li>
 <li>A <strong>weighted</strong> graph has a number on each edge: a distance, a cost, a capacity.</li>
 <li>The <strong>degree</strong> of a vertex is its number of edges (in a directed graph, separately in-degree and out-degree). <em>u</em> and <em>v</em> are <strong>adjacent</strong> (neighbors) if an edge joins them.</li>
-<li>A <strong>path</strong> is a sequence of vertices, each joined to the next by an edge. A <strong>cycle</strong> is a path that returns to its start. A directed graph with no cycles is a <strong>DAG</strong> (directed acyclic graph).</li>
+<li>A <strong>path</strong> is a sequence of vertices, each joined to the next by an edge. Here a path never repeats a vertex. A <strong>cycle</strong> is a path of at least one edge followed by one more edge back to its start, using no edge twice; in an undirected graph that takes at least three vertices, so going along {A, B} and straight back (A, B, A) is not a cycle. A directed graph with no cycles is a <strong>DAG</strong> (directed acyclic graph).</li>
 <li>An undirected graph is <strong>connected</strong> if there's a path between every pair of vertices. Its <strong>connected components</strong> are its maximal connected pieces.</li>
 </ul>
 <p>We write <em>V</em> for the number of vertices and <em>E</em> for the number of edges. An undirected graph has at most <em>V</em>(<em>V</em> − 1)/2 edges. A graph with close to that many is <strong>dense</strong>; one with far fewer (as most real graphs are) is <strong>sparse</strong>.</p>
@@ -1219,7 +1219,7 @@ for w in ["car", "cat", "cart", "do", "dog"]:
     t.insert(w)
 print(t.contains("ca"), t.contains("cat"), t.with_prefix("ca"))
 # False True ['car', 'cart', 'cat']</code></pre>
-<p>Insert and lookup cost O(<em>L</em>) for a word of length <em>L</em>, however many words are stored: the cost depends on the word, not the dictionary. A hash set is also O(<em>L</em>) expected per lookup (hashing reads the whole string), but a trie can do what a hash set can't: list every word with a given prefix in O(<em>L</em> + output size), and list words in alphabetical order. That's why tries power autocomplete, spell checkers and the routing tables in internet routers, which find the longest matching prefix of an address. Their cost is memory: one node per distinct prefix, each with its own small dict.</p>
+<p>Insert and lookup cost O(<em>L</em>) for a word of length <em>L</em>, however many words are stored: the cost depends on the word, not the dictionary. A hash set is also O(<em>L</em>) expected per lookup (Lesson 3: the Θ(1) expected cost assumes fixed-size keys, and hashing a string reads all <em>L</em> characters), but a trie can do what a hash set can't: list every word with a given prefix in O(<em>L</em> + output size), and list words in alphabetical order. That's why tries power autocomplete, spell checkers and the routing tables in internet routers, which find the longest matching prefix of an address. Their cost is memory: one node per distinct prefix, each with its own small dict.</p>
 <p>To delete a word, walk its path and clear <code>is_word</code> at its last node. That alone is correct, since <code>contains</code> and <code>with_prefix</code> look only at <code>is_word</code>, but it leaves dead nodes behind. To reclaim them, walk back up the path and remove each node that now has no children and isn't the end of another word, stopping at the first node that is still needed. Deleting "cart" from the trie above removes only the "t" node below "car"; deleting "car" instead would just clear its flag, because "cart" still passes through it. Either way the work is one pass down and back up the path: Θ(<em>L</em>).</p>
 
 <h3>Choosing a data structure</h3>
@@ -1294,3 +1294,120 @@ CSA.addAsides("cs201", {
     { kind: "history", title: "The bridges of Königsberg", html: `<p>Graph theory began in 1736 with a puzzle. The city of Königsberg had seven bridges joining two islands and the riverbanks: could you walk across each bridge exactly once? Leonhard Euler showed that you couldn't, by replacing the land masses with points and the bridges with lines and reasoning only about how many lines met at each point. A walk using every edge once needs every vertex, except possibly the start and end, to have an even degree; in Königsberg, all four land masses had odd degree.</p>` }
   ]
 });
+
+CSA.addOptional("cs201", [
+  {
+    id: "storagehist",
+    kind: "history",
+    title: "From tapes to B-trees: data structures for slow storage",
+    minutes: 50,
+    summary: "How magnetic tape, then the first disk drives, decided which data structures businesses used, and why the B-tree, born at Boeing in 1970, still holds most of the world's indexed data.",
+    notes: `
+<p><a href="#c-cs201-ds4">Lesson 4</a> said that databases use B-trees because each level of the tree costs one disk read. For most of computing's life, data has lived on storage far slower than memory, and the speed and shape of that storage decided which data structures people used. This lesson follows that story from tape to today's databases.</p>
+
+<h3>1. Tape: everything in order (1950s and 1960s)</h3>
+<p>CS 100 (<a href="#c-cs100-u1">Lesson 1</a>) told how Herman Hollerith's punched cards stored census data. The first big step beyond cards was magnetic tape. The UNIVAC I, delivered to the U.S. Census Bureau in 1951, came with the UNISERVO, the first tape drive for a commercially sold computer. Its metal tape moved at 100 inches per second and could transfer about 12,800 characters per second.</p>
+<p>Tape has one overwhelming property: it is <strong>sequential access</strong>. To read a record in the middle, the drive must wind past everything before it, which can take minutes. A bank kept its accounts on a <em>master tape</em>, sorted by account number. Each day's transactions were punched or recorded, then <em>sorted</em> by account number too. One pass then read both tapes side by side, like the merge step of merge sort, and wrote a new master tape with every balance updated.</p>
+<p>That made sorting the central job of a computer center. In the 1973 volume of <em>The Art of Computer Programming</em> on sorting and searching, Donald Knuth wrote: "Computer manufacturers of the 1960s estimated that more than 25 percent of the running time on their computers was spent on sorting, when all their customers were taken into account." The files were far bigger than memory, so they were sorted by <strong>external sorting</strong>: sort chunks that fit in memory into sorted <em>runs</em>, write the runs to tape, then merge runs together pass after pass.</p>
+
+<h3>2. Disks: random access arrives (1956)</h3>
+<p>In 1956 IBM shipped the first commercial hard disk drive, the Model 350, part of its RAMAC computer system. It had fifty disks, each 24 inches across, spinning at 1,200 revolutions per minute, and stored 5 million six-bit characters, about 3.75 megabytes. An arm moved to the right disk and track to read a record. Sources put its average access time between about 0.6 and 1 second.</p>
+<p>That is slow, but it is <strong>random access</strong>: any record can be reached without reading the ones before it. Disks changed the question data structures had to answer. In memory, we count comparisons or steps, as in <a href="#c-cs201-ds1">Lesson 1</a>. On a disk, almost all the time goes into moving the arm and waiting for the right spot to rotate under it. Once there, reading a whole block of neighboring data costs little more than reading one byte. So the cost that matters is the <em>number of separate disk accesses</em>, and a good structure gets as much useful data as possible from each one. CS 210 Lesson 7 shows the same idea between memory and the cache.</p>
+
+<h3>3. Indexes, and the B-tree (1970)</h3>
+<p>The first disk files kept the old sorted order and added an <em>index</em>: a small table saying which part of the disk held which range of keys. IBM's indexed sequential access method (ISAM) worked this way. Its weakness was change. A new record that belonged in the middle of a full region went to a separate <em>overflow area</em>, and as overflow chains grew, lookups slowed down. The file had to be <em>reorganized</em> from time to time: copied out and rewritten in order.</p>
+<p>Rudolf Bayer and Edward McCreight, working at Boeing's research laboratories, found a structure that never needs reorganizing. They presented it at a workshop in 1970, and the journal version, "Organization and Maintenance of Large Ordered Indexes", appeared in <em>Acta Informatica</em> in 1972. A <strong>B-tree</strong> is a search tree whose nodes are whole disk pages, each holding many sorted keys and many child pointers. When a node fills up, it splits in two and passes its middle key up to its parent. If the root splits, a new root is made above it, so the tree grows at the top and every leaf stays at the same depth. Bayer and McCreight showed that search, insertion and deletion take time logarithmic in the size of the index, and that every node except the root stays at least half full, so at least half the storage is always in use.</p>
+<p>The branching factor is what makes it work. If each node holds up to 1,000 keys, the root has up to 1,000 children, and they have up to a million children between them. A million nodes of 1,000 keys each hold a billion keys, so three levels are enough. The top levels are used constantly, so they stay in memory, and a lookup needs only one or two actual disk reads. A balanced binary tree from Lesson 4 would need about 30 levels, and potentially 30 disk reads.</p>
+<p>Nobody has officially said what the "B" stands for; Boeing, balanced, broad and Bayer have all been suggested. By 1979, Douglas Comer's survey "The Ubiquitous B-Tree" could call it the de facto standard for organizing files. His survey compared the variants, especially the <strong>B+ tree</strong>, which keeps all records in the leaves and links each leaf to the next. That makes the range queries of Lesson 4 fast: find the first key with one root-to-leaf walk, then follow the leaf links. Relational databases, built on the model Edgar Codd proposed in 1970 (CS 340 tells that story), have stored their tables and indexes in B+ trees ever since.</p>
+
+<h3>4. Hashing on disk (1979 and 1980)</h3>
+<p>Lesson 3's hash tables grow by rehashing every key into a table twice as big. In memory that costs Θ(1) amortized per insertion. For a disk file of millions of records it means rewriting the whole file at once. Two designs grow a little at a time instead. <strong>Extendible hashing</strong> (Ronald Fagin and colleagues, 1979) keeps a small directory of buckets, splits only the bucket that overflows, and needs at most two disk accesses per lookup. <strong>Linear hashing</strong> (Witold Litwin, 1980) splits buckets one at a time in a fixed order, with no directory. Both spread Lesson 2's doubling out over time. Even so, hash indexes answer only "is this key here?", so B-trees stayed the default index in most databases, for exactly the reasons in Lesson 3's "When not to use a hash table".</p>
+
+<h3>5. When writes dominate: the LSM-tree (1996)</h3>
+<p>A B-tree updates pages in place, so every insertion can cost a random disk write. For systems that record events at a high rate, that is too slow. In 1996 Patrick O'Neil, Edward Cheng, Dieter Gawlick and Elizabeth O'Neil published the <strong>log-structured merge-tree</strong> (LSM-tree). It collects recent changes in a sorted structure in memory and, when that fills, writes it to disk in one sequential pass as a sorted file. In the background, sorted files are merged into bigger ones. It is the tape era's sorted runs and merging, back because sequential writes are still much faster than random ones. Many modern storage engines, including Google's Bigtable, LevelDB, RocksDB and Cassandra, are built on this idea. Solid-state drives have no moving arm, but they still read and write whole pages, so the lesson of every era holds: count the accesses, and make each one count.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>A tape-era bank updated balances once a day in a batch. What could customers not do that they can do today, and which change in storage made it possible?</li>
+  <li>Why does the B-tree grow at the root rather than at the leaves? What property would be lost if it grew downward like a plain BST?</li>
+</ol>
+`,
+    terms: [
+      ["Sequential access", "Storage, such as tape, where reaching a record means passing every record before it."],
+      ["Random access", "Storage, such as a disk or memory, where any record can be reached directly."],
+      ["External sorting", "Sorting data too big for memory: sort memory-sized runs, then merge the runs."],
+      ["B+ tree", "A B-tree variant that keeps all records in linked leaves, so range scans follow the leaf links."],
+      ["LSM-tree", "A log-structured merge-tree: buffer writes in memory, write sorted files sequentially, and merge them in the background."]
+    ],
+    quiz: [
+      { q: "Why did tape-era programs sort each day's transactions before updating the master file?", choices: ["Sorting compressed the data", "So that one sequential pass could merge both files in order", "Tape drives could only store sorted data", "To remove duplicate transactions"], answer: 1, why: "With both files in the same order, a single pass from start to end could update every account, with no need to jump around the tape." },
+      { q: "On a disk, which cost does a B-tree mainly try to reduce?", choices: ["The number of key comparisons", "The number of separate disk accesses", "The size of each key", "The number of leaves"], answer: 1, why: "Each access pays for moving the arm and waiting for rotation; reading a whole page after that is cheap. Many keys per node means few levels, so few accesses." },
+      { q: "A B-tree node splits when it is full. What happens when the root splits?", choices: ["The tree is rebuilt", "A new root is created above it, so the tree grows by one level at the top", "The new key goes to an overflow area", "The leaves move down one level unevenly"], answer: 1, why: "Growing at the top keeps every leaf at the same depth, so the tree stays perfectly balanced." },
+      { q: "The LSM-tree was designed mainly for files with:", choices: ["Very few records", "A high rate of inserts and deletes", "Only range queries", "Records that never change"], answer: 1, why: "It batches changes in memory and writes them sequentially, avoiding a random disk write per insertion." }
+    ],
+    sources: ["bayer72", "comer79", "lsm96", "chmramac", "taocp3", "ddia"]
+  },
+  {
+    id: "forget",
+    kind: "ethics",
+    title: "Data structures that remember: deletion, backups and the right to be forgotten",
+    minutes: 50,
+    summary: "Deleting a key from a data structure rarely destroys the information. Where old data survives, how systems can be designed to forget, and the values that pull for and against forgetting.",
+    notes: `
+<p>In <a href="#c-cs201-ds3">Lesson 3</a>, deleting a key from an open-addressing hash table left a <em>tombstone</em>: a marker that says "deleted, keep probing". The slot was not emptied, because emptying it would break later searches. That small design choice is a good picture of a big problem. In most systems, "delete" means "stop showing this", not "destroy this". This lesson looks at where deleted data survives, how engineers can design systems that really forget, and why people disagree about when they should.</p>
+
+<h3>What delete usually does</h3>
+<ul>
+  <li><strong>Arrays and lists.</strong> <code>del xs[i]</code> shifts the later items left (<a href="#c-cs201-ds2">Lesson 2</a>). The removed object is no longer reachable from the list, but its bytes stay in memory until that memory is reused. Freed memory is not wiped: CS 210 Lesson 4 shows that a C program reading uninitialized memory gets "whatever was there before".</li>
+  <li><strong>Hash tables.</strong> A tombstone marks the slot as deleted. In a simple implementation, the old key and value can stay in the slot, only flagged, until an insertion reuses it.</li>
+  <li><strong>Log-structured storage.</strong> In the LSM-trees of this course's <a href="#c-cs201-storagehist">optional history lesson</a>, files on disk are never changed in place. A delete is written as a new record, also called a tombstone. The old value stays in older files until a background merge, called <strong>compaction</strong>, combines the files and finally drops it. That can take hours or days.</li>
+  <li><strong>Files and drives.</strong> Deleting a file usually removes its name from a directory and marks its blocks as free; the data stays until the blocks are reused. Solid-state drives move data around internally to spread out wear, so writing over a file does not reliably reach every old copy. A 2011 study by Michael Wei and colleagues found that methods for erasing single files that work on hard disks did not work reliably on SSDs, although a drive's built-in whole-drive sanitize command usually did (and some drives implemented even that incorrectly).</li>
+</ul>
+<p>Data that survives after it was supposedly deleted is called <strong>data remanence</strong>. None of these designs is a mistake. Each makes deletion fast by postponing the real work, or by leaving it to whoever next needs the space.</p>
+
+<h3>Copies everywhere</h3>
+<p>Real systems also keep copies on purpose. Backups exist so that a failure or a mistake can be undone. Replicas keep a service running when one machine fails. Caches, logs, analytics exports and test databases copy data for speed and convenience. CS 340's sidebar "Deleting data is harder than it looks" (Lesson 8) walks through the copies inside a single database.</p>
+<p>Version control is a vivid example, because it is a data structure designed never to forget. Suppose you commit a file containing a password and push it to a public repository. Removing the file in the next commit does not remove it from history: anyone can check out the earlier commit, and anyone who cloned the repository already has it. Removing it from history means rewriting every later commit, and still cannot reach other people's copies. The only safe response is to treat the password as public and change it.</p>
+
+<h3>Designing systems that forget</h3>
+<ul>
+  <li><strong>Retention periods.</strong> Decide in advance how long each kind of data, log and backup is kept, and delete on schedule. Then a deletion request is complete when the last backup containing the data expires, and you can say when that will be.</li>
+  <li><strong>Crypto-shredding.</strong> Encrypt each person's data with a key used only for them, and store the keys separately. To forget a person, destroy their key. Every copy of their data, including copies in old backups, becomes unreadable at once. The cost is complexity: if the key store is lost or corrupted, the data is lost too.</li>
+  <li><strong>Data minimization.</strong> Data you never collect never needs deleting. Ask whether each field is needed, and for how long.</li>
+</ul>
+
+<h3>The law, briefly</h3>
+<p>In a ruling on 13 May 2014 (<em>Google Spain v AEPD and Mario Costeja González</em>), the Court of Justice of the European Union held that people can ask a search engine to remove links from the results of searches for their name when the information is inadequate, irrelevant or no longer relevant, or excessive. The pages themselves can stay online. The press called this the "right to be forgotten". The EU's General Data Protection Regulation (GDPR), which has applied since 25 May 2018, includes a <strong>right to erasure</strong> in Article 17: on certain grounds, an organization must delete a person's data without undue delay. It also lists exceptions, including freedom of expression, legal obligations to keep records, and archiving or research in the public interest. Regulators in different countries have given different guidance on backups. CS 480 Lesson 3 covers privacy law in depth.</p>
+
+<h3>Values that pull both ways</h3>
+<ul>
+  <li><strong>For forgetting:</strong> privacy, safety (an abuser looking for a former partner's address), and the chance to move on from an old debt, a teenage mistake or a crime long since punished.</li>
+  <li><strong>For remembering:</strong> accountability and history (journalism and archives record true facts that their subjects would prefer to bury), legal duties (tax and financial records must often be kept for years), security (audit logs show who did what after an attack), and reliability (backups exist precisely because deleting things by mistake is a disaster).</li>
+  <li><strong>Cost and honesty:</strong> real deletion across every copy is expensive. Is it acceptable to tell a user "your data has been deleted" when copies will survive in backups for 90 days? Many would say yes, if the system says so plainly.</li>
+</ul>
+<p>Engineers make many of these decisions without noticing, by choosing a data structure, a backup schedule or a log format. Choosing on purpose is the first responsibility.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>A user deletes their account on a social network. List every place in a typical system where their data might still exist a week later. Which of these would you fix first, and how?</li>
+  <li>Should a newspaper's online archive have to remove a true but old story about a private person's bankruptcy? Should a search engine have to stop linking to it? Do your answers differ, and why?</li>
+  <li>Crypto-shredding makes deletion instant but makes losing the key store catastrophic. When is that a good trade?</li>
+  <li>Some systems, such as version control and blockchains, are designed so that nothing can be deleted. What do they gain, and who might be harmed?</li>
+</ol>
+`,
+    terms: [
+      ["Data remanence", "Data that remains readable after it was supposedly deleted."],
+      ["Compaction", "In log-structured storage, merging files in the background, which finally discards overwritten and deleted values."],
+      ["Retention period", "How long a kind of data, log or backup is kept before it is deleted on schedule."],
+      ["Crypto-shredding", "Deleting data by destroying the encryption key it was stored under, so every copy becomes unreadable."],
+      ["Right to erasure", "GDPR Article 17: on certain grounds, a person can require an organization to delete their personal data."]
+    ],
+    quiz: [
+      { q: "Why is leaving a tombstone in a hash table not the same as destroying the deleted data?", choices: ["Tombstones are encrypted", "The slot is only marked deleted; the old key and value may remain until the slot is reused", "Tombstones copy the data to disk", "Python forbids destroying data"], answer: 1, why: "A tombstone changes how searches treat the slot. In a simple implementation the bytes stay until an insertion overwrites them." },
+      { q: "You pushed a commit containing a password to a public repository. What is the safest response?", choices: ["Delete the file in a new commit", "Rename the repository", "Change the password, because copies of the history may already exist", "Make the next commit message ask people not to use it"], answer: 2, why: "The password remains in history and in every clone. Only changing it makes the leaked copy useless." },
+      { q: "How does crypto-shredding delete a person's data from old backups?", choices: ["It rewrites every backup", "It destroys the person's encryption key, so every copy of their encrypted data becomes unreadable", "It waits for the backups to expire", "It compresses the backups"], answer: 1, why: "The backups still hold the encrypted bytes, but without the key they cannot be read." },
+      { q: "The 2014 Google Spain ruling allowed people to ask for:", choices: ["Deletion of any web page that mentions them", "Removal of links from search results for their name, when the information is inadequate, irrelevant or no longer relevant, or excessive", "Compensation for every search", "Deletion of all backups"], answer: 1, why: "It concerned search results for a person's name; the original pages could stay online." }
+    ],
+    sources: ["gdpr", "ddia", "wei11"]
+  }
+]);

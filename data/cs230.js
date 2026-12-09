@@ -65,7 +65,7 @@ CSA.addCourse({
 <p>CS 210 showed how a program becomes machine code. This course goes one level further down: how a processor that runs machine code is built. The answer starts with a single idea. Everything a computer does is built from <strong>switches</strong> that are on or off, and switches can compute logic.</p>
 
 <h3>Transistors are switches</h3>
-<p>A modern chip contains billions of <strong>transistors</strong>. For our purposes, a transistor is a switch controlled by a voltage: one voltage on its control input lets current flow, the other blocks it. (A real switched-on transistor still has some resistance, which is one reason gates take time to switch; the PHYS 250 elective looks at the physics.) We call the two voltages 1 (high) and 0 (low). In <strong>CMOS</strong> technology, used in nearly every chip, transistors come in two complementary kinds, one that conducts when its input is 1 and one that conducts when it is 0. Pairing them builds circuits whose outputs are always firmly connected to either the high or the low voltage. We'll work one level up, with <strong>logic gates</strong>, and treat each gate as a small fixed circuit of transistors.</p>
+<p>A modern chip contains billions of <strong>transistors</strong>. For our purposes, a transistor is a switch controlled by a voltage: one voltage on its control input lets current flow, the other blocks it. (A real switched-on transistor still has some resistance, which is one reason gates take time to switch; the physics is in PHYS 250, an elective this term, but this course doesn't rely on it.) We call the two voltages 1 (high) and 0 (low). In <strong>CMOS</strong> technology, used in nearly every chip, transistors come in two complementary kinds, one that conducts when its input is 1 and one that conducts when it is 0. Pairing them builds circuits whose outputs are always firmly connected to either the high or the low voltage. We'll work one level up, with <strong>logic gates</strong>, and treat each gate as a small fixed circuit of transistors.</p>
 
 <h3>Gates and truth tables</h3>
 <p>A gate computes a fixed function of its 0/1 inputs. A <strong>truth table</strong> lists the output for every combination of inputs: 2<sup><em>n</em></sup> rows for <em>n</em> inputs.</p>
@@ -236,7 +236,7 @@ print(G, P)   # 0 1: 9 + 6 = 15 = 1111, so a carry in would pass straight throug
 <p>(The function needs a power-of-two width.) The carries into the middle columns come from the same tree, in a second pass that runs from the root back down. Each node is told the carry <em>c</em> into its block (the root gets <em>c</em><sub>0</sub>). It passes <em>c</em> unchanged to its low half, and passes <em>G</em><sub>l</sub> + <em>P</em><sub>l</sub><em>c</em> to its high half, using the low half's pair saved from the first pass. Each node does one such step, the tree has log₂ <em>n</em> levels, and at the bottom every column has its carry in. So all carries take Θ(log <em>n</em>) gate levels: 6 levels of combining for 64 bits instead of 64 ripple stages. This is the divide-and-conquer idea from CS 220 Lesson 1, in hardware.</p>
 
 <h3>Subtraction</h3>
-<p>Two's complement (CS 210 Lesson 1) makes subtraction free: <em>a</em> − <em>b</em> = <em>a</em> + (−<em>b</em>) = <em>a</em> + <em>b</em>′ + 1. Invert every bit of <em>b</em> (an XOR with 1 on each bit does it) and set the adder's carry-in to 1. One adder, plus a row of XOR gates controlled by a "subtract" signal, does both operations. CS 210 detected overflow from the signs: two operands of the same sign giving a result of the other sign. In the circuit, the same condition is simpler to test: the carry into the top column differs from the carry out of it. To see why, call the operands' top bits <em>a</em> and <em>b</em> and the carry into that column <em>c</em>; the result's top bit is <em>a</em> ⊕ <em>b</em> ⊕ <em>c</em>.</p>
+<p>Two's complement (CS 210 Lesson 1) makes subtraction free: <em>a</em> − <em>b</em> = <em>a</em> + (−<em>b</em>) = <em>a</em> + <em>b</em>′ + 1. Invert every bit of <em>b</em> (an XOR with 1 on each bit does it) and set the adder's carry-in to 1. One adder, plus a row of XOR gates controlled by a "subtract" signal, does both operations. CS 210 Lesson 1's Practice 2 asked how to detect overflow from the signs. The answer: two operands of the same sign give a result of the other sign. In the circuit, the same condition is simpler to test: the carry into the top column differs from the carry out of it. To see why, call the operands' top bits <em>a</em> and <em>b</em> and the carry into that column <em>c</em>; the result's top bit is <em>a</em> ⊕ <em>b</em> ⊕ <em>c</em>.</p>
 <ul>
 <li><em>a</em> = <em>b</em> = 0 (both non-negative): the carry out is 0 and the result's top bit is <em>c</em>. The result is negative, which is overflow, exactly when <em>c</em> = 1, that is, when carry in ≠ carry out.</li>
 <li><em>a</em> = <em>b</em> = 1 (both negative): the carry out is 1 and the result's top bit is <em>c</em>. The result is non-negative, which is overflow, exactly when <em>c</em> = 0: again carry in ≠ carry out.</li>
@@ -624,8 +624,8 @@ print(x[10])   # 20</code></pre>
       ],
       practice: [
         {
-          q: `<p>Trace <code>lw x8, -4(x9)</code> through the datapath when x9 = 200 and memory address 196 holds 42. Give the value on each main wire and the control signals.</p>`,
-          a: `<p>Fetch the instruction; decode: rs1 = x9 (200), immediate = −4. ALUSrc = 1, so the ALU adds 200 + (−4) = 196. MemRead = 1: data memory outputs 42. MemToReg = 1 selects it, and RegWrite = 1 writes 42 into x8. Next PC = PC + 4.</p>`
+          q: `<p>Trace <code>lw x8, -4(x9)</code> through the datapath when x9 = 200 and memory address 196 holds 42. Give the control signals (the columns of the control table) and the value on each of these wires, the outputs of the parts listed in this lesson: the register file's rs1 output, the immediate generator's output, the ALU's two inputs and its result, the data memory's output, the value written back to the register file and its destination register, and the next PC (call the current PC <em>p</em>).</p>`,
+          a: `<p>Control signals (the lw row): RegWrite = 1, ALUSrc = 1, MemRead = 1, MemWrite = 0, MemToReg = 1, Branch = 0, ALU operation add. Wires: fetch reads the instruction at <em>p</em>; decode gives rs1 = x9, so the rs1 output is 200, and the immediate generator outputs −4. ALUSrc = 1, so the ALU's inputs are 200 and −4 and its result is 196. MemRead = 1: data memory outputs 42, the word at 196. MemToReg = 1 selects it, so the write-back value is 42, and RegWrite = 1 writes it into rd = x8. Branch = 0, so the next PC is <em>p</em> + 4.</p>`
         },
         {
           q: `<p>Use the simulator to compute 5 × 4 by repeated addition: put 5 in x5 and 4 in x6, and leave the product in x10. Write the program as a list of tuples.</p>`,
@@ -792,7 +792,7 @@ print(hex(translate(0x12345, {0x12: 7})))   # 0x7345</code></pre>
           a: `<p>8 KB = 2<sup>13</sup>, so 13 offset bits and 32 − 13 = 19 VPN bits: 2<sup>19</sup> = 524,288 entries.</p>`
         },
         {
-          q: `<p>Explain why sequentially reading a 1 MB array causes about 256 TLB misses (with 4 KB pages and a cold TLB), while reading it with a stride of 4,096 bytes 256 times causes the same number, and reading one byte from each of 256 random pages in a 1 GB array also causes about 256. The miss counts match, so what differs? For each pattern, give the number of memory accesses and the fraction of them that miss in the TLB.</p>`,
+          q: `<p>Explain why sequentially reading a 1 MB array one byte at a time causes about 256 TLB misses (with 4 KB pages and a cold TLB), while reading one byte at a time with a stride of 4,096 bytes, 256 times, causes the same number, and reading one byte from each of 256 random pages in a 1 GB array also causes about 256. The miss counts match, so what differs? For each pattern, give the number of memory accesses and the fraction of them that miss in the TLB.</p>`,
           a: `<p>Each case touches 256 distinct pages, and each new page costs one miss. What differs is how many accesses share each miss. The sequential read makes 2<sup>20</sup> = 1,048,576 byte reads, so only 256/1,048,576 = 1/4,096 (about 0.02%) of them miss: 4,096 useful reads per page. The strided read and the random read each make just 256 reads, and every one misses (100%). The same 256 misses are a negligible overhead for the sequential read and dominate the running time of the other two.</p>`
         }
       ],
@@ -811,7 +811,7 @@ print(hex(translate(0x12345, {0x12: 7})))   # 0x7345</code></pre>
 <p>For most of that time a second effect, <strong>Dennard scaling</strong> (described by Robert Dennard and colleagues in 1974), came along with it. As transistors shrank, they also needed less voltage and switched faster, so the power per area stayed constant. Smaller transistors meant more of them, running faster, at the same power density. Clock speeds rose from about 1 MHz in the 1970s to over 3 GHz by the early 2000s.</p>
 
 <h3>The power wall</h3>
-<p>The dynamic power of a chip is roughly proportional to <em>CV</em><sup>2</sup><em>f</em>: capacitance, voltage squared and clock frequency. Around 2005, voltages could no longer be lowered much further without transistors leaking too much current when switched off. Raising the frequency then meant raising power and heat, and a desktop chip can only dissipate about 100–200 watts before it can't be cooled. Clock speeds stalled at around 3–5 GHz, where they remain. This is the <strong>power wall</strong>.</p>
+<p>Why does a faster clock cost power? Every wire and transistor input on a chip stores a little electric charge when it is at 1 and none at 0. Its <strong>capacitance</strong> <em>C</em> is how much charge it holds per volt: at voltage <em>V</em> it holds charge <em>Q</em> = <em>CV</em>. A voltage is energy per unit of charge, so switching the node from 0 to 1 draws charge <em>CV</em> from the power supply at voltage <em>V</em>, which costs energy <em>CV</em> × <em>V</em> = <em>CV</em><sup>2</sup>. Half of that is stored on the node and half becomes heat in the transistors and wires the charge flowed through; switching back to 0 lets the stored half drain away as heat too. So each 0 → 1 → 0 cycle turns about <em>CV</em><sup>2</sup> of energy into heat, and a node that does this <em>f</em> times a second uses power (energy per second, in watts) of about <em>CV</em><sup>2</sup><em>f</em>. (PHYS 250 Lesson 2, if you take that elective, derives the half-and-half split.) Adding up all the nodes, and allowing for the fact that not every node switches every cycle, the <strong>dynamic power</strong> of a chip is roughly proportional to <em>CV</em><sup>2</sup><em>f</em>: capacitance, voltage squared and clock frequency. Around 2005, voltages could no longer be lowered much further without transistors leaking too much current when switched off. Raising the frequency then meant raising power and heat, and a desktop chip can only dissipate about 100–200 watts before it can't be cooled. Clock speeds stalled at around 3–5 GHz, where they remain. This is the <strong>power wall</strong>.</p>
 <p>Moore's law still supplied more transistors, so manufacturers used them differently: several complete processors, or <strong>cores</strong>, on one chip. A laptop chip today has 8 to 16 or more cores. But a program only runs faster on more cores if it is written to do several things at once. The burden of speed moved from hardware designers to programmers.</p>
 
 <h3>Amdahl's law</h3>
@@ -832,7 +832,7 @@ for p in (0.5, 0.9, 0.99):
 <ul>
 <li><strong>Instruction-level parallelism</strong>: pipelining, superscalar and out-of-order execution (Lesson 6), found automatically by the hardware.</li>
 <li><strong>Data-level parallelism (SIMD)</strong>: one instruction operating on several values at once. A 256-bit SIMD register holds eight 32-bit numbers, and one instruction adds eight pairs. Compilers "vectorize" simple loops to use these instructions (CS 210 Lesson 5's term); NumPy's speed comes partly from them.</li>
-<li><strong>Thread-level parallelism</strong>: several threads, on several cores, sharing memory. Coordinating them correctly (avoiding <em>data races</em>, where two threads update the same memory at once) is hard, and is a central topic of Operating Systems in Year 3.</li>
+<li><strong>Thread-level parallelism</strong>: several threads, on several cores, sharing memory. Coordinating them correctly (avoiding <em>data races</em>, where two threads access the same memory at once and at least one writes) is hard, and is a central topic of Operating Systems in Year 3.</li>
 <li><strong>GPUs</strong> (graphics processing units) take data parallelism to the extreme: thousands of simple cores running the same program on different data. Built for graphics (MATH 220's matrix transformations on millions of vertices), they turned out to suit machine learning, whose main work is large matrix multiplications.</li>
 <li><strong>Specialized accelerators</strong> give up generality for efficiency: Google's TPUs for neural networks, video codecs, and cryptography units in phones. As transistor gains slow, specialization has become a main route to performance.</li>
 </ul>
@@ -841,6 +841,8 @@ for p in (0.5, 0.9, 0.99):
       terms: [
         ["Moore's law", "The observation that the number of transistors on a chip doubles about every two years."],
         ["Dennard scaling", "The historical trend that smaller transistors used proportionally less power, keeping power density constant; it ended around 2005."],
+        ["Capacitance", "The charge a wire or transistor input holds per volt (C = Q/V); charging and discharging it once costs about CV² of energy."],
+        ["Dynamic power", "The power a chip uses to switch its nodes, roughly proportional to CV²f."],
         ["Power wall", "The limit on clock speed set by the power and heat a chip can dissipate."],
         ["Core", "A complete processor; multicore chips contain several on one die (the single piece of silicon a chip is built on)."],
         ["Amdahl's law", "Speedup = 1/((1 − p) + p/s) when a fraction p of the work is sped up by a factor s."],
@@ -883,3 +885,128 @@ CSA.addAsides("cs230", {
     { kind: "history", title: "The Apollo Guidance Computer", html: `<p>The computer that guided Apollo 11 to the Moon in 1969 was built from about 2,800 integrated circuits, each holding two three-input NOR gates (Lesson 1). Its clock ticked about a million times a second (1.024 MHz, so about 1 µs per tick), but one step of its work, a memory access, took 12 ticks: its basic machine cycle was about 12 µs (11.7 µs), and an addition took two such cycles, so it managed about 40,000 additions a second. It had 2,048 words of erasable memory. Its software, led by Margaret Hamilton at MIT, was designed to drop low-priority work when overloaded, which saved the landing when the computer raised alarms during the descent. A phone today has billions of transistors and millions of times its speed.</p>` }
   ]
 });
+
+CSA.addOptional("cs230", [
+  {
+    id: "rischist",
+    kind: "history",
+    title: "The RISC revolution: from microcode to RISC-V",
+    minutes: 50,
+    summary: "Why instruction sets grew large and complex in the 1970s, how measurement led IBM, Berkeley and Stanford to simplify them, how a small British company's RISC chip ended up in nearly every phone, and why an open instruction set followed.",
+    notes: `
+<p><a href="#c-cs230-ar4">Lesson 4</a> described RISC-V as a load/store architecture with about 40 instructions, all 32 bits long, and said this regularity is the "RISC" idea. CS 210's x86-64 has over 1,000 instructions of many lengths. This lesson tells how the two styles came about, why the argument between them mattered, and how it ended.</p>
+
+<h3>1. Why instruction sets grew (1960s and 1970s)</h3>
+<p>In the 1960s and 1970s memory was expensive and slow, and much software was written directly in assembly language. Both facts favored <em>rich</em> instructions: one instruction that did a lot of work saved memory, saved the programmer effort, and needed fewer slow fetches from memory. Designers also hoped that instructions close to high-level languages would make compilers easier to write.</p>
+<p>Complex instructions were practical because of <strong>microcode</strong>. Instead of building a control unit as one combinational circuit, as <a href="#c-cs230-ar5">Lesson 5</a> did, a microcoded processor contains a small memory holding a program of simpler internal steps for each instruction. A complex instruction runs as a sequence of these micro-steps, several clock cycles long. Adding an instruction meant writing more microcode, not designing new circuits, so instruction sets grew. DEC's VAX, a widely used computer of the late 1970s and 1980s, had hundreds of instructions, including one, <code>POLY</code>, that evaluated a whole polynomial. Such machines came to be called <strong>CISC</strong>, for complex instruction set computer.</p>
+
+<h3>2. Measuring what programs do</h3>
+<p>At IBM in the mid-1970s, John Cocke's group designed an experimental machine, the 801, starting from a different question: what do real programs, compiled by real compilers, actually execute? Measurements showed that programs spent most of their time on a few simple operations (loads, stores, adds, branches), and that compilers rarely used the complex instructions at all. If so, it was better to make the simple instructions very fast, and let the compiler build anything complex out of them. The 801 itself was never sold as a product, and Cocke later received the Turing Award.</p>
+<p>David Patterson came to the same conclusion by a different route. On a leave at DEC, he worked on improving VAX microcode and was struck by how complex and error-prone it was. He came to believe that microcode was not the solution but the problem.</p>
+
+<h3>3. Berkeley RISC and Stanford MIPS (1980 to 1982)</h3>
+<p>In 1980 Patterson and his colleagues at Berkeley began a series of graduate classes to test what they called the RISC hypothesis. Their students designed RISC-I, a single-chip processor with 31 instructions, each designed to complete in one clock cycle, and 78 registers of 32 bits. Working chips arrived in 1981 and, once their bugs were fixed, outperformed the VAX on most benchmarks. At the same time, John Hennessy's group at Stanford built MIPS, which put even more emphasis on the compiler's role in using simple hardware well.</p>
+<p>The key ideas are the ones you have now studied in Lessons 4 to 6:</p>
+<ul>
+  <li><strong>Fixed-length instructions with few formats</strong>, so the next instruction can be fetched and decoded without first working out how long the current one is.</li>
+  <li><strong>Load/store</strong>: only loads and stores touch memory, so every other instruction takes a predictable number of steps.</li>
+  <li><strong>Many registers</strong>, so the compiler can keep values out of slow memory.</li>
+  <li><strong>Hardwired control</strong> instead of microcode, so the control unit is a fast combinational circuit.</li>
+</ul>
+<p>Together they made instructions uniform enough to <em>pipeline</em> well (<a href="#c-cs230-ar6">Lesson 6</a>): with every instruction going through the same five stages, a new one can start every cycle. That, more than the smaller number of instructions, was the source of RISC's speed.</p>
+
+<h3>4. A British chip that ended up everywhere</h3>
+<p>In Cambridge, England, the home-computer maker Acorn decided to design its own RISC processor. Sophie Wilson designed the instruction set and Steve Furber the chip's architecture. The first chips, made by the chip company VLSI Technology, arrived on 26 April 1985 and ran a test program the same afternoon. The ARM1 had about 25,000 transistors, and it used so little power that, when first tested, it ran on current leaking in through its input and output connections before its own power supply was connected.</p>
+<p>That accident pointed to ARM's future. In November 1990 Acorn, Apple and VLSI Technology set up a joint company, Advanced RISC Machines Ltd, partly because Apple wanted a low-power processor for its Newton handheld. The company chose not to make chips itself but to license its designs to manufacturers. When phones became computers, power was the constraint that mattered most, and ARM designs came to dominate phones and many other battery-powered devices.</p>
+
+<h3>5. CISC survives by becoming RISC inside</h3>
+<p>If RISC was faster, why does your laptop probably run x86? Because of compatibility: decades of software were compiled for x86, and a new instruction set can't run it. Intel's answer was to keep the x86 instruction set on the outside and build a RISC-like machine inside. From the Pentium Pro (1995), Intel processors translate each x86 instruction, as it is decoded, into one or more simple internal <strong>micro-operations</strong>, which are then pipelined and executed out of order. (NexGen's Nx586, in 1994, had done this first.) The cost is a complicated decoder and some power; the benefit is that old programs keep running. In that sense both sides won: the RISC ideas about the core of the machine prevailed, and the x86 instruction set prevailed in the market.</p>
+<p>When ACM gave Hennessy and Patterson the 2017 Turing Award, "for pioneering a systematic, quantitative approach to the design and evaluation of computer architectures", it noted that 99% of the more than 16 billion microprocessors made each year were RISC processors. The phrase "quantitative approach" is the real lesson: they won the argument by measuring programs, not by appealing to taste.</p>
+
+<h3>6. An open instruction set</h3>
+<p>ARM and x86 are proprietary: to build a chip that runs them, you need a license (for ARM) or, in practice, you need to be Intel or AMD. In May 2010 Krste Asanović and his graduate students Yunsup Lee and Andrew Waterman, at Berkeley, needed an instruction set for a research project and found none they could freely use and modify. So they designed one, RISC-V, with Patterson's help, and published it openly. A foundation was formed in 2015 to maintain the standard. In 2019 it announced a move to Switzerland, citing uncertainty about US trade rules, and in March 2020 it became RISC-V International, a Swiss nonprofit association. Anyone can now build a RISC-V processor without paying license fees, and companies use it from tiny microcontrollers to data-center chips.</p>
+<p>In their 2018 Turing lecture, "A New Golden Age for Computer Architecture", Hennessy and Patterson argued that, with Moore's law slowing (<a href="#c-cs230-ar8">Lesson 8</a>), progress would come from domain-specific architectures, such as the accelerators of Lesson 8, and from open instruction sets, which would free architects "from the chains of proprietary instruction sets". RISC-V is one bet on that future.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>RISC won by measuring what compiled programs do. What might such measurements miss? (Think about which programs get measured.)</li>
+  <li>x86 kept its market through compatibility, at the cost of complexity. When is compatibility worth that cost, and who pays it?</li>
+  <li>An open instruction set lets anyone build a processor without permission. Who gains from that, and does anyone lose?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> the RISC story is the clearest case in computer architecture of measurement beating intuition. The habit it taught, measure the common case and make it fast, applies to software as much as hardware.</p>
+`,
+    terms: [
+      ["Microcode", "A program of simple internal steps, stored inside a processor, that carries out each complex instruction."],
+      ["CISC", "Complex instruction set computer: an instruction set with many instructions, some doing a lot of work, often of varying lengths; x86 and the VAX are examples."],
+      ["RISC", "Reduced instruction set computer: few, simple, fixed-length instructions, load/store memory access and many registers, designed to pipeline well."],
+      ["Micro-operation", "A simple internal operation into which a modern x86 processor translates each instruction before executing it."],
+      ["Open instruction set", "An instruction set that anyone may implement without a license fee, such as RISC-V."]
+    ],
+    quiz: [
+      { q: "What evidence led to the RISC idea?", choices: ["Complex instructions were impossible to build", "Measurements showed programs spent most of their time on a few simple instructions, and compilers rarely used complex ones", "Memory became more expensive", "Assembly programmers asked for fewer instructions"], answer: 1, why: "IBM's 801 group and the Berkeley and Stanford groups measured what compiled programs actually execute." },
+      { q: "Which feature of RISC designs most directly made them fast?", choices: ["Fewer instructions to memorize", "Uniform, fixed-length, load/store instructions that pipeline well", "Larger chips", "Microcode"], answer: 1, why: "Uniform instructions let a new one start every cycle in a pipeline; the smaller count was a means, not the goal." },
+      { q: "How do modern x86 processors use RISC ideas while keeping x86 compatibility?", choices: ["They don't", "They translate x86 instructions into simple micro-operations internally", "They run a RISC-V emulator", "They removed the complex instructions"], answer: 1, why: "Since the Pentium Pro (1995), Intel chips decode x86 instructions into micro-operations that are pipelined and executed out of order." },
+      { q: "Why did the Berkeley group design RISC-V in 2010?", choices: ["To replace x86 in laptops", "They needed an instruction set they could freely use and modify for research, and none existed", "Intel asked them to", "ARM had stopped licensing"], answer: 1, why: "Existing instruction sets were proprietary; RISC-V was published openly so anyone can implement it." }
+    ],
+    sources: ["patthen", "ethwrisc", "acmturing17", "armhistory", "riscvspec"]
+  },
+  {
+    id: "hwethics",
+    kind: "ethics",
+    title: "The physical cost of hardware",
+    minutes: 45,
+    summary: "Chips and devices have a cost beyond their price: the carbon of making them, the minerals mined for them and the waste they become. The figures, the rules so far, and the tradeoffs engineers face.",
+    notes: `
+<p>This course has treated hardware as logic: gates, registers and pipelines. But every chip is also a physical object, made from mined materials in energy-hungry factories, and eventually thrown away. This lesson looks at those costs, what is known about their size, and who decides how they are shared. (PHYS 150's sidebar "Energy and computing" discussed the electricity computers use while running; this lesson is mostly about the rest of a device's life.)</p>
+
+<h3>Embodied and operational costs</h3>
+<p>A device's environmental cost has two parts. <strong>Operational</strong> cost comes from running it: the electricity it draws over its life, and the greenhouse gases released in generating that electricity. <strong>Embodied</strong> cost comes from everything else: mining and refining materials, manufacturing chips (which takes ultra-pure water, chemicals and large amounts of energy), assembly, shipping and disposal. Emissions are usually counted in tonnes of carbon dioxide equivalent, a single number that converts other greenhouse gases into the amount of CO₂ with the same warming effect.</p>
+<p>For decades, engineers focused on operational energy, and they made great progress: the end of Dennard scaling (<a href="#c-cs230-ar8">Lesson 8</a>) made energy per operation a first-class design goal. A 2021 study by Udit Gupta and colleagues, "Chasing Carbon", argued that this success has shifted the balance: for phones and for data-center equipment alike, most of the carbon footprint now comes from manufacturing and infrastructure, not from use. As operation gets more efficient and electricity gets cleaner, the embodied share grows.</p>
+<p>That changes the engineering question. If most of a phone's footprint is spent before you switch it on, then keeping it in use longer is often the most effective thing anyone can do, and a design that makes devices last, or be repaired, can matter more than one that saves a few milliwatts.</p>
+
+<h3>Minerals</h3>
+<p>A phone or laptop contains dozens of elements. Some come from places where mining harms people.</p>
+<ul>
+  <li><strong>Cobalt</strong> is used in many lithium-ion batteries, including those in phones and laptops. The Democratic Republic of the Congo (DRC) produced about 74% of the world's mined cobalt in 2023, according to the US Geological Survey. Part of it comes from <strong>artisanal mining</strong>: digging by hand, by individuals or small groups, without industrial equipment or safety rules. A 2016 report by Amnesty International and the Congolese group Afrewatch, <em>This Is What We Die For</em>, documented children working in such mines and traced cobalt from them through traders and a Chinese processing company to battery makers whose customers included major electronics brands. The companies' responses varied: some acknowledged the link, and others denied buying cobalt from the DRC.</li>
+  <li><strong>Tin, tantalum, tungsten and gold</strong> (together called <strong>3TG</strong>) are used in solder, capacitors and contacts. In the eastern DRC, armed groups financed themselves by controlling mines and taxing these minerals, which is why they are called <strong>conflict minerals</strong>.</li>
+</ul>
+<p>Two kinds of law have responded, both based on <strong>due diligence</strong>: a duty to investigate and report on one's supply chain, rather than a ban. In the United States, Section 1502 of the Dodd-Frank Act (2010) requires listed companies to disclose whether their products contain 3TG from the DRC or neighbouring countries, and what checks they did. The EU's Conflict Minerals Regulation (2017/821), whose main duties have applied since 1 January 2021, covers 3TG from any conflict-affected or high-risk area, but applies to importers of the raw minerals and metals above set volumes, not to companies that import finished electronics. Neither covers cobalt.</p>
+<p>The tradeoffs are real. Critics of strict rules point out that when companies simply avoid a whole region, miners who were working legally lose their income, and the minerals move to buyers who ask no questions. Supporters reply that without rules, companies have little reason to look at their supply chains at all. Whether the rules have helped the miners themselves is still debated.</p>
+
+<h3>E-waste</h3>
+<p>According to the UN's <em>Global E-waste Monitor 2024</em>, the world generated a record 62 million tonnes of electronic waste in 2022, and only 22.3% of it was documented as formally collected and recycled. Generation is rising about five times faster than documented recycling, and was projected to reach 82 million tonnes by 2030. The rest is stored in drawers, thrown into ordinary landfill, or exported and taken apart informally, sometimes by burning cables to recover copper, which releases toxic fumes. Even good recycling recovers only some materials: chips and circuit boards are mixtures of many elements in tiny amounts, which are hard to separate.</p>
+
+<h3>Repair and lifetime</h3>
+<p>Because embodied costs are large, rules increasingly target device lifetime. From 20 June 2025, EU rules on smartphone and tablet design (Regulation 2023/1670) require manufacturers to make important spare parts, such as batteries and displays, available for seven years after a model stops being sold, and to provide operating-system updates for at least five years after that. Critics argue that such rules add cost and constrain design; repair advocates argue that they correct a market in which the maker profits from early replacement.</p>
+<p>Software matters here too. A phone often becomes "obsolete" not because its hardware fails but because updates stop, or because new software needs more memory and speed than it has. The programmers who decide how long to support old devices, and how much an app should demand of the hardware, are making decisions about embodied carbon, usually without counting it.</p>
+
+<h3>Weighing it up</h3>
+<ul>
+  <li><strong>Replace or keep?</strong> A new server may do the same work with much less electricity. Whether replacing an old one saves carbon depends on the embodied cost of the new one, how heavily it is used and how clean the local electricity is. There is no general answer, only a calculation.</li>
+  <li><strong>Who pays?</strong> The harms of mining and informal recycling fall mostly on people in poorer countries, who see few of the benefits. The cost of rules falls on companies, and through prices on consumers.</li>
+  <li><strong>What can one engineer do?</strong> Design for repair and long life; support older hardware for longer; measure before claiming a "green" improvement; and ask where the materials came from.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Your team can make an app 20% faster by requiring a newer phone, which would leave about a tenth of your users unable to update. How would you weigh this, and what would you measure?</li>
+  <li>Should a company that sells phones be responsible for conditions in the mines that supply its batteries, several companies up the supply chain? Where should responsibility stop?</li>
+  <li>Is a rule that guarantees five years of updates a fair burden on small manufacturers? Who benefits and who pays?</li>
+</ol>
+`,
+    terms: [
+      ["Embodied carbon", "The greenhouse-gas emissions from making, transporting and disposing of a device, as opposed to running it."],
+      ["Artisanal mining", "Mining by hand, by individuals or small groups, without industrial equipment and often without safety rules."],
+      ["Conflict minerals (3TG)", "Tin, tantalum, tungsten and gold, whose trade has financed armed groups in the eastern DRC."],
+      ["Due diligence", "A legal or ethical duty to investigate and report on risks in one's own supply chain."],
+      ["E-waste", "Discarded electrical and electronic equipment."]
+    ],
+    quiz: [
+      { q: "According to 'Chasing Carbon' (2021), where does most of a phone's carbon footprint now come from?", choices: ["Charging it", "Manufacturing and infrastructure", "Mobile networks", "Recycling"], answer: 1, why: "As operation became more efficient, the embodied share, mostly from making the chips, grew to dominate." },
+      { q: "What share of the world's e-waste in 2022 was documented as formally collected and recycled?", choices: ["About 5%", "About 22%", "About 50%", "About 80%"], answer: 1, why: "The Global E-waste Monitor 2024 reported 22.3% of 62 million tonnes." },
+      { q: "What do the US and EU conflict-minerals laws mainly require?", choices: ["A ban on all minerals from Africa", "Due diligence: investigating and reporting on where certain minerals come from", "Recycling quotas", "Paying miners a minimum wage"], answer: 1, why: "Both rely on supply-chain checks and disclosure rather than bans." },
+      { q: "Why do rules on spare parts and software updates target embodied carbon?", choices: ["They reduce electricity use while charging", "Keeping a device in use longer spreads its manufacturing footprint over more years and delays a new device's", "They make chips smaller", "They don't affect carbon"], answer: 1, why: "When most of the footprint is spent in manufacturing, lifetime is the biggest lever." }
+    ],
+    sources: ["gupta21", "gem2024", "usgscobalt23", "amnesty16", "eucm2017", "euecodesign23"]
+  }
+]);

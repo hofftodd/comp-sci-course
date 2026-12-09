@@ -68,7 +68,7 @@ CSA.addCourse({
       summary: "What makes a good capstone project; finding a real problem and a stakeholder; telling clients, users and the team apart; estimating what a team can build in two terms; identifying and ranking risks; writing the proposal; and forming a team with a charter it will actually use.",
       notes: `
 <p>The capstone is two terms long. This term, CS 490, takes your team from an idea to a working prototype used by a real person. Next term, CS 491 Capstone Project II, takes the same project to a finished system handed over to its users. Most of your grade comes from the project's five milestones (Lesson 3 lists them with their weeks) and the reflections and peer evaluations that go with them, so the lessons are arranged in the order a team needs them: this one covers the first three weeks, and the last covers the prototype demo and mid-project report.</p>
-<p>CS 240's team project gave you a specification and an instructor-assigned team for one term. The capstone gives you neither. You find the problem, the user and, often, the team. The decisions in this lesson shape everything after it. A well-chosen, well-scoped project with a committed user is hard to fail; a vague one with no user is hard to rescue.</p>
+<p>CS 240's team project gave you the product to build, a web service, and an instructor-assigned team for one term. The capstone gives you neither. You find the problem, the user and, often, the team. The decisions in this lesson shape everything after it. A well-chosen, well-scoped project with a committed user is hard to fail; a vague one with no user is hard to rescue.</p>
 
 <h3>What makes a good capstone project</h3>
 <p>Look for these five properties, roughly in order of importance.</p>
@@ -505,7 +505,7 @@ print(round(-recent.intercept / recent.slope, 1))      # 16.5</code></pre>
 <tr><td>Single-page app plus a JSON API (CS 240 Lesson 6)</td><td>Rich, fast interfaces; a public API that others will use; offline features, since code runs in the browser.</td><td>Two programs to build and keep consistent; more JavaScript; harder accessibility and testing.</td></tr>
 <tr><td>Native mobile app</td><td>Camera, location, notifications, app-store distribution.</td><td>Two platforms (or a cross-platform toolkit), store reviews, slow updates; your users must install it.</td></tr>
 <tr><td>Local desktop program with a local database</td><td>One machine, offline, sensitive data that should never leave it.</td><td>No remote access; backups and updates are manual.</td></tr>
-<tr><td>Microservices (many small services communicating over the network)</td><td>Large organizations, where many teams must deploy independently.</td><td>Distributed-systems failures (partial failure, where one service is down while the others run; retries that may repeat an operation; keeping copies of data consistent. CS 410 Distributed Systems, a required Year 4 Fall course taken alongside this one (it may not be in your schedule yet), covers them in depth; for this table, the definitions here are enough), many deployments. Almost never right for a team of four.</td></tr>
+<tr><td>Microservices (many small services communicating over the network)</td><td>Large organizations, where many teams must deploy independently.</td><td>Distributed-systems failures (partial failure, where one service is down while the others run; retries that may repeat an operation; keeping copies of data consistent. CS 410 Distributed Systems, the other required course of Year 4 Fall, taken alongside this one, covers them in depth; for this table, the definitions here are enough), many deployments. Almost never right for a team of four.</td></tr>
 </table>
 <p>Most of these can be built on a <strong>managed platform</strong> (a hosted database, a platform that runs your web app from a Git push), which transfers operations work to a provider in exchange for money, lock-in and data stored on someone else's servers.</p>
 <p>For the pantry, the team chose a server-rendered web app with a hosted database, plus one small exception: the check-in page saves visits in the browser's own storage when the network is down and sends them when it returns. That exception is where the design review should look hardest, because it introduces two copies of the data that can disagree.</p>
@@ -931,7 +931,7 @@ print([u for u in users if bucket("new-checkin", u) &lt; 40])   # ['maria', 'vol
 <li><strong>The EU's GDPR</strong> (CS 100 Lesson 4) applies to organizations handling data about people in the EU, wherever the organization is. Its principles match the inventory above: a lawful basis for each use, purpose limitation, minimization, limited retention and security. People may see, correct and delete their data, and a breach that risks people's rights must be reported to the regulator within 72 hours of discovering it. The UK has an almost identical law.</li>
 <li><strong>Canada</strong> has PIPEDA for private-sector commercial activity, and provincial laws for public bodies and for some organizations in some provinces.</li>
 <li><strong>The United States</strong> has no single general privacy law, but sector laws: HIPAA for health information held by health plans, health-care providers and their contractors; FERPA for student education records at schools that receive federal funds (relevant to any project for a university office); COPPA for online services directed at children under 13; and a growing number of state laws, such as California's CCPA. A pantry is not usually covered by HIPAA, but health notes deserve the same care.</li>
-<li><strong>Research ethics.</strong> If you collect data from people for research (to produce generalizable knowledge, such as a paper), a research ethics board (an IRB, in the United States) must usually approve it first. Usability testing to improve your own product is usually not research, but check with the instructor before you publish results.</li>
+<li><strong>Research ethics.</strong> If you collect data from people for research (to produce generalizable knowledge, such as a paper), a research ethics board (an IRB, in the United States) must usually approve it first. Usability testing to improve your own product is usually not research, but check with the instructor before you collect any data you might publish, since approval can't be given afterwards.</li>
 </ul>
 
 <h3>Accessibility</h3>
@@ -944,6 +944,7 @@ print([u for u in users if bucket("new-checkin", u) &lt; 40])   # ['maria', 'vol
 <li>pointer targets at least 24 by 24 CSS pixels (new in 2.2);</li>
 <li>the page still works when text is enlarged to 200%, and on a screen 320 CSS pixels wide without scrolling sideways.</li>
 </ul>
+<p>A <strong>CSS pixel</strong> is the unit a web page's layout is measured in, not a dot on the screen: it is defined as 1/96 of an inch at a typical viewing distance, and the browser draws each one with as many device pixels as the screen needs, about 2 or 3 across on most phones. So most phones are 360 to 430 CSS pixels wide, whatever their device resolution, and 320 is a narrow phone or a wider screen zoomed in.</p>
 <p>The <strong>contrast ratio</strong> is defined from each color's <em>relative luminance</em> <em>L</em>, from 0 for black to 1 for white. Each channel's 8-bit value is divided by 255 and then <em>linearized</em>, because stored color values aren't proportional to the amount of light (a value of 128 gives only about 22% of the light of 255; CS 350 Computer Graphics Lesson 1, a Year 3 elective, explains this sRGB encoding; the formulas below are all you need): a value <em>c</em> becomes <em>c</em>/12.92 if <em>c</em> ≤ 0.04045, and ((<em>c</em> + 0.055)/1.055)<sup>2.4</sup> otherwise. Then <em>L</em> = 0.2126<em>R</em> + 0.7152<em>G</em> + 0.0722<em>B</em>, weighting green most because eyes are most sensitive to it, and</p>
 <p class="math">contrast = (<em>L</em><sub>lighter</sub> + 0.05) / (<em>L</em><sub>darker</sub> + 0.05)</p>
 <p>which runs from 1 (identical colors) to 21 (black on white).</p>
@@ -989,6 +990,7 @@ print(percentile(ms, 50), percentile(ms, 95))   # 112 310</code></pre>
         ["Synthetic data", "Generated data that looks realistic but describes no real person."],
         ["Retention period", "How long a piece of data is kept before it is deleted or anonymized."],
         ["WCAG 2.2 AA", "The level of the Web Content Accessibility Guidelines that most organizations and many laws require."],
+        ["CSS pixel", "The unit of web-page layout, 1/96 inch at a typical viewing distance; a screen may use several device pixels for each."],
         ["Contrast ratio", "(L1 + 0.05)/(L2 + 0.05) for the relative luminances of the lighter and darker colors; from 1 to 21."],
         ["Performance budget", "An agreed limit on a measure of user-perceived performance, checked continuously."],
         ["Percentile (nearest rank)", "The value at position ceil(p × n / 100) of the sorted measurements."]
@@ -1177,3 +1179,128 @@ CSA.addAsides("cs490", {
     { kind: "history", title: "A quick and dirty scale", html: `<p>John Brooke created the System Usability Scale in 1986 at Digital Equipment Corporation in the UK, where usability engineers needed a quick, reliable way to compare systems at the end of test sessions. He chose ten statements, alternating positive and negative so that people had to read each one, and published it in 1996 in a chapter titled "SUS: a 'quick and dirty' usability scale". He made it free to use. It became one of the most widely used usability questionnaires in the world, cited in well over a thousand publications, partly because it is short and free and partly because so many published scores now exist to compare against: the benchmark of 68 in this lesson exists only because so many teams used the same ten questions. Brooke later wrote that he had meant it as a quick measure of overall usability, not a diagnostic tool: it tells you whether there is a problem, and the think-aloud notes tell you what it is.</p>`, sources: ["sus"] }
   ]
 });
+
+CSA.addOptional("cs490", [
+  {
+    id: "teamhist",
+    kind: "history",
+    title: "From the surgical team to the pull request",
+    minutes: 50,
+    summary: "Fifty years of answers to one question, how should several programmers share one program, from chief programmer teams and formal inspections to open source and modern code review.",
+    notes: `
+<p>Your team charter (<a href="#c-cs490-pj1">Lesson 1</a>) and review rules (<a href="#c-cs490-pj5">Lesson 5</a>) look like common sense. They are the current answer to a question the field has argued about since the 1960s: when several people write one program, who decides, who checks, and how does everyone know what the others did? This lesson follows the main answers in order.</p>
+
+<h3>1. The problem: communication</h3>
+<p>CS 240 Lesson 1's sidebar introduced Fred Brooks, who managed IBM's OS/360, and his law that adding people to a late project makes it later. The reason is communication: with <em>n</em> people there are <em>n</em>(<em>n</em> − 1)/2 pairs who may need to talk, 6 pairs for a team of four and 45 for a team of ten. Every later answer in this lesson is a way to get the benefit of more people without paying for all those conversations.</p>
+
+<h3>2. The surgical team (1971 to 1975)</h3>
+<p>Harlan Mills of IBM proposed an answer in 1971, and Brooks described it in his 1975 book <em>The Mythical Man-Month</em> as "the surgical team". A surgeon does the operation; everyone else in the room supports the surgeon. In a programming team, one <strong>chief programmer</strong> (the surgeon) defines the specification, designs the program, writes the critical code, tests it and documents it. A copilot, less experienced, can do any part of the job, shares in design discussions and backs up the chief. An administrator handles money, people and space so that the chief spends almost no time on them. Further specialists support the work, among them a toolsmith who builds and maintains the team's tools, a tester, a program clerk who keeps the project's technical records, and a "language lawyer" who knows the programming language in depth.</p>
+<p>IBM tried a version of this on a project to build an online information retrieval system for <em>The New York Times</em>' data bank. F. Terry Baker's 1972 account in the <em>IBM Systems Journal</em> describes a core of three: a chief programmer, a senior backup programmer and a <strong>program librarian</strong>, who kept the team's code and its records in one library, with more people added as needed. That library was an early form of the shared repository every team now has in Git.</p>
+<p>The model reduces communication by making one mind central. Its weakness is the bus factor of <a href="#c-cs490-pj5">Lesson 5</a>: everything depends on the chief.</p>
+
+<h3>3. Egoless programming and inspections (1971 to 1976)</h3>
+<p>A different answer came from Gerald Weinberg's book <em>The Psychology of Computer Programming</em> (1971). Weinberg argued that programmers who treat their code as part of themselves hide its faults and resent criticism. In <strong>egoless programming</strong>, code belongs to the team, and colleagues routinely read each other's work in a spirit of finding problems together. Where the surgical team concentrates knowledge, egoless programming spreads it.</p>
+<p>At IBM, Michael Fagan turned reading code into a formal process. His 1976 paper "Design and code inspections to reduce errors in program development" described <strong>inspections</strong>: scheduled meetings with defined roles, led by a trained moderator, in which a small group examines a design or a piece of code for errors before testing begins. The defects found are recorded, so the organization can see which kinds of mistake it makes most and change its process to prevent them. Inspections were effective but expensive: they needed preparation, a meeting room and several people's time for each piece of code.</p>
+
+<h3>4. The bazaar (1990s)</h3>
+<p>Open-source projects such as Linux had no meeting rooms at all. Contributors around the world sent proposed changes (<em>patches</em>) to public mailing lists, where anyone could read and comment on them, and maintainers decided what to accept. On 27 May 1997, at the Linux Kongress in Würzburg, Germany, Eric Raymond presented an essay, later the title chapter of his 1999 book <em>The Cathedral and the Bazaar</em>, that contrasted two styles. In the <em>cathedral</em>, a small group builds carefully in private and releases rarely, much like the surgical team. In the <em>bazaar</em>, development happens in public, releases come early and often, and users become co-developers. Raymond summarized one of his rules as "Linus's Law": "Given enough eyeballs, all bugs are shallow."</p>
+<p>The bazaar showed that review could work without meetings, at the scale of thousands of contributors. It also showed the limits of the slogan: eyeballs are not automatic. The Heartbleed bug in CS 102's optional lesson on open source sat in OpenSSL, code that much of the web relied on, while the project was maintained by a handful of volunteers and few people were reading it closely.</p>
+
+<h3>5. Pull requests and modern code review (2008 onward)</h3>
+<p>Git (2005) made branching and merging cheap, and GitHub, launched in April 2008, put a web page around the bazaar's email. Its first pull requests, added that February, were little more than a message asking another user to merge your changes. They grew into what CS 240 Lesson 2 taught: a proposed change with its description, its diff, line-by-line comments and automated checks, all kept as a permanent record. Large companies built similar tools for their own code.</p>
+<p>Researchers then asked what this lightweight review actually achieves. In a 2013 study at Microsoft, Alberto Bacchelli and Christian Bird observed and surveyed developers and classified hundreds of review comments. Finding defects was the developers' top reason for reviewing, but reviews found fewer defects than expected. Their larger outcomes were knowledge transfer, team awareness of what others were changing, and better alternative solutions. A 2018 study of Google's review logs by Caitlin Sadowski and colleagues, covering about nine million reviewed changes, found that changes there were usually small and often had a single reviewer. These are the reasons <a href="#c-cs490-pj5">Lesson 5</a> gives for reviewing: two people understand every change, and the bus factor goes up.</p>
+
+<h3>What each era kept</h3>
+<table>
+  <thead><tr><th>Era</th><th>Who checks the code</th><th>Where the record lives</th></tr></thead>
+  <tbody>
+    <tr><td>Surgical team (1970s)</td><td>The chief programmer, and a tester</td><td>The program librarian's library</td></tr>
+    <tr><td>Inspections (1976)</td><td>A small group in a moderated meeting</td><td>Inspection reports and defect records</td></tr>
+    <tr><td>Bazaar (1990s)</td><td>Anyone reading the mailing list; the maintainer decides</td><td>Mailing-list archives</td></tr>
+    <tr><td>Pull requests (2008 onward)</td><td>One or two teammates, plus automated checks</td><td>The repository's history and the pull request</td></tr>
+  </tbody>
+</table>
+<p>Your capstone mixes all four. Roles (Lesson 5) echo the surgical team's specialists; the technical lead keeps the design coherent as the chief programmer did; the checks in your definition of done echo inspections; and pull requests carry the bazaar's openness into a team of four.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>The surgical team puts one person at the center; egoless programming spreads ownership. Which fits a student team better, and why? Is there a stage of the project where the other model is better?</li>
+  <li>Inspections were expensive but thorough. Pull-request review is cheap but often quick. When, if ever, would you hold a formal inspection on a capstone project?</li>
+  <li>If reviews mainly spread knowledge rather than catch bugs, how should that change how you review your teammates' pull requests?</li>
+</ol>
+`,
+    terms: [
+      ["Chief programmer team", "Mills's and Brooks's \"surgical team\": one programmer designs and writes the critical code, supported by specialists."],
+      ["Egoless programming", "Weinberg's idea that code belongs to the team, so colleagues routinely read and criticize each other's work."],
+      ["Inspection", "Fagan's formal review: a moderated meeting with defined roles that examines code or a design for errors and records the defects found."],
+      ["Linus's Law", "Raymond's name for the slogan \"Given enough eyeballs, all bugs are shallow\": with enough reviewers, someone will understand each bug."]
+    ],
+    quiz: [
+      { q: "In Brooks's surgical team, who writes the critical code?", choices: ["Every member equally", "The chief programmer (the surgeon)", "The program clerk", "The tester"], answer: 1, why: "The surgeon designs, writes, tests and documents; the others support." },
+      { q: "What did Bacchelli and Bird find about code review at Microsoft?", choices: ["It found more defects than any other practice", "Defects were the top motivation, but knowledge transfer and awareness were larger outcomes", "Developers disliked it and skipped it", "It slowed teams down with no benefit"], answer: 1, why: "Reviews found fewer defects than expected and spread knowledge instead." },
+      { q: "Which feature distinguished Fagan's inspections from informal code reading?", choices: ["They were done by one person alone", "Scheduled meetings with defined roles, a trained moderator and recorded defects", "They happened only after release", "They used automated tools"], answer: 1, why: "The process was formal, and its defect records were used to improve the process." },
+      { q: "Why does Heartbleed complicate Linus's Law?", choices: ["OpenSSL was closed source", "The code was public, but few people were actually reading it", "The bug was in hardware", "It was found within a day"], answer: 1, why: "Eyeballs only help if they are actually looking." }
+    ],
+    sources: ["brooks75", "baker72", "fagan76", "raymond99", "bacchelli13", "sadowski18"]
+  },
+  {
+    id: "codesign",
+    kind: "ethics",
+    title: "Designing with people, not for them",
+    minutes: 55,
+    summary: "How much say should the people affected by your system have, and what do you owe them for it? Participatory design, disability rights, stress cases, research ethics, and the costs of asking people to take part.",
+    notes: `
+<p><a href="#c-cs490-pj2">Lesson 2</a> taught you to interview and observe users, <a href="#c-cs490-pj7">Lesson 7</a> to collect only the data you need and to ask for consent honestly, and <a href="#c-cs490-pj8">Lesson 8</a> to run usability tests. All three treat users as sources of information that the team then acts on. This lesson asks a further question: how much power should the people affected by a system have over its design, and what do you owe them when you ask for their time?</p>
+
+<h3>Where participatory design came from</h3>
+<p>The idea that workers should help design the systems they will use has political roots. From 1970, Kristen Nygaard, one of the inventors of the Simula language (CS 102's optional lesson on object-oriented programming), worked with the Norwegian Iron and Metal Workers' Union on how computers were changing their workplaces, an effort that helped lead to agreements giving unions a say in new workplace technology. In the UTOPIA project, begun in 1980, researchers from Sweden and Denmark, among them Pelle Ehn, worked with the Nordic Graphic Workers' Union to design computer tools for newspaper page layout and image processing, aiming at good-quality work for the people doing it as well as a good-quality newspaper. The approach became known as <strong>participatory design</strong>: the people who will live with a system take part in designing it, as partners rather than test subjects. Its starting point was that technology changes who has power at work, so the people affected should have a voice in it.</p>
+
+<h3>"Nothing about us without us"</h3>
+<p>The disability rights movement made a similar demand. James Charlton used the slogan "Nothing About Us Without Us" as the title of his 1998 book; he wrote that he first heard it in South Africa in 1993, from disability activists who had heard it at an international conference. For software, it means that accessibility (Lesson 7's WCAG targets) is checked with disabled people, not only by a sighted developer running a screen reader for the first time or by an automated checker.</p>
+<p>It also changes who you picture as a user. Microsoft's Inclusive Design toolkit describes a <strong>persona spectrum</strong>: a limitation can be permanent, temporary or situational. Someone with one arm, someone with an arm in a cast, and a new parent holding a baby all need to use a phone with one hand. CS 100 Lesson 6's curb-cut effect is the same observation: designing for the permanent case helps many more people.</p>
+
+<h3>Stress cases</h3>
+<p>Designers often call unusual users "edge cases", which suggests they can be handled later or not at all. In <em>Design for Real Life</em> (2016), Eric Meyer and Sara Wachter-Boettcher argue for Jared Spool's term <strong>stress cases</strong>: the moments when a user is upset, rushed, frightened or grieving, which every system meets eventually. Meyer's own example: Facebook's automatic "Year in Review" showed him, surrounded by festive decorations, a photo of his six-year-old daughter, who had died months earlier. The feature picked his most-commented photo; nobody had imagined why a photo might get the most comments. At the food pantry, a household escaping domestic violence (Lesson 7's threat model) is a stress case, and so is a volunteer checking in a family while a queue builds and a child cries.</p>
+
+<h3>Is your usability test "research"?</h3>
+<p>Research on people is regulated because of past abuses. The US Belmont Report (1979) set out three principles that still guide it: <strong>respect for persons</strong> (people choose freely, with full information, and those less able to choose are protected), <strong>beneficence</strong> (do no harm, and weigh risks against benefits), and <strong>justice</strong> (the burdens and benefits of research are shared fairly). US federal rules require review by an institutional review board (IRB) for research, defined as a systematic investigation "designed to develop or contribute to generalizable knowledge". A usability test meant only to improve your client's system is usually not research in this sense. A study you plan to publish, or one whose results you will present as general findings, usually is. Rules differ between universities and countries, so ask your instructor before you start, not after. Belmont's three principles are worth following either way.</p>
+
+<h3>Participation has costs</h3>
+<p>Asking people to participate is not automatically good. In a 2020 paper, Mona Sloane, Emanuel Moss, Olaitan Awomolo and Laura Forlano described three kinds of participation: as <em>work</em>, as <em>consultation</em> and as <em>justice</em>. They argued that participation is work and should be recognized as such, and warned against "participation-washing": involving a community in ways that look inclusive but mainly extract its knowledge and time, without giving it real influence over the result. Questions every capstone team meets:</p>
+<ul>
+  <li><strong>Who speaks for the users?</strong> Maria, the client, is not a pantry household. Volunteers may not criticize the coordinator's ideas in front of her. Talking only to the people easiest to reach builds a system for them.</li>
+  <li><strong>Should participants be paid?</strong> Their time has value, and asking low-income users to give it free can be exploitative. But payment large enough to matter can pressure people to take part, which weakens the "freely given" consent of Lesson 7. A modest, fixed payment that doesn't depend on what people say is a common compromise.</li>
+  <li><strong>What can you promise?</strong> A team that invites users to shape a system it will hand over in a few months must be honest about what it can build and who will maintain it after you leave, which is CS 491's subject.</li>
+</ul>
+
+<h3>Reasonable positions</h3>
+<ul>
+  <li><strong>Full participation.</strong> Those affected should share decisions, not just give feedback. This produces systems that fit real lives and respects people's right to shape the tools imposed on them, but it is slow, and a capstone has a fixed end date.</li>
+  <li><strong>Consultation with care.</strong> The team decides, but tests every important decision with a varied group of users, including stress cases and disabled users, and reports back what changed. This fits a two-term project, but the team keeps the power.</li>
+  <li><strong>Expert design with good defaults.</strong> Well-established guidelines, such as WCAG and privacy by design, already encode many past users' needs, and asking vulnerable people for their time has costs. The risk is that guidelines miss what is particular about this community.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Who is affected by your project but has not yet been asked about it? How could you reach them, and what would it cost them to take part?</li>
+  <li>List three stress cases for your system. For each, what would the current design do?</li>
+  <li>Your client offers $50 gift cards to users who join a design workshop. Some of the users are in financial difficulty. Is the offer fair, coercive, or both? What would you change?</li>
+  <li>When does consulting users turn into participation-washing? Give a sign you could watch for in your own project.</li>
+</ol>
+`,
+    terms: [
+      ["Participatory design", "Design in which the people who will use or be affected by a system take part as partners in deciding what it is."],
+      ["Persona spectrum", "Thinking of a limitation as permanent, temporary or situational, so that a design for one group helps many more."],
+      ["Stress case", "A situation in which a user is upset, rushed, frightened or grieving; a more honest name for many \"edge cases\"."],
+      ["Belmont principles", "Respect for persons, beneficence and justice: the three principles for ethical research on people set out in the 1979 Belmont Report."],
+      ["Participation-washing", "Involving a community in a way that looks inclusive but gives it no real influence over the result."]
+    ],
+    quiz: [
+      { q: "Participatory design began in 1970s Scandinavia as a collaboration between researchers and:", choices: ["Software companies", "Trade unions", "Universities' marketing departments", "Government censors"], answer: 1, why: "Nygaard worked with the Norwegian Iron and Metal Workers' Union, and UTOPIA with the Nordic Graphic Workers' Union." },
+      { q: "In the persona spectrum, a new parent holding a baby is an example of a limitation that is:", choices: ["Permanent", "Temporary", "Situational", "Not relevant to design"], answer: 2, why: "It depends on the situation; a design that works with one hand helps them and people with one arm or an injured arm." },
+      { q: "Under US rules, which activity is most likely to count as research needing IRB review?", choices: ["A usability test to fix your client's check-in screen", "A study of check-in times that you plan to publish as general findings", "A code review", "A design review with your instructor"], answer: 1, why: "Research is designed to develop or contribute to generalizable knowledge; improving one client's system usually isn't." },
+      { q: "Why can a large payment to participants be a problem?", choices: ["It's always illegal", "It can pressure people to take part, so their consent is less freely given", "It makes the data less accurate", "Participants never want payment"], answer: 1, why: "Consent must be freely given; an offer people can't afford to refuse undermines that." }
+    ],
+    sources: ["charlton98", "msinclusive", "meyer16", "belmont79", "sloane20", "wcag22"]
+  }
+]);
