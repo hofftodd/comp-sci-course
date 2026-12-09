@@ -689,6 +689,8 @@ window.CSA = {
     go16: { title: "Go 1.6 Release Notes", author: "The Go Authors, 2016", url: "https://go.dev/doc/go1.6", license: "", kind: "Release notes" },
     mycineval84: { title: "Rule-Based Expert Systems, chapter 31: An Evaluation of MYCIN's Advice (reprint of Yu et al., 1979)", author: "Bruce Buchanan and Edward Shortliffe (eds.), Addison-Wesley, 1984", url: "https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-31.pdf", license: "", kind: "Book chapter" },
     dhsc18: { title: "Securing cyber resilience in health and care: October 2018 update", author: "UK Department of Health and Social Care, October 2018", url: "https://www.gov.uk/government/publications/securing-cyber-resilience-in-health-and-care-october-2018-update", license: "", kind: "Report" },
+    gray85stop: { title: "Why Do Computers Stop and What Can Be Done About It? (Tandem Technical Report 85.7)", author: "Jim Gray, Tandem Computers, 1985", url: "https://jimgray.azurewebsites.net/papers/TandemTR85.7_WhyDoComputersStop.pdf", license: "", kind: "Paper" },
+    ecdma25: { title: "Commission finds Apple and Meta in breach of the Digital Markets Act", author: "European Commission, 23 April 2025", url: "https://ec.europa.eu/commission/presscorner/detail/en/ip_25_1085", license: "", kind: "Press release" },
   },
 
   /* How a reader can get each source. open = openly licensed; pd = public domain or
@@ -816,6 +818,7 @@ window.CSA = {
     gcc34: "free", ford04: "library", pep617: "free", specrules: "free", spec24: "free", ftcintel10: "pd",
     thompson14: "free", epavw15: "pd", contag17: "library",
     adlc25: "free", eip999: "free", dutchnews24: "free", ico18matrix: "free", met24matrix: "free", gray07search: "free", sunpixar95: "free", kim20: "free", rfc4677: "free", hafner96: "library", ohchr5055: "free", baker15: "library", gcc41: "free", go16: "free", mycineval84: "free", dhsc18: "free",
+    gray85stop: "free", ecdma25: "free",
   },
 
   courses: {},

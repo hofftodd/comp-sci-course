@@ -895,7 +895,7 @@ CSA.addOptional("cs350", [
     id: "filmgpu",
     kind: "history",
     title: "Hours per frame, frames per second: graphics reaches the cinema and the GPU",
-    minutes: 50,
+    minutes: 60,
     summary: "The algorithms of this course were known by the mid-1970s. This lesson follows the two long efforts to make them practical: rendering images good enough for film, however long each takes, and rendering acceptable images sixty times a second, which produced the graphics processor.",
     notes: `
 <p>The sidebar in <a href="#c-cs350-gr5">Lesson 5</a> described how much of this course was invented at the University of Utah in the early 1970s. Knowing an algorithm is one thing; affording it is another. An image of a million pixels needs millions of calculations, and for twenty years that cost split the field into two camps with opposite budgets. Film makers could spend hours on a frame but needed it to look real. Simulators and games had a thirtieth of a second and took whatever quality fitted. This lesson follows both.</p>
@@ -955,7 +955,7 @@ CSA.addOptional("cs350", [
     id: "whosees",
     kind: "ethics",
     title: "Who is the picture made for? Skin tones, color vision and defaults",
-    minutes: 55,
+    minutes: 70,
     summary: "Every imaging system is tuned on some set of test pictures and for some set of eyes. This lesson looks at who was left out of the tuning, in film, cameras, rendering research and color maps, and at the checks that put them back in.",
     notes: `
 <p><a href="#c-cs350-gr1">Lesson 1</a> treated color as physics and arithmetic: light intensities, three numbers per pixel, an encoding curve. But somebody chooses the numbers that count as "looks right", and they choose by looking at test images, with their own eyes. This lesson is about four cases where that choice left people out, and what the people building imaging systems did, or didn't do, about it.</p>
@@ -996,6 +996,7 @@ CSA.addOptional("cs350", [
   <li><strong>Defaults carry weight.</strong> Most users keep them. If you maintain a default, you are choosing for all of them.</li>
   <li><strong>Problem choice is a choice.</strong> What a field calls solved depends on whose case it studied.</li>
 </ul>
+<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks professionals to be fair and take action not to discriminate (principle 1.4), which includes making systems as inclusive and accessible as possible. A test set is where that starts.</p>
 
 <h3>Discussion questions</h3>
 <ol>
@@ -1018,6 +1019,6 @@ CSA.addOptional("cs350", [
       { q: "Which is a real problem with a rainbow color map?", choices: ["It uses too few colors", "It can only show positive numbers", "It is slow to compute", "Its brightness rises and falls along the scale, creating apparent boundaries that aren't in the data"], answer: 3, why: "It also has no agreed order and fails in gray and for readers with color vision deficiencies." },
       { q: "What did Kim and colleagues point out about research on rendering skin?", choices: ["That it had concentrated on the light scattering that dominates the look of pale skin and called that problem 'skin'", "That skin cannot be rendered", "That subsurface scattering is physically wrong", "That it used too many polygons"], answer: 0, why: "Darker skin depends much less on that scattering, and what it does depend on had received far less attention; coiled hair likewise." }
     ],
-    sources: ["roth09", "gendershades", "monk22", "kim21", "wcag22", "borkin11", "crameri20", "mplcolormaps", "kim20"]
+    sources: ["roth09", "gendershades", "monk22", "kim21", "wcag22", "borkin11", "crameri20", "mplcolormaps", "kim20", "acm"]
   }
 ]);

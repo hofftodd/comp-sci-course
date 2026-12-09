@@ -1287,7 +1287,7 @@ for t in (64.5, 66.5, 68.5, 69.5, 71):
 <tr><td><em>w</em></td><td>∂<em>u</em>/∂<em>w</em> = <em>x</em> = 2</td><td>−2.0367 × 2 = −4.0734</td></tr>
 <tr><td><em>x</em></td><td>∂<em>u</em>/∂<em>x</em> = <em>w</em> = −0.5</td><td>−2.0367 × −0.5 = 1.0184</td></tr>
 </table>
-<p>One more rule is needed. If a value feeds <em>several</em> nodes, the loss depends on it along several paths, and the chain rule says the contributions add (MATH 131 Lesson 9): for <em>f</em> = <em>a</em> × <em>a</em> + <em>a</em>, ∂<em>f</em>/∂<em>a</em> = <em>a</em> + <em>a</em> + 1 = 2<em>a</em> + 1, one term for each use. Computing all the gradients this way, from the output backward, is <strong>backpropagation</strong>, popularized for neural networks by David Rumelhart, Geoffrey Hinton and Ronald Williams in 1986 (it is the <em>reverse-mode automatic differentiation</em> of MATH 131 Lesson 9, described before that by others). Its key property: the backward pass costs about as much as the forward pass, a small constant times it, whether the network has 9 parameters or 9 billion. Count multiplications: each node's backward rule runs once, and a product <em>c</em> = <em>a</em> × <em>b</em>, one multiplication going forward, needs two going backward (<em>b</em> × ∂<em>L</em>/∂<em>c</em> for <em>a</em> and <em>a</em> × ∂<em>L</em>/∂<em>c</em> for <em>b</em>). So for a network made mostly of weight-times-input products, the backward pass takes about twice the forward pass's multiplications, and forward plus backward about three times. Estimating each partial derivative numerically, by nudging one parameter and recomputing the loss, would need one forward pass per parameter.</p>
+<p>One more rule is needed. If a value feeds <em>several</em> nodes, the loss depends on it along several paths, and the chain rule says the contributions add, one term for each path (MATH 131 Lesson 8 added two such terms in <em>g</em>′(<em>t</em>) = <em>f</em><sub><em>x</em></sub><em>p</em> + <em>f</em><sub><em>y</em></sub><em>q</em>): for <em>f</em> = <em>a</em> × <em>a</em> + <em>a</em>, ∂<em>f</em>/∂<em>a</em> = <em>a</em> + <em>a</em> + 1 = 2<em>a</em> + 1, one term for each use. Computing all the gradients this way, from the output backward, is <strong>backpropagation</strong>, popularized for neural networks by David Rumelhart, Geoffrey Hinton and Ronald Williams in 1986 (it is <em>reverse-mode automatic differentiation</em>, described before that by others; MATH 131's optional lesson on automatic differentiation covers it, and nothing here depends on that lesson). Its key property: the backward pass costs about as much as the forward pass, a small constant times it, whether the network has 9 parameters or 9 billion. Count multiplications: each node's backward rule runs once, and a product <em>c</em> = <em>a</em> × <em>b</em>, one multiplication going forward, needs two going backward (<em>b</em> × ∂<em>L</em>/∂<em>c</em> for <em>a</em> and <em>a</em> × ∂<em>L</em>/∂<em>c</em> for <em>b</em>). So for a network made mostly of weight-times-input products, the backward pass takes about twice the forward pass's multiplications, and forward plus backward about three times. Estimating each partial derivative numerically, by nudging one parameter and recomputing the loss, would need one forward pass per parameter.</p>
 
 <h3>A tiny autograd engine</h3>
 <p>Automatic differentiation is short enough to write ourselves. A <code>Value</code> holds a number, its gradient, the Values it was computed from, and the local derivative with respect to each. The arithmetic methods build the graph as a side effect of ordinary computation (CS 102 Lesson 2's special methods make <code>w * x + b</code> work on Values). <code>backward</code> sorts the graph topologically (CS 201 Lesson 7), so that every node comes after the nodes it was computed from, and then visits the nodes in reverse, passing each node's gradient to its parents times the local derivatives, adding with <code>+=</code> so that values used several times collect every contribution.</p>
@@ -1656,7 +1656,7 @@ CSA.addOptional("cs370", [
     id: "symbolic",
     kind: "history",
     title: "From Dartmouth to Bayesian networks: the rise and fall of symbolic AI",
-    minutes: 60,
+    minutes: 75,
     summary: "For its first thirty years, artificial intelligence meant search and hand-written rules. This lesson follows that programme from the 1956 workshop that named the field, through two booms and two 'AI winters', to the turn towards probability and data that the second half of this course is built on.",
     notes: `
 <p>This course has two halves. Lessons 1 and 2 solve problems by searching through possibilities that a programmer has described exactly. Lessons 4 to 8 learn from data. The order is historical: the first half is how the field began, and <a href="#c-cs370-ml3">Lesson 3</a>, on probability, marks where it changed direction. This lesson tells that story. (CS 470's optional history lesson tells the parallel story of neural networks.)</p>
@@ -1727,7 +1727,7 @@ CSA.addOptional("cs370", [
     id: "oversight",
     kind: "ethics",
     title: "A human in the loop: automated decisions and automation bias",
-    minutes: 60,
+    minutes: 80,
     summary: "The usual safeguard for an automated decision about a person is a human who checks it. This lesson looks at two cases where that safeguard was removed or failed, at the research on why people defer to machines, and at what it takes for human review to be more than a signature.",
     notes: `
 <p><a href="#c-cs370-ml5">Lesson 5</a> showed that every classifier makes errors, and that choosing a threshold is choosing which errors to make. When the cases being classified are people, the standard reply is that the system only <em>recommends</em>, and a person decides. This lesson asks when that reply is true.</p>
@@ -1770,7 +1770,7 @@ CSA.addOptional("cs370", [
   <li><strong>Who carries the burden of proof?</strong> Robodebt put it on the person accused. A system's output should have to be confirmed before anything is done to someone, not disproved afterwards.</li>
   <li><strong>Can the person affected find out and appeal?</strong> They often know immediately that the output is wrong, as Williams did.</li>
 </ul>
-<p>And sometimes the right conclusion is that a use should not be automated at all, or that the tool isn't accurate enough to act as a lead. The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks for extraordinary care with systems whose errors harm people. "A human reviews every case" is a claim about how the whole system behaves. Like the accuracy figures of Lesson 5, it should be measured, not assumed.</p>
+<p>And sometimes the right conclusion is that a use should not be automated at all, or that the tool isn't accurate enough to act as a lead. The ACM Code of Ethics (introduced in CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks professionals to avoid harm (principle 1.2) and to give thorough evaluations of systems and their risks, and it singles out machine learning systems as needing extraordinary care (principle 2.5). "A human reviews every case" is a claim about how the whole system behaves. Like the accuracy figures of Lesson 5, it should be measured, not assumed.</p>
 
 <h3>Discussion questions</h3>
 <ol>
@@ -1780,7 +1780,7 @@ CSA.addOptional("cs370", [
 </ol>
 `,
     terms: [
-      ["Human in the loop", "An arrangement in which a person must review or approve an automated system's output before it takes effect."],
+      ["Human in the loop", "A person who can review and override an automated system's decisions (CS 100 Lesson 5), or the arrangement that gives them that role. This lesson asks when the review is real: done before the output takes effect, with independent evidence and enough time."],
       ["Automation bias", "The tendency to accept an automated system's output in place of one's own careful checking, leading to missed problems and to following wrong recommendations."],
       ["Error of omission", "Failing to notice a problem because the automated system did not flag it."],
       ["Error of commission", "Acting on an automated system's recommendation although other available information contradicts it."],

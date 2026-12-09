@@ -513,7 +513,7 @@ def matches(pattern, w):
     return run_nfa(delta, s, {f}, w)
 
 print([w for w in ["a", "ab", "abcb", "ba", "acc", "abd"] if matches("a(b|c)*", w)])   # ['a', 'ab', 'abcb', 'acc']</code></pre>
-<p>(Python's <code>nonlocal</code> statement would let the inner functions assign to <code>pos</code> directly; the one-element lists avoid a keyword this course hasn't introduced.) Each character of a pattern of length <em>m</em> adds at most four states, so the NFA has O(<em>m</em>) states. It also has only O(<em>m</em>) transitions, because each state that <code>thompson</code> makes has at most two moves out of it. Lesson 2's bound of O(|<em>w</em>| · |<em>Q</em>|<sup>2</sup>) allowed for every state having moves to every other state. Here one step of the simulation follows each of the O(<em>m</em>) transitions at most once, so a step costs O(<em>m</em>), and matching a string of length <em>n</em> takes O(<em>mn</em>) time. Ken Thompson published this method in 1968 and built it into the QED and ed editors; <code>grep</code> descends from them.</p>
+<p>(The <code>nonlocal</code> statement of CS 102 Lesson 5 would let the inner functions assign to <code>pos</code> directly; the one-element lists do the same job without a declaration in each function.) Each character of a pattern of length <em>m</em> adds at most four states, so the NFA has O(<em>m</em>) states. It also has only O(<em>m</em>) transitions, because each state that <code>thompson</code> makes has at most two moves out of it. Lesson 2's bound of O(|<em>w</em>| · |<em>Q</em>|<sup>2</sup>) allowed for every state having moves to every other state. Here one step of the simulation follows each of the O(<em>m</em>) transitions at most once, so a step costs O(<em>m</em>), and matching a string of length <em>n</em> takes O(<em>mn</em>) time. Ken Thompson published this method in 1968 and built it into the QED and ed editors; <code>grep</code> descends from them.</p>
 
 <h4>From automaton to expression: state elimination</h4>
 <p>The other direction removes states one at a time while labeling arrows with regular expressions instead of symbols. Add a new start state with an ε-arrow to the old one, and a new single accepting state with ε-arrows from the old accepting states. To remove a state <em>q</em>, look at every pair of an arrow <em>p</em> →<sub><em>R</em><sub>1</sub></sub> <em>q</em> in and <em>q</em> →<sub><em>R</em><sub>3</sub></sub> <em>r</em> out. If <em>q</em> has a self-loop labeled <em>R</em><sub>2</sub> and there is already an arrow <em>p</em> →<sub><em>R</em><sub>4</sub></sub> <em>r</em>, replace it with</p>
@@ -1455,7 +1455,7 @@ CSA.addOptional("cs320", [
     id: "hilbert",
     kind: "history",
     title: "Hilbert's question: how mathematics found the limits of computation",
-    minutes: 55,
+    minutes: 70,
     summary: "The theory of computation began as an attempt to answer a question about mathematics itself. This lesson follows it from Hilbert's problems of 1900 through Gödel's incompleteness theorems to the three answers of 1936, and to the equation-solving problem that took seventy years to settle.",
     notes: `
 <p>The sidebar in <a href="#c-cs320-tc7">Lesson 7</a> described the paper in which Turing defined his machines. This lesson tells why he was writing it. The halting problem of <a href="#c-cs320-tc8">Lesson 8</a> was not discovered by people who wanted to build computers. It came from an argument among mathematicians about what mathematics can know.</p>
@@ -1527,7 +1527,7 @@ CSA.addOptional("cs320", [
     id: "codelaw",
     kind: "ethics",
     title: "Code is law? Smart contracts, undecidability and The DAO",
-    minutes: 60,
+    minutes: 80,
     summary: "What happens when a program is declared to be the whole agreement between people who don't know each other, why the halting problem forced its designers to charge for every step, and what the loss in 2016 of ether worth about 50 million dollars showed about who is responsible when code does exactly what it says.",
     notes: `
 <p><a href="#c-cs320-tc8">Lesson 8</a> proved that no program can decide, for every program and input, whether the program halts. That sounds remote from daily life. This lesson is about a system in which it had to be faced directly, with other people's money, and about the ethical question the system raised: if people agree that a program's behaviour <em>is</em> their agreement, and the program does something none of them expected, who is in the right?</p>
@@ -1553,7 +1553,7 @@ CSA.addOptional("cs320", [
 <p>On 17 June 2016 someone did exactly this, and moved about 3.6 million ether, then worth about 50 million dollars and about a third of the fund, into an account they controlled. The DAO's own rules froze money withdrawn that way for about four weeks, so there was time to argue about it.</p>
 
 <h3>4. The fork</h3>
-<p>What the attacker did was permitted by the code. Nobody's password was stolen and no computer was broken into. A message was sent to a public contract, and the contract did what it was written to do. An anonymous open letter, claiming to be from the attacker, made exactly this argument: The DAO's terms said the code was the agreement, the code allowed this, so the 3.6 million ether was the writer's "legitimate and rightful ether", and taking it back by a fork would be seizure. (Nobody knows if the attacker wrote it.)</p>
+<p>What the attacker did was permitted by the code. Nobody's password was stolen and no computer was broken into. A message was sent to a public contract, and the contract did what it was written to do. An anonymous open letter, claiming to be from the attacker, made exactly this argument: The DAO's terms said the code was the agreement, the code allowed this, so the 3.6 million ether rightfully belonged to the writer, and taking it back by a fork would be seizure. (Nobody knows if the attacker wrote it.)</p>
 <p>The only sure way to return all of the money was for the people who run Ethereum's computers to agree to change the shared record itself, a step called a <strong>hard fork</strong>. The community split into two camps.</p>
 <ul>
   <li><strong>For the fork.</strong> Everyone knew what the contract was meant to do, and it wasn't this. Thousands of people had lost money through a programmer's mistake. Calling it "legal" confuses what is possible with what is right. Any system run by people can and should correct an obvious wrong.</li>
@@ -1571,7 +1571,7 @@ CSA.addOptional("cs320", [
 <h3>6. What a program can't know</h3>
 <p>Ordinary contract law expects agreements to go wrong. Courts ask what the parties meant, correct obvious mistakes, and refuse to enforce terms obtained by fraud. A program has none of this. It carries out its text exactly, including the parts that its authors did not understand. Some see that as its virtue, since nobody can bend the rules. But a rule that cannot be bent also cannot be repaired.</p>
 <p>The DAO's story also shows that "no one is in charge" was never quite true. A small number of developers wrote the fix, and the operators of the network's computers chose to adopt it. Power had not been removed. It had moved to people with no formal duty to anyone. Lessig's warning applied: the code was the law, and the question was still who wrote it and who could change it.</p>
-<p>For you, as someone who will write code that others rely on: the ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) holds professionals responsible for the consequences of systems they build. "The program did what its code says" is a description of every bug ever written. It doesn't settle who should bear the harm.</p>
+<p>For you, as someone who will write code that others rely on: the ACM Code of Ethics (introduced in CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks professionals to avoid harm (principle 1.2) and to evaluate thoroughly the systems they build and their risks (principle 2.5). "The program did what its code says" is a description of every bug ever written. It doesn't settle who should bear the harm.</p>
 
 <h3>Discussion questions</h3>
 <ol>

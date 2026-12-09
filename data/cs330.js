@@ -1144,7 +1144,7 @@ CSA.addOptional("cs330", [
     id: "packets",
     kind: "history",
     title: "Before the internet: the invention of packet switching, and the protocol wars",
-    minutes: 55,
+    minutes: 70,
     summary: "Two people invented packet switching independently, for different reasons, and the telephone companies rejected it. This lesson follows the idea from Baran and Davies to the first ARPANET message, and then through the twenty-year contest between TCP/IP and the official standards that were supposed to replace it.",
     notes: `
 <p>The sidebar in <a href="#c-cs330-nw1">Lesson 1</a> began in 1974, with Cerf and Kahn connecting networks to each other. This lesson covers what came before, the network they were connecting, and what came after: how their protocols, which no government or standards body had chosen, ended up running the world's network.</p>
@@ -1211,7 +1211,7 @@ CSA.addOptional("cs330", [
     id: "shutdown",
     kind: "ethics",
     title: "Switching off the internet",
-    minutes: 60,
+    minutes: 65,
     summary: "Governments order parts of the internet switched off hundreds of times a year. This lesson uses the course's own mechanisms to explain how it is done and why some countries are easier to disconnect than others, then weighs the reasons given against the harm, and asks what the engineers who receive the order can do.",
     notes: `
 <p>The ethics sidebar in <a href="#c-cs330-nw8">Lesson 8</a> asked whose interests the network serves. This lesson takes the bluntest case: a government that decides its people should not have the network at all, for a day or a year. Such an order is carried out by network engineers, using the tools of this course.</p>
@@ -1271,7 +1271,7 @@ CSA.addOptional("cs330", [
   <li><strong>Think before you build.</strong> A network with a single central switch for a whole country, or equipment that makes blocking a one-click operation, will be used. So will a network that stays up for government services alone.</li>
   <li><strong>Decide where to do business.</strong> The Norwegian operator Telenor sold its Myanmar business after the 2021 coup, saying it could not comply with the military government's demands, which included switching on equipment for intercepting customers' communications, without breaking its own principles and European sanctions. Leaving had costs too: its customers and their call records passed to new owners, the larger of which was reported to have ties to the military (it denied them).</li>
 </ul>
-<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) puts the public good first and tells professionals to obey rules "unless there is a compelling ethical justification to do otherwise". A network engineer's ordinary work decides in advance how hard it will be to switch the network off, and for whom.</p>
+<p>The ACM Code of Ethics (introduced in CS 100 <a href="#c-cs100-u3">Lesson 3</a>) makes the public good the central concern of professional work (principle 3.1) and tells professionals to obey rules "unless there is a compelling ethical justification to do otherwise" (principle 2.3). A network engineer's ordinary work decides in advance how hard it will be to switch the network off, and for whom.</p>
 
 <h3>Discussion questions</h3>
 <ol>

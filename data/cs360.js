@@ -2150,7 +2150,7 @@ CSA.addOptional("cs360", [
     id: "typehist",
     kind: "history",
     title: "Where types came from: from Russell's paradox to ML",
-    minutes: 60,
+    minutes: 75,
     summary: "Types were invented twice: by logicians, forty years before programming languages, to keep paradoxes out of mathematics, and by the first compiler writers, to tell the machine how to store a number. This lesson follows the two traditions until they met in Milner's ML, and explains the discovery that a type is a proposition and a program is a proof.",
     notes: `
 <p><a href="#c-cs360-pl5">Lessons 5</a> and <a href="#c-cs360-pl6">6</a> presented types as a way to reject bad programs before running them. The idea is older than programs. This lesson traces it from a contradiction found in 1901 to the type checker you wrote.</p>
@@ -2226,7 +2226,7 @@ CSA.addOptional("cs360", [
     id: "whofor",
     kind: "ethics",
     title: "Who is a programming language designed for?",
-    minutes: 55,
+    minutes: 65,
     summary: "A language's keywords, error messages, syntax and vocabulary are design decisions, and they are easier for some people than for others. This lesson looks at the evidence about beginners, people who don't read English, and blind programmers, and at what designers have done in response.",
     notes: `
 <p><a href="#c-cs360-pl8">Lesson 8</a> ended with language design as a set of trade-offs among safety, speed and convenience. All of those are about programs. This lesson is about the people writing them. A programming language is a tool that people have to learn and use, and a tool can fit some hands better than others. Designers choose whose.</p>
@@ -2268,7 +2268,7 @@ CSA.addOptional("cs360", [
 
 <h3>6. Designing with evidence</h3>
 <p>A common thread runs through these cases. Language designers are expert programmers, mostly fluent in English and mostly sighted, and they naturally design for people like themselves. The remedy is to find out, by experiment and by asking, how a design works for people who are not like the designer. It is the same remedy that software engineering applies to any product, and languages had mostly been exempt from it.</p>
-<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks professionals to be fair and to design systems that are as inclusive and accessible as possible. You may never design a programming language. But you will name functions, write error messages and document libraries, and each of those is a small language that somebody else has to learn.</p>
+<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks professionals to be fair and to design systems that are as inclusive and accessible as possible (principle 1.4). You may never design a programming language. But you will name functions, write error messages and document libraries, and each of those is a small language that somebody else has to learn.</p>
 
 <h3>Discussion questions</h3>
 <ol>

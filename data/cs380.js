@@ -120,12 +120,12 @@ stolen staff laptop            5,000</code></pre>
 <p>In 1975 Jerome Saltzer and Michael Schroeder listed design principles for protection systems that still describe what good designs do. The most important:</p>
 <ul>
 <li><strong>Least privilege.</strong> Every program and user gets only the access it needs, for only as long as it needs it (CS 240 Lesson 8). A web server that only reads product data should connect to the database with an account that can only read product tables; then an injection flaw in it can't delete users.</li>
-<li><strong>Defense in depth.</strong> Use several independent protections, so one failure isn't a breach. If three layers each stop all but 10% of attacks, and they fail independently, an attack gets through all three with probability 0.1<sup>3</sup> = 0.001. Independence is the catch: three layers that share one password, or the same bug, fail together.</li>
+<li><strong>Defense in depth</strong> (not from their paper, but always listed with its principles). Use several independent protections, so one failure isn't a breach. If three layers each stop all but 10% of attacks, and they fail independently, an attack gets through all three with probability 0.1<sup>3</sup> = 0.001. Independence is the catch: three layers that share one password, or the same bug, fail together.</li>
 <li><strong>Fail-safe defaults.</strong> Base access on permission, not exclusion: the default answer is "no", and access is granted only by an explicit rule. A rule list that forgets a case then denies it, which someone will notice and fix, instead of allowing it, which nobody notices. An access check that crashes must deny (CS 240 Lesson 8's "fail safe").</li>
 <li><strong>Complete mediation.</strong> Check every access, every time, at a place the adversary can't bypass. Checking permission when a page is shown but not when its form is submitted, or caching a decision after the permission was revoked, break this. A component that checks every access is called a <strong>reference monitor</strong>; the kernel is the reference monitor for files (CS 310 Lesson 7).</li>
 <li><strong>Economy of mechanism.</strong> Keep the security-critical part small and simple, so it can be reviewed and tested completely. The part of a system that must be correct for security to hold is its <strong>trusted computing base</strong> (TCB); the smaller it is, the better.</li>
 <li><strong>Open design.</strong> Security mustn't depend on the design being secret; only keys and passwords should be. Attackers read binaries, documentation and stolen source code. This is the cryptographers' <em>Kerckhoffs's principle</em>, from 1883 (Lesson 2).</li>
-<li><strong>Separation of privilege</strong> (requiring two conditions, such as two people to approve a large payment) and <strong>psychological acceptability</strong> (security that is too awkward gets bypassed: people write down passwords they can't remember) complete the list.</li>
+<li><strong>Separation of privilege</strong> (requiring two conditions, such as two people to approve a large payment) and <strong>psychological acceptability</strong> (security that is too awkward gets bypassed: people write down passwords they can't remember) are two more of theirs.</li>
 </ul>
 
 <h3>How real failures happen</h3>
@@ -402,7 +402,7 @@ print(round(math.sqrt(math.pi * 2**24 / 2)))   # 5134</code></pre>
 <p>For fewer draws, count pairs. Among <em>k</em> draws there are <em>k</em>(<em>k</em> − 1)/2 ≈ <em>k</em><sup>2</sup>/2 pairs, and each pair matches with probability 1/<em>m</em>, so while the result is small, the chance of at least one repeat is about <em>k</em><sup>2</sup>/(2<em>m</em>). A million random 64-bit values, for example, collide with probability about 10<sup>12</sup>/(2 × 2<sup>64</sup>) ≈ 2.7 × 10<sup>−8</sup>. The same arithmetic sizes random nonces: a 96-bit random nonce is expected to repeat only after about 2<sup>48</sup> messages, which is why AES-GCM users are told to change keys long before that. The standard for GCM (NIST SP 800-38D) allows at most 2<sup>32</sup> messages under one key with random nonces: by the formula above, the chance of a repeat is then about (2<sup>32</sup>)<sup>2</sup>/(2 × 2<sup>96</sup>) = 2<sup>−33</sup>, less than one in a billion.</p>
 
 <h3>Message authentication codes</h3>
-<p>Lesson 2 showed that encryption doesn't stop tampering. A <strong>message authentication code</strong> (MAC) does. With a shared key <em>k</em>, the sender computes a tag <em>t</em> = MAC(<em>k</em>, <em>m</em>) and sends (<em>m</em>, <em>t</em>); the receiver recomputes the tag and accepts only if it matches. The security goal is <strong>unforgeability</strong>: without <em>k</em>, even after seeing tags on many messages of their choice, an attacker can't produce a valid tag on any new message.</p>
+<p>Lesson 2 showed that encryption doesn't stop tampering. A <strong>message authentication code</strong> (MAC) does. (No relation to the MAC addresses of CS 330, the networks course taken alongside this one, where the letters stand for media access control.) With a shared key <em>k</em>, the sender computes a tag <em>t</em> = MAC(<em>k</em>, <em>m</em>) and sends (<em>m</em>, <em>t</em>); the receiver recomputes the tag and accepts only if it matches. The security goal is <strong>unforgeability</strong>: without <em>k</em>, even after seeing tags on many messages of their choice, an attacker can't produce a valid tag on any new message.</p>
 <p>The obvious construction, MAC(<em>k</em>, <em>m</em>) = SHA-256(<em>k</em> ‖ <em>m</em>) (‖ means concatenation), is broken for SHA-256, because of how SHA-256 is built. Like MD5 and SHA-1, it uses the <strong>Merkle–Damgård</strong> construction: pad the message to a multiple of the block size (64 bytes), appending its length; start from a fixed state; and feed each block in turn to a compression function, state = <em>f</em>(state, block). The digest <em>is</em> the final state. So anyone who knows H(<em>k</em> ‖ <em>m</em>) and the length of <em>k</em> ‖ <em>m</em> can continue hashing from that state: they can compute H(<em>k</em> ‖ <em>m</em> ‖ pad ‖ <em>m</em>′) for any <em>m</em>′ of their choice, without knowing <em>k</em>. This is a <strong>length-extension attack</strong>. A toy hash with the same structure shows it:</p>
 <pre><code>def compress(state, block):             # toy compression function: 8-byte state, 16-byte blocks
     return hashlib.sha256(state + block).digest()[:8]
@@ -998,7 +998,7 @@ print(search("pen' AND substr((SELECT pwhash FROM users WHERE name = 'admin'), 1
 </ul>
 
 <h3>Unix permissions</h3>
-<p>Unix uses a compact ACL. CS 310 Lesson 1 introduced the mode bits; here is the whole check. Every process runs with a user ID (uid) and a set of group IDs. Every file has an owner uid, a group, and nine permission bits: read, write, execute for the owner, the group and everyone else. When a process opens a file, the kernel:</p>
+<p>Unix uses a compact ACL. CS 310 Lesson 1 introduced a file's permission bits (the 0644 in its shell listing); here is the whole check. Every process runs with a user ID (uid) and a set of group IDs. Every file has an owner uid, a group, and nine permission bits: read, write, execute for the owner, the group and everyone else. When a process opens a file, the kernel:</p>
 <ol>
 <li>allows everything if the process's uid is 0 (<strong>root</strong>), except that execute requires at least one execute bit to be set;</li>
 <li>otherwise picks <em>exactly one</em> class: owner, if the uids match; else group, if the file's group is among the process's groups; else other;</li>
@@ -1053,7 +1053,7 @@ print(hmac.compare_digest(b"k9QzT2", b"k9QzT3"))   # False</code></pre>
         ["Access control list (ACL)", "A list, kept with an object, of which subjects may do what to it."],
         ["Capability", "An unforgeable token naming an object and rights; holding it grants the access."],
         ["Root", "The Unix superuser, uid 0, which bypasses most permission checks."],
-        ["Setuid", "A file mode bit that makes a program run with its owner's user ID rather than the caller's."],
+        ["Setuid", "A permission bit on a program file that makes it run with its owner's user ID rather than the caller's."],
         ["umask", "A per-process mask of permission bits removed from the mode of every new file."],
         ["Sandbox", "An environment that runs code with much less privilege than its user has, to contain compromises."],
         ["seccomp", "A Linux mechanism that restricts which system calls a process may make."],
@@ -1226,7 +1226,7 @@ CSA.addOptional("cs380", [
     id: "sechist",
     kind: "history",
     title: "How computer security became a field: from the Ware report to Trustworthy Computing",
-    minutes: 60,
+    minutes: 75,
     summary: "Computer security began as a military question about sharing one machine among people with different clearances. This lesson follows it from the first reports of 1970, through formal models and the Orange Book, to the worms that made it every software company's problem.",
     notes: `
 <p><a href="#c-cs380-sc1">Lesson 1</a> listed design principles as settled wisdom, and <a href="#c-cs380-sc7">Lesson 7</a> described access control as it works today. Both were worked out over about thirty years, largely on behalf of the United States military, and then had to be learned a second time by an industry that had ignored them. MATH 121's optional lesson told the much older history of codes and ciphers. This one is about protecting the computer itself.</p>
@@ -1254,7 +1254,7 @@ CSA.addOptional("cs380", [
 </ul>
 <p>The first rule is obvious. The second is the insight. Without it, a Trojan horse run by a Top Secret user could read a Top Secret file and copy it into a file that anyone can read, and each step would be an access the user is allowed. With both rules, information can only flow upwards, whatever any program does.</p>
 <p>This <strong>Bell–LaPadula model</strong> is the classic example of <strong>mandatory access control</strong>: rules set by the organization and enforced by the system, which users cannot waive. The ordinary file permissions of Lesson 7 are <em>discretionary</em>: a file's owner may grant access to anyone. The model has an obvious cost: a general can't send a memo to a private. It also protects only confidentiality. In 1977 Kenneth Biba pointed out that protecting integrity needs the opposite rules: no reading of less trustworthy data, and no writing to more trustworthy data.</p>
-<p>In 1975 Jerome Saltzer and Michael Schroeder, who had worked on Multics, published "The Protection of Information in Computer Systems". It surveyed the mechanisms and stated eight design principles. Lesson 1's list is theirs.</p>
+<p>In 1975 Jerome Saltzer and Michael Schroeder, who had worked on Multics, published "The Protection of Information in Computer Systems". It surveyed the mechanisms and stated eight design principles. Seven of them are in Lesson 1's list; the eighth, least common mechanism, says to share as little machinery between users as possible. (Defense in depth, also in Lesson 1, is older advice and not from this paper).</p>
 
 <h3>4. The Orange Book</h3>
 <p>In 1983 the Defense Department turned this research into a standard for buying computers: the Trusted Computer System Evaluation Criteria, known from its cover as the <strong>Orange Book</strong> (it was reissued with small changes as a department-wide standard in 1985). It defined grades. A government laboratory would examine a product and rate it.</p>
@@ -1312,7 +1312,7 @@ CSA.addOptional("cs380", [
     id: "stockpile",
     kind: "ethics",
     title: "Who holds the exploits? WannaCry and the trade in vulnerabilities",
-    minutes: 60,
+    minutes: 75,
     summary: "Lesson 8 described what a researcher should do with a vulnerability. Governments and companies that find or buy them face the same choice with far higher stakes. This lesson follows one flaw from an intelligence agency's stockpile to hospital wards, and looks at the market in which such flaws are sold.",
     notes: `
 <p><a href="#c-cs380-sc8">Lesson 8</a> presented coordinated disclosure as the accepted practice: tell the vendor privately, wait for a fix, then publish. That is the practice among researchers who want software to be safer. Some of the most capable finders of vulnerabilities have a different aim. Intelligence and police agencies want to get into their targets' computers, and a flaw the vendor doesn't know about is the way in. This lesson is about that conflict.</p>
@@ -1370,7 +1370,7 @@ CSA.addOptional("cs380", [
   <li><strong>Is there a use you would defend in public?</strong> Reading the phone of a suspect in a kidnapping, with a court's warrant, is one that most people accept. Some argue that the alternative, a law forcing weak encryption on everyone (MATH 121's optional lesson on the "crypto wars"), would be worse.</li>
   <li><strong>What does your side owe when it goes wrong?</strong> The NSA has never publicly accounted for EternalBlue.</li>
 </ul>
-<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) tells computing professionals to avoid harm and to design and implement systems that are robustly secure, and treats the public good as the first consideration. It doesn't forbid working on offensive tools. It does mean that "the customer is a government" doesn't end the question.</p>
+<p>The ACM Code of Ethics (introduced in CS 100 <a href="#c-cs100-u3">Lesson 3</a>) tells computing professionals to avoid harm (principle 1.2) and to design and implement systems that are robustly secure (2.9), and makes the public good the central concern of professional work (3.1). It doesn't forbid working on offensive tools. It does mean that "the customer is a government" doesn't end the question.</p>
 <p>The vendor's and the administrator's lessons are plainer. Most of WannaCry's victims were hit two months after the fix was released. A flaw that has been patched but not installed everywhere is the most dangerous kind, because the patch itself tells attackers where to look. Lesson 8's advice to update promptly, and Lesson 1's advice to shrink the attack surface by turning off what nobody uses, would have prevented most of the damage described here.</p>
 
 <h3>Discussion questions</h3>
