@@ -1455,7 +1455,7 @@ CSA.addOptional("cs320", [
     id: "hilbert",
     kind: "history",
     title: "Hilbert's question: how mathematics found the limits of computation",
-    minutes: 50,
+    minutes: 55,
     summary: "The theory of computation began as an attempt to answer a question about mathematics itself. This lesson follows it from Hilbert's problems of 1900 through Gödel's incompleteness theorems to the three independent answers of 1936, and to the equation-solving problem that took seventy years to settle.",
     notes: `
 <p>The sidebar in <a href="#c-cs320-tc7">Lesson 7</a> described the paper in which Turing defined his machines. This lesson tells why he was writing it. The halting problem of <a href="#c-cs320-tc8">Lesson 8</a> was not discovered by people who wanted to build computers. It came from an argument among mathematicians about what mathematics can know.</p>
@@ -1528,7 +1528,7 @@ CSA.addOptional("cs320", [
     id: "codelaw",
     kind: "ethics",
     title: "Code is law? Smart contracts, undecidability and The DAO",
-    minutes: 55,
+    minutes: 60,
     summary: "What happens when a program is declared to be the whole agreement between people who don't know each other, why the halting problem forced its designers to charge for every step, and what a 2016 theft of about 50 million dollars showed about who is responsible when code does exactly what it says.",
     notes: `
 <p><a href="#c-cs320-tc8">Lesson 8</a> proved that no program can decide, for every program and input, whether the program halts. That sounds remote from daily life. This lesson is about a system in which it had to be faced directly, with other people's money, and about the ethical question the system raised: if people agree that a program's behaviour <em>is</em> their agreement, and the program does something none of them expected, who is in the right?</p>

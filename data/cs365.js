@@ -1794,7 +1794,7 @@ CSA.addOptional("cs365", [
     id: "parsehist",
     kind: "history",
     title: "The parsing problem: from Knuth's LR to yacc, and back to writing parsers by hand",
-    minutes: 45,
+    minutes: 55,
     summary: "In the 1960s parsing was the hard part of a compiler and the subject of its deepest theory. This lesson follows the search for a fast, general method through LR parsing and the parser generators of the 1970s, and explains why most production compilers have since returned to the recursive descent of Lesson 2.",
     notes: `
 <p><a href="#c-cs365-cp2">Lesson 2</a> taught you to write a parser by hand, with recursive descent and precedence climbing, and mentioned in a sentence that tools such as yacc build LR parsers from a grammar. For about thirty years most people would have told you that using the tool was the professional method and writing a parser by hand the amateur one. This lesson explains how that opinion arose and why it reversed.</p>
@@ -1851,13 +1851,13 @@ CSA.addOptional("cs365", [
       { q: "Why was Knuth's LR method at first considered impractical?", choices: ["It was slower than recursive descent", "It could not handle ALGOL", "Nobody understood the paper", "Its tables for a real language were too large for the memory of the time"], answer: 3, why: "DeRemer's LALR(1) made the tables about ten times smaller, and yacc automated building them." },
       { q: "Which reason do the authors of GCC, Clang, Go and similar compilers give for using hand-written recursive descent parsers?", choices: ["Better error messages and easier handling of awkward parts of the language", "Recursive descent accepts more grammars than LR", "Parser generators are no longer available", "Hand-written parsers need no testing"], answer: 0, why: "At the point of failure a recursive descent parser is inside the function for the construct it was parsing, and can say what it expected." }
     ],
-    sources: ["knuth65", "yacc75", "dragonbook", "turing2020", "gcc34", "ford04", "pep617", "pratt73"]
+    sources: ["knuth65", "yacc75", "dragonbook", "turinglist", "gcc34", "ford04", "pep617", "pratt73"]
   },
   {
     id: "benchgame",
     kind: "ethics",
     title: "Optimizing for the test: benchmarks, compilers and defeat devices",
-    minutes: 50,
+    minutes: 55,
     summary: "Compilers and processors are sold on benchmark scores, so there has always been a temptation to make the benchmark faster without making anything else faster. This lesson looks at where honest optimization ends, through cases from compilers, graphics drivers and phones, and at the engine software that turned the same trick into a crime.",
     notes: `
 <p><a href="#c-cs365-cp5">Lesson 5</a> introduced optimizations and the rule every one of them must obey: the optimized program must behave like the original. This lesson is about a second, unwritten rule, that an optimization must be honest about what it is for. It gets broken because the compiler's results are measured, and the measurement is worth money.</p>

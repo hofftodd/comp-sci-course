@@ -942,13 +942,13 @@ CSA.addOptional("cs350", [
       { q: "What is a shader, as introduced by RenderMan?", choices: ["A small program the renderer runs at each surface point to compute its color", "A chip that multiplies matrices", "A texture image", "A type of light source"], answer: 0, why: "It replaced a fixed lighting formula with code written by the artist. GPUs adopted the idea in 2001." },
       { q: "Which stage of this course's pipeline did Clark's Geometry Engine put into hardware?", choices: ["Texture filtering", "Path tracing", "Gamma encoding", "Transforming, clipping and projecting vertices with 4×4 matrices"], answer: 3, why: "It did the per-vertex work of Lessons 2 and 3. Filling pixels came to consumer hardware separately in the mid-1990s." }
     ],
-    sources: ["cook87", "hanrahan90", "clark82", "whitted80", "kajiya86", "turing2019", "pbrt"]
+    sources: ["cook87", "hanrahan90", "clark82", "whitted80", "kajiya86", "turinglist", "pbrt"]
   },
   {
     id: "whosees",
     kind: "ethics",
     title: "Who is the picture made for? Skin tones, color vision and defaults",
-    minutes: 50,
+    minutes: 55,
     summary: "Every imaging system is tuned on some set of test pictures and for some set of eyes. This lesson looks at who was left out of the tuning, in film, cameras, rendering research and color maps, and at the checks that put them back in.",
     notes: `
 <p><a href="#c-cs350-gr1">Lesson 1</a> treated color as physics and arithmetic: light intensities, three numbers per pixel, an encoding curve. But somebody chooses the numbers that count as "looks right", and they choose by looking at test images, with their own eyes. This lesson is about four cases where that choice left people out, and what the people building imaging systems did, or didn't do, about it.</p>

@@ -1144,7 +1144,7 @@ CSA.addOptional("cs330", [
     id: "packets",
     kind: "history",
     title: "Before the internet: the invention of packet switching, and the protocol wars",
-    minutes: 50,
+    minutes: 55,
     summary: "Two people invented packet switching independently, for different reasons, and the telephone companies rejected it. This lesson follows the idea from Baran and Davies to the first ARPANET message, and then through the twenty-year contest between TCP/IP and the official standards that were supposed to replace it.",
     notes: `
 <p>The sidebar in <a href="#c-cs330-nw1">Lesson 1</a> began in 1974, with Cerf and Kahn connecting networks to each other. This lesson covers what came before, the network they were connecting, and what came after: how their protocols, which no government or standards body had chosen, ended up running the world's network.</p>
@@ -1211,7 +1211,7 @@ CSA.addOptional("cs330", [
     id: "shutdown",
     kind: "ethics",
     title: "Switching off the internet",
-    minutes: 50,
+    minutes: 60,
     summary: "Governments order parts of the internet switched off hundreds of times a year. This lesson uses the course's own mechanisms to explain how it is done and why some countries are easier to disconnect than others, then weighs the reasons given against the harm, and asks what the engineers who receive the order can do.",
     notes: `
 <p>The ethics sidebar in <a href="#c-cs330-nw8">Lesson 8</a> asked whose interests the network serves. This lesson takes the bluntest case: a government that decides its people should not have the network at all, for a day or a year. Such an order is carried out by network engineers, using the tools of this course.</p>
@@ -1241,7 +1241,7 @@ CSA.addOptional("cs330", [
 <p>Some governments have gone further and built national networks that keep working when international links are cut. During protests in November 2019, Iran disconnected almost the whole country from the outside world for about a week, while banking and government services inside the country continued. That lowers the cost of a shutdown to the government that orders it.</p>
 
 <h3>4. How often, and why</h3>
-<p>The organization Access Now and its partners keep a public count. For 2024 they recorded 296 shutdowns in 54 countries, the most in any year so far. India had ordered the most in every year from 2018 to 2023, mostly switching off mobile data in a single district for days at a time. In 2024 Myanmar, under military rule since 2021, recorded slightly more.</p>
+<p>The organization Access Now and its partners keep a public count. For 2025 they recorded 313 shutdowns in 52 countries, the most in any year so far. India ordered the most in every year from 2018 to 2023, mostly switching off mobile data in a single district for days at a time. Since 2024 Myanmar, under military rule since 2021, has recorded more: 95 in 2025, against India's 65.</p>
 <p>The reasons that authorities give include:</p>
 <ul>
   <li><strong>Public order</strong>: stopping rumours and incitement from spreading during riots or communal violence.</li>
@@ -1293,6 +1293,6 @@ CSA.addOptional("cs330", [
       { q: "Which test does human rights law apply to a restriction on access to information?", choices: ["It must be set out in law, pursue a legitimate aim, and be necessary and proportionate", "It must be approved by the United Nations in advance", "It must last less than 24 hours", "It must apply to the whole country equally"], answer: 0, why: "A blanket shutdown harms everyone in the area, which is why it rarely passes the proportionality part of the test." },
       { q: "Which practice lets an operator that must obey shutdown orders reduce the harm?", choices: ["Complying with telephone requests immediately", "Keeping all orders secret permanently", "Shutting down a wider area than ordered, to be safe", "Acting only on a written order that cites its legal basis, and doing no more than it requires"], answer: 3, why: "A written order creates a record that can be challenged, and a narrow reading limits who is harmed." }
     ],
-    sources: ["dainotti11", "keepiton24", "ohchr22", "unhrc3213", "bhasin20", "rydzak19", "acm"]
+    sources: ["dainotti11", "keepiton25", "ohchr22", "unhrc3213", "bhasin20", "rydzak19", "acm"]
   }
 ]);

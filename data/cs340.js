@@ -1737,13 +1737,13 @@ CSA.addOptional("cs340", [
       { q: "Where does the acronym ACID come from?", choices: ["Codd's 1970 paper on the relational model", "The SQL standard of 1986", "The SABRE project", "Härder and Reuter's 1983 survey, which added isolation to the three properties in Gray's 1981 paper"], answer: 3, why: "Gray named consistency, atomicity and durability; Härder and Reuter added isolation and made the word." },
       { q: "In his 1981 paper, what did Gray compare a database log to?", choices: ["A bookkeeper's ledger, in which entries are never erased and mistakes are corrected by new entries", "A library catalogue", "A telephone directory", "A stack of punched cards"], answer: 0, why: "The complete history lets the current state be recomputed, which is what recovery does." }
     ],
-    sources: ["ibmsabre", "eswaran76", "gray81", "haerder83", "anon85", "mohan92", "turinggray"]
+    sources: ["ibmsabre", "eswaran76", "gray81", "haerder83", "anon85", "mohan92", "turinglist"]
   },
   {
     id: "blacklist",
     kind: "ethics",
     title: "Records that accuse: the Dutch childcare benefits scandal",
-    minutes: 55,
+    minutes: 60,
     summary: "A government database that marked parents as suspected fraudsters, on unchecked information they could not see or correct, helped to ruin tens of thousands of families and brought down a government. This lesson looks at what went wrong in the data, and what a database designer can do about it.",
     notes: `
 <p>The ethics sidebar in <a href="#c-cs340-db8">Lesson 8</a> was about data that should disappear and doesn't. This lesson is about data that should never have been believed. Its main case comes from the Netherlands, a wealthy country with a well-run government, which is part of why it is worth studying.</p>
@@ -1769,7 +1769,7 @@ CSA.addOptional("cs340", [
 
 <h3>3. A second example: the Gangs Matrix</h3>
 <p>This pattern is not Dutch. After riots in London in 2011, the Metropolitan Police created the Gangs Violence Matrix, a database of people it believed to be involved with gangs, each given a score and a rating of red, amber or green. In 2018 the human rights organization Amnesty International reported that 78% of the people on it were Black, far above their share of those the police's own figures held responsible for serious youth violence, and that a large proportion of the people listed, about 40%, had no record of involvement in any violent offence. Some had been added because of who their friends or relatives were, or what music videos they had shared.</p>
-<p>The same year, the UK's data protection regulator found that the Matrix broke data protection law. Listings were shared with housing providers, schools and job centres, where "gang member" could cost a family its home or a young person a place; green-rated people were treated much like red; and there was no clear rule for getting off the list. One local council had sent an unredacted copy to others, and it reached gang members themselves. After a legal challenge the police removed more than a thousand names, and in 2024 they stopped using the Matrix.</p>
+<p>The same year, the UK's data protection regulator found that the Matrix broke data protection law. Listings were shared with housing providers, schools and job centres, where "gang member" could cost a family its home or a young person a place; green-rated people were treated much like red; and there was no clear rule for getting off the list. One local council had sent an unredacted copy to others, and it reached gang members themselves. The police later removed more than a thousand names, and in 2024 they stopped using the Matrix.</p>
 
 <h3>4. What a database designer can do</h3>
 <p>In both cases a row in a table stood for a human judgment ("possible fraudster", "gang nominal"), and then travelled, through queries and joins, to people who treated it as a fact. The design of the schema (<a href="#c-cs340-db4">Lesson 4</a>) is where much of this can be prevented. Europe's data protection law, the GDPR, states the relevant principles, and each one translates into something you can build.</p>
@@ -1822,6 +1822,6 @@ CSA.addOptional("cs340", [
       { q: "In the <code>signals</code> table of section 4, what is the purpose of the <code>kind</code> and <code>verified</code> columns?", choices: ["To make queries faster", "To save storage", "To replace the primary key", "To keep an unchecked tip distinguishable from an established finding, so that decisions can be limited to verified findings"], answer: 3, why: "The FSV recorded both as if they were the same thing." },
       { q: "Which GDPR principle is served by giving a risk-scoring application a view that omits the nationality column?", choices: ["Purpose limitation", "Storage limitation", "Durability", "Isolation"], answer: 0, why: "The application can't use for a new purpose a column it can't read." }
     ],
-    sources: ["ongekend20", "apnat21", "apfsv22", "amnesty21xm", "amnesty18matrix", "icomatrix18", "gdpr", "acm"]
+    sources: ["ongekend20", "apnat21", "apfsv22", "amnesty21xm", "amnesty18matrix", "gdpr", "acm"]
   }
 ]);

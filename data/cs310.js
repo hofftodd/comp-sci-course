@@ -1433,7 +1433,7 @@ CSA.addOptional("cs310", [
     id: "timeshare",
     kind: "history",
     title: "From batch jobs to time-sharing: Atlas, CTSS and Multics",
-    minutes: 50,
+    minutes: 55,
     summary: "How computers went from running one job at a time for one programmer to serving many people at once, and how three systems of the 1960s invented demand paging, the multi-level feedback queue, passwords and the directory tree along the way.",
     notes: `
 <p>Almost every idea in this course was invented between about 1956 and 1970, by people trying to stop expensive computers from standing idle. This lesson follows three of their systems. The Unix sidebar in <a href="#c-cs310-os1">Lesson 1</a> picks up the story where this lesson ends.</p>
@@ -1506,7 +1506,7 @@ CSA.addOptional("cs310", [
     id: "gatekeeper",
     kind: "ethics",
     title: "Who decides what your computer runs?",
-    minutes: 50,
+    minutes: 55,
     summary: "The operating system decides what every program may do, so whoever controls the operating system makes choices for its users: what apps can see, which apps can be installed, and how long a device stays safe to use.",
     notes: `
 <p><a href="#c-cs310-os1">Lesson 1</a> described the kernel as the one program that runs in kernel mode and decides what every other program may do. That makes the company or community that writes an operating system very powerful. A billion people may live with its defaults. This lesson looks at three kinds of decision an operating system makes for its users, and at who should make them.</p>

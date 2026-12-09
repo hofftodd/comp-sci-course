@@ -1642,7 +1642,7 @@ CSA.addOptional("cs370", [
     id: "symbolic",
     kind: "history",
     title: "From Dartmouth to Bayesian networks: the rise and fall of symbolic AI",
-    minutes: 50,
+    minutes: 60,
     summary: "For its first thirty years, artificial intelligence meant search and hand-written rules. This lesson follows that programme from the 1956 workshop that named the field, through two booms and two 'AI winters', to the turn towards probability and data that the second half of this course is built on.",
     notes: `
 <p>This course has two halves. Lessons 1 and 2 solve problems by searching through possibilities that a programmer has described exactly. Lessons 4 to 8 learn from data. The order is historical: the first half is how the field began, and <a href="#c-cs370-ml3">Lesson 3</a>, on probability, marks where it changed direction. This lesson tells that story. (CS 470's optional history lesson tells the parallel story of neural networks.)</p>
@@ -1707,13 +1707,13 @@ CSA.addOptional("cs370", [
       { q: "Which problem of expert systems did Bayesian networks address most directly?", choices: ["They were too slow", "They needed special computers", "They could not print explanations", "They handled uncertainty with invented formulas instead of probability"], answer: 3, why: "Pearl showed how to represent and compute with real probabilities compactly; the numbers could also be estimated from data." },
       { q: "Why was a full probability table over many variables considered impractical before Bayesian networks?", choices: ["It has 2ⁿ entries for n yes-or-no variables", "Probabilities can't be stored in a computer", "Bayes' rule was unknown", "It requires a neural network"], answer: 0, why: "A Bayesian network stores only each variable's probabilities given its direct causes, which is far smaller when influences are local." }
     ],
-    sources: ["dartmouth55", "lighthill73", "yu79", "mcdermott82", "pearl88", "turingpearl", "sutton19", "aima"]
+    sources: ["dartmouth55", "lighthill73", "yu79", "mcdermott82", "pearl88", "turinglist", "sutton19", "aima"]
   },
   {
     id: "oversight",
     kind: "ethics",
     title: "A human in the loop: automated decisions and automation bias",
-    minutes: 55,
+    minutes: 60,
     summary: "The usual safeguard for an automated decision about a person is a human who checks it. This lesson looks at two cases where that safeguard was removed or failed, at the research on why people defer to machines, and at what it takes for human review to be more than a signature.",
     notes: `
 <p><a href="#c-cs370-ml5">Lesson 5</a> showed that every classifier makes errors, and that choosing a threshold is choosing which errors to make. When the cases being classified are people, the standard reply is that the system only <em>recommends</em>, and a person decides. This lesson asks when that reply is true.</p>
@@ -1722,7 +1722,7 @@ CSA.addOptional("cs370", [
 <p>Australia pays unemployment and other benefits fortnightly, and the amount depends on what the person earned in that fortnight. For years the government had checked for overpayments by comparing its records with data from the tax office. Where the figures disagreed, an officer investigated, obtained records from employers, and decided whether a debt existed. About 20,000 cases a year were handled this way.</p>
 <p>In 2016 the government automated the process to save money. The new system took a person's income for the whole year, as reported to the tax office, and divided it evenly across the 26 fortnights. If that average was higher than what the person had reported in a fortnight when they received a benefit, the system concluded that they had under-reported, calculated a debt, and sent a letter demanding repayment. No officer looked at the case. The person could object, but then had to prove the debt wrong, typically by finding payslips from an employer of up to seven years earlier. The number of cases rose to around 20,000 a <em>week</em>. The press named the scheme Robodebt.</p>
 <p>The averaging was wrong in exactly the cases that mattered. Someone who was unemployed for half a year and then worked for the other half earned nothing in the first half, and was entitled to benefits then. Spread evenly over the year, their income made every fortnight look like one in which they were working. People with unsteady incomes are the people who claim benefits.</p>
-<p>Officials had been warned, before the scheme began, that it was probably unlawful. It ran for more than three years. Hundreds of thousands of people were told they owed money they did not owe. Many paid, some borrowed to pay, and families of several people who took their own lives gave evidence about the part the letters had played. In 2019 the government conceded in court that a debt based on averaging alone was not lawful. It later agreed to a settlement worth about 1.8 billion Australian dollars, in repayments, compensation and cancelled debts, covering about 400,000 people. In 2023 a Royal Commission, the most powerful kind of public inquiry in Australia, called the scheme "a crude and cruel mechanism, neither fair nor legal".</p>
+<p>Officials had been warned, before the scheme began, that it was probably unlawful. It ran for more than three years. Hundreds of thousands of people were told they owed money they did not owe. Many paid, some borrowed to pay, and families of several people who took their own lives gave evidence about the part the letters had played. In 2019 the government conceded in court that a debt based on averaging alone was not lawful. It later agreed to a settlement usually put at about 1.8 billion Australian dollars, in repayments, cancelled debts and compensation, covering more than 400,000 people, and in 2025 it agreed to pay a further 475 million in compensation. In 2023 a Royal Commission, the most powerful kind of public inquiry in Australia, called the scheme "a crude and cruel mechanism, neither fair nor legal".</p>
 <p>Notice that Robodebt used no machine learning. Its "model" was one division. The harm came from three decisions about the process around it: removing the human investigation, treating the output as a fact instead of a reason to look further, and moving the burden of proof onto the person accused.</p>
 
 <h3>2. Detroit: the loop that didn't check</h3>

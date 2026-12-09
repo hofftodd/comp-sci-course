@@ -1196,7 +1196,7 @@ CSA.addOptional("cs380", [
     id: "sechist",
     kind: "history",
     title: "How computer security became a field: from the Ware report to Trustworthy Computing",
-    minutes: 50,
+    minutes: 60,
     summary: "Computer security began as a military question about sharing one machine among people with different clearances. This lesson follows it from the first reports of 1970, through formal models and the Orange Book, to the worms that made it every software company's problem.",
     notes: `
 <p><a href="#c-cs380-sc1">Lesson 1</a> listed design principles as settled wisdom, and <a href="#c-cs380-sc7">Lesson 7</a> described access control as it works today. Both were worked out over about thirty years, largely on behalf of the United States military, and then had to be learned a second time by an industry that had ignored them. MATH 121's optional lesson told the much older history of codes and ciphers. This one is about protecting the computer itself.</p>
@@ -1282,7 +1282,7 @@ CSA.addOptional("cs380", [
     id: "stockpile",
     kind: "ethics",
     title: "Who holds the exploits? WannaCry and the trade in vulnerabilities",
-    minutes: 55,
+    minutes: 60,
     summary: "Lesson 8 described what a researcher should do with a vulnerability. Governments and companies that find or buy them face the same choice with far higher stakes. This lesson follows one flaw from an intelligence agency's stockpile to hospital wards, and looks at the market in which such flaws are sold.",
     notes: `
 <p><a href="#c-cs380-sc8">Lesson 8</a> presented coordinated disclosure as the accepted practice: tell the vendor privately, wait for a fix, then publish. That is the practice among researchers who want software to be safer. Some of the most capable finders of vulnerabilities have a different aim. Intelligence and police agencies want to get into their targets' computers, and a flaw the vendor doesn't know about is the way in. This lesson is about that conflict.</p>
