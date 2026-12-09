@@ -1190,3 +1190,179 @@ CSA.addAsides("cs380", {
     { kind: "ethics", title: "Authorization, the law and security work", html: `<p>The same action, guessing a password or sending a crafted request, is a security test when the owner has authorized it and a crime when they haven't. In the United States the Computer Fraud and Abuse Act (1986) makes it an offence to access a computer "without authorization" or to "exceed authorized access"; Robert Morris's 1988 worm (CS 210 Lesson 6) brought its first conviction. For decades courts disagreed about whether breaking a website's terms of use, or using legitimately accessible data for an improper purpose, counted. In <em>Van Buren v. United States</em> (2021) the Supreme Court read the law narrowly: it covers entering parts of a system (files, folders, databases) that are off-limits to you, not misusing information you were entitled to reach. In 2022 the Justice Department also told prosecutors not to charge good-faith security research. The United Kingdom's Computer Misuse Act (1990) makes unauthorized access an offence, with heavier penalties for access with intent to commit further crimes and for acts that impair a system, and has no general exception for research; many other countries have similar laws. None of this makes testing without permission safe. The ethical standard is clearer than the law: the ACM Code of Ethics, introduced in CS 100 Lesson 3, says in a further principle (2.8) to access computing resources only when authorized or when compelled by the public good. In practice that means written permission with an agreed scope before testing anything you don't own, stopping and reporting as soon as you find something rather than seeing how far it goes, touching no more personal data than is needed to demonstrate the problem, and coordinated disclosure afterwards.</p>`, sources: ["vanburen21", "cma1990", "acm"] }
   ]
 });
+
+CSA.addOptional("cs380", [
+  {
+    id: "sechist",
+    kind: "history",
+    title: "How computer security became a field: from the Ware report to Trustworthy Computing",
+    minutes: 50,
+    summary: "Computer security began as a military question about sharing one machine among people with different clearances. This lesson follows it from the first reports of 1970, through formal models and the Orange Book, to the worms that made it every software company's problem.",
+    notes: `
+<p><a href="#c-cs380-sc1">Lesson 1</a> listed design principles as settled wisdom, and <a href="#c-cs380-sc7">Lesson 7</a> described access control as it works today. Both were worked out over about thirty years, largely on behalf of the United States military, and then had to be learned a second time by an industry that had ignored them. MATH 121's optional lesson told the much older history of codes and ciphers. This one is about protecting the computer itself.</p>
+
+<h3>1. The problem arrives with time-sharing</h3>
+<p>A computer that runs one person's job at a time needs only a lock on the door. In the 1960s time-sharing (CS 310) put many users on one machine at once, and the military saw the difficulty first. It keeps information at levels of secrecy, such as Confidential, Secret and Top Secret, and gives each person a <strong>clearance</strong> up to some level. Could one computer hold Top Secret files while a user cleared only for Secret typed at a terminal down the corridor?</p>
+<p>In 1967 the Defense Department asked a committee chaired by Willis Ware, of the RAND Corporation, to study the question. Its report, <em>Security Controls for Computer Systems</em> (1970), is the founding document of the field. It said plainly that no existing system could be trusted with such a mixture, that the weak points included hardware, software, communications lines and people together, and that security would have to be designed into a system from the start, since it could not be added afterwards. The report itself was kept classified for several years.</p>
+
+<h3>2. Tiger teams and the reference monitor</h3>
+<p>The Air Force then paid for attempts to break into its own systems, by groups that came to be called tiger teams. They always got in. A 1972 study led by James Anderson drew the conclusion that finding and patching holes one at a time would never end, because nobody could show that the last one had been found. The study also described, years before they were seen in practice, attacks that later became famous, among them the <strong>Trojan horse</strong> (a useful-looking program that secretly misuses the rights of whoever runs it) and overflowing a buffer to overwrite the program's own code (<a href="#c-cs380-sc5">Lesson 5</a>).</p>
+<p>Anderson's report proposed a different approach. Put all the decisions about access in one small component, a <strong>reference monitor</strong>, with three properties:</p>
+<ul>
+  <li>every access by any program to any data goes through it (Lesson 1's complete mediation);</li>
+  <li>it is protected from tampering; and</li>
+  <li>it is small and simple enough to be analysed completely and shown to be correct.</li>
+</ul>
+<p>The hardware and software that implement the reference monitor became known as the security kernel, and the whole set of components that security depends on as the <strong>trusted computing base</strong>. The aim of keeping that base small is still how secure systems are designed.</p>
+<p>The best system of the day was Multics (CS 310's optional lesson), which had been built with security in mind. In 1974 an Air Force team led by Paul Karger and Roger Schell tested it and broke in anyway, through a handful of implementation errors. Their report also described how a trap door could be hidden in a compiler so that it would survive recompilation. Ken Thompson later credited that report as the source of the attack in <a href="#c-cs380-sc8">Lesson 8</a>'s sidebar. Karger and Schell's verdict was that Multics was far better than its rivals and still not good enough for the military's purpose.</p>
+
+<h3>3. A mathematical model of secrecy</h3>
+<p>To show a reference monitor correct, one needs an exact statement of what "secure" means. In 1973 David Bell and Leonard LaPadula, at the MITRE Corporation, supplied one for the military's case. Every user's program runs at the user's clearance level, every file has a secrecy level, and two rules hold.</p>
+<ul>
+  <li><strong>No read up.</strong> A program may read a file only if the program's level is at least the file's.</li>
+  <li><strong>No write down.</strong> A program may write to a file only if the file's level is at least the program's.</li>
+</ul>
+<p>The first rule is obvious. The second is the insight. Without it, a Trojan horse run by a Top Secret user could read a Top Secret file and copy it into a file that anyone can read, and each step would be an access the user is allowed. With both rules, information can only flow upwards, whatever any program does.</p>
+<p>This <strong>Bell–LaPadula model</strong> is the classic example of <strong>mandatory access control</strong>: rules set by the organization and enforced by the system, which users cannot waive. The ordinary file permissions of Lesson 7 are <em>discretionary</em>: a file's owner may grant access to anyone. The model has an obvious cost: a general can't send a memo to a private. It also protects only confidentiality. In 1977 Kenneth Biba pointed out that protecting integrity needs the opposite rules: no reading of less trustworthy data, and no writing to more trustworthy data.</p>
+<p>In 1975 Jerome Saltzer and Michael Schroeder, who had worked on Multics, published "The Protection of Information in Computer Systems". It surveyed the mechanisms and stated eight design principles. Lesson 1's list is theirs.</p>
+
+<h3>4. The Orange Book</h3>
+<p>In 1983 the Defense Department turned this research into a standard for buying computers: the Trusted Computer System Evaluation Criteria, known from its cover as the <strong>Orange Book</strong>. It defined grades. A government laboratory would examine a product and rate it.</p>
+<table>
+  <thead><tr><th>Grade</th><th>Roughly, what it required</th></tr></thead>
+  <tbody>
+    <tr><td>D</td><td>Evaluated and failed to meet any higher grade.</td></tr>
+    <tr><td>C1, C2</td><td>Discretionary access control, logins, and (C2) an audit log of each user's actions.</td></tr>
+    <tr><td>B1, B2, B3</td><td>Mandatory access control with labels on all data, on the Bell–LaPadula model, with increasingly rigorous design and a small security kernel.</td></tr>
+    <tr><td>A1</td><td>As B3, with a formal mathematical specification of the design and a proof that it matches the model.</td></tr>
+  </tbody>
+</table>
+<p>As engineering, it was serious work. As a way to make computers secure, it largely failed, and the reasons are instructive.</p>
+<ul>
+  <li><strong>Evaluation was slow.</strong> Rating a product took years, by which time the vendor had released newer versions that were not rated.</li>
+  <li><strong>The market didn't want it.</strong> High grades cost features, speed and compatibility. Businesses bought the fast, convenient, ungraded product. Only a few systems ever reached B2 or above, and they sold in tiny numbers.</li>
+  <li><strong>It modelled the wrong world.</strong> The criteria were about secrecy on one shared machine. A bank cares more that balances are not altered, which is integrity, and by the 1990s everyone's problem was a network of personal computers. Microsoft's Windows NT earned a C2 rating in 1995 in a configuration with no network connection.</li>
+</ul>
+<p>The Orange Book was retired around 2000 in favour of an international scheme, the Common Criteria. Its ideas outlasted it. Mandatory access control now confines apps on every Android phone, and small, mathematically verified kernels of the kind A1 imagined exist (CS 450 describes one).</p>
+
+<h3>5. Everyone's problem</h3>
+<p>While the military studied shared computers, the world connected its computers together and stopped being able to assume that the people on the network were colleagues.</p>
+<p>In November 1988 the Morris worm (CS 210 Lesson 6) disabled a large part of the young internet in a day. Within weeks the US government funded the first computer emergency response team, at Carnegie Mellon University, to coordinate the response to such incidents. Through the 1990s, as home and office computers went online, break-ins multiplied. Researchers who found flaws and reported them privately were often ignored by vendors, and some began publishing the details on open mailing lists such as Bugtraq (1993) to force repairs. That argument led eventually to the coordinated disclosure of Lesson 8. In 1996 an article in the hackers' magazine <em>Phrack</em>, "Smashing the Stack for Fun and Profit", explained step by step how to exploit a buffer overflow. The technique that Anderson's study had described in 1972 became something any competent programmer could do.</p>
+<p>Software companies were still competing on features. In the summer and autumn of 2001 two worms, Code Red and Nimda, spread through flaws in Microsoft's software to hundreds of thousands of machines, and large customers began to say publicly that they would look elsewhere. In January 2002 Bill Gates, the company's chairman, sent every employee a memo titled "Trustworthy Computing". "When we face a choice between adding features and resolving security issues," he wrote, "we need to choose security." Microsoft stopped development of Windows for about two months while thousands of its programmers were trained and reviewed existing code, and it then adopted a process in which threat modelling, code review and testing for security are required steps of every project. The practices of Lesson 8 became normal in the industry in the years that followed.</p>
+<p>Thirty-two years had passed since the Ware report said that security must be designed in from the start.</p>
+
+<h3>6. Why it took so long</h3>
+<p>The delay was not caused by ignorance, since the reports were public by the late 1970s. The economist and security engineer Ross Anderson argued in 2001 that the cause is incentives. The buyer of software can't see how secure it is, so vendors aren't rewarded for the cost of making it so, and the cost of a break-in often falls on someone other than the party who could have prevented it. Security improved when that changed: when customers threatened to leave Microsoft, and later when laws made companies liable for losing personal data. When you wonder why a known weakness in some system persists, it is often more useful to ask who would pay to fix it and who suffers if it isn't fixed than to ask whether anyone knows how.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Explain, with an example, how a Trojan horse could leak a secret file in a system that enforces "no read up" but not "no write down".</li>
+  <li>The Orange Book's highest grades demanded proof, and almost nobody bought the systems that earned them. If you were designing a security rating for today's phone apps or home routers, what would you do differently?</li>
+  <li>The Ware report (1970) and the Gates memo (2002) say much the same thing. Pick a current technology and argue whether its builders are at the 1970 stage or the 2002 stage.</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> most of the principles in this course were known fifty years ago. The history shows that knowing them is the easy part. Getting them built requires someone with a reason to pay for it.</p>
+`,
+    terms: [
+      ["Reference monitor", "A component through which every access to data must pass, which is protected from tampering and small enough to be verified; proposed in the 1972 Anderson report."],
+      ["Trusted computing base", "All the hardware and software that a system's security depends on; the smaller it is, the more thoroughly it can be checked."],
+      ["Trojan horse", "A program that appears useful but secretly misuses the rights of the user who runs it."],
+      ["Bell–LaPadula model", "A 1973 formal model of confidentiality with two rules, no read up and no write down, so that information can flow only to equal or higher secrecy levels."],
+      ["Mandatory access control", "Access rules set by the organization and enforced by the system, which users and file owners cannot override; contrasted with discretionary access control."],
+      ["Orange Book", "The US Defense Department's Trusted Computer System Evaluation Criteria (1983), which graded systems from D to A1."]
+    ],
+    quiz: [
+      { q: "What did the tiger teams of the early 1970s lead James Anderson's study to conclude?", choices: ["That existing systems were secure enough", "That finding and patching holes one by one would never end, so access decisions should be concentrated in a small component that can be verified", "That time-sharing should be abandoned", "That encryption solves the problem"], answer: 1, why: "This is the reference monitor: complete mediation, protection from tampering, and small enough to analyse." },
+      { q: "In the Bell–LaPadula model, what is the purpose of the 'no write down' rule?", choices: ["To stop low-level users from damaging secret files", "To save disk space", "To stop a program running at a high level, such as a Trojan horse, from copying secret data into a file that lower-level users can read", "To prevent buffer overflows"], answer: 2, why: "Without it, a sequence of individually permitted accesses could move a secret downwards." },
+      { q: "Which is a reason the Orange Book largely failed to make commercial computers secure?", choices: ["Its grades were kept secret", "It forbade the use of passwords", "It applied only to networks", "Evaluation took years and high grades cost features and speed, so the market bought unrated products"], answer: 3, why: "It also modelled secrecy on a single shared machine, while businesses cared about integrity and everyone moved to networks." },
+      { q: "According to Ross Anderson's argument, why did well-known security principles go unapplied for decades?", choices: ["Because of incentives: buyers couldn't see security, and the cost of failures often fell on someone other than the party able to prevent them", "Because the principles were classified", "Because programmers were unable to understand them", "Because computers were too slow"], answer: 0, why: "Practice changed when customers, and later laws, made insecurity costly to vendors." }
+    ],
+    sources: ["ware70", "anderson72", "karger02", "saltzer75", "tcsec85", "gates02", "aleph1", "anderson20"]
+  },
+  {
+    id: "stockpile",
+    kind: "ethics",
+    title: "Who holds the exploits? WannaCry and the trade in vulnerabilities",
+    minutes: 55,
+    summary: "Lesson 8 described what a researcher should do with a vulnerability. Governments and companies that find or buy them face the same choice with far higher stakes. This lesson follows one flaw from an intelligence agency's stockpile to hospital wards, and looks at the market in which such flaws are sold.",
+    notes: `
+<p><a href="#c-cs380-sc8">Lesson 8</a> presented coordinated disclosure as the accepted practice: tell the vendor privately, wait for a fix, then publish. That is the practice among researchers who want software to be safer. Some of the most capable finders of vulnerabilities have a different aim. Intelligence and police agencies want to get into their targets' computers, and a flaw the vendor doesn't know about is the way in. This lesson is about that conflict.</p>
+
+<h3>1. Zero-days</h3>
+<p>A <strong>zero-day</strong> is a vulnerability that the software's maker doesn't know about, so called because the maker has had zero days to fix it. An <strong>exploit</strong> is a program that uses a vulnerability to do something, typically to run the attacker's code on the target machine (<a href="#c-cs380-sc5">Lesson 5</a>). A reliable exploit for a zero-day in widely used software works on every copy of that software until the flaw is found by someone else and patched, which gives it both intelligence value and a price.</p>
+<p>Whoever holds one must choose. Disclose it, and everyone who uses the software is protected once they install the fix, including the people you wanted to spy on. Keep it, and you can use it, and everyone stays exposed to anybody else who finds the same flaw or steals your exploit.</p>
+
+<h3>2. EternalBlue</h3>
+<p>For several years the US National Security Agency (NSA) held an exploit, which it called EternalBlue, for a flaw in the part of Microsoft Windows that shares files and printers over a network. The flaw let an attacker who could send network packets to a Windows machine run code on it with the highest privileges, with no password and no action by the user. It was present in every version of Windows then in use.</p>
+<p>In August 2016 a group calling itself the Shadow Brokers announced that it had obtained a collection of the NSA's tools and began publishing them. How the group got them has never been established in public. In March 2017 Microsoft released a fix for the flaw, without the usual credit to whoever reported it. The NSA is widely reported to have warned the company once it knew the exploit was going to come out. On 14 April 2017 the Shadow Brokers published EternalBlue.</p>
+<p>A month had passed between the fix and the publication. A great many computers had not installed it.</p>
+
+<h3>3. 12 May 2017</h3>
+<p>On Friday 12 May a piece of ransomware called WannaCry began to spread. <strong>Ransomware</strong> encrypts the files on a computer and demands payment for the key. Most ransomware arrives when someone opens an attachment. WannaCry needed no one: it used EternalBlue to copy itself from each infected machine to every vulnerable machine it could reach, as the Morris worm had in 1988. Within a day it had reached more than 200,000 computers in about 150 countries.</p>
+<p>The worst-affected large organization was England's National Health Service. About a third of its hospital trusts were disrupted. Staff lost access to patient records and test results, some emergency departments sent ambulances elsewhere, and about 19,000 appointments and operations were cancelled. The health department later put the cost at about 92 million pounds. The hospitals had not been targeted. They had many old and unpatched Windows machines, some of them built into scanners and other medical equipment that could not easily be updated.</p>
+<p>The spread stopped the same day by luck. A 22-year-old British researcher, Marcus Hutchins, noticed that the program tried to contact a long, meaningless web address before doing anything else, and that nobody had registered the address. He registered it. The program had been written to stop if that address answered, perhaps as a way to detect that it was being studied, and from then on it did nothing on newly infected machines. The United States and Britain later attributed WannaCry to hackers working for North Korea.</p>
+<p>Six weeks later a second worm, NotPetya, used EternalBlue again, together with other methods. It began in Ukraine and was disguised as ransomware, but was built to destroy data. It spread through the worldwide networks of companies with offices there. The shipping company Maersk had to reinstall about 45,000 computers. The US government estimated the total damage at 10 billion dollars and attributed the attack to Russia's military.</p>
+
+<h3>4. Whose fault?</h3>
+<p>Several parties share the responsibility, and it is worth separating them.</p>
+<ul>
+  <li><strong>The attackers</strong> wrote and released the worms. Nothing below changes that.</li>
+  <li><strong>The NSA</strong> found a flaw that endangered every Windows user, kept it secret for years, and then failed to keep its exploit secure.</li>
+  <li><strong>Microsoft</strong> wrote the flawed code and for years had left the old file-sharing protocol switched on by default.</li>
+  <li><strong>The organizations hit</strong> had not installed a fix that had been available for two months, or were running versions of Windows that no longer received fixes.</li>
+</ul>
+<p>Microsoft's president, Brad Smith, wrote two days after WannaCry began that the theft of the exploit was as if the US military had had some of its cruise missiles stolen, and called on governments to report the vulnerabilities they find to vendors "rather than stockpile, sell, or exploit them". An intelligence official might reply that the agency did, in the end, warn Microsoft in time for a fix, that everyone who was hit was hit because they hadn't patched, and that the same exploit had for years produced intelligence about real threats.</p>
+
+<h3>5. How a government decides</h3>
+<p>The United States has a procedure for this choice, the <strong>Vulnerabilities Equities Process</strong>, whose rules were published in November 2017, six months after WannaCry. ("Equities" here means the competing interests at stake.) When an agency finds or buys a zero-day, a board with members from the intelligence agencies and from departments responsible for defending the country's own computers is supposed to weigh, among other things:</p>
+<ul>
+  <li>how widely the affected software is used, and how much harm an attacker could do with the flaw;</li>
+  <li>how likely it is that someone else will find it;</li>
+  <li>how valuable it is for intelligence or law enforcement, and whether the same information could be got another way; and</li>
+  <li>how likely users are to install a fix if one is issued.</li>
+</ul>
+<p>The stated default is to disclose, and officials have said that about nine in ten are disclosed. Critics answer that the process is set out in a policy document that a later administration can change, that its decisions are secret, that the agencies who want to keep vulnerabilities sit on the board, and that the tenth that is kept is presumably the most dangerous.</p>
+<p>Much turns on the second factor. If a flaw is so obscure that only one agency could ever find it, keeping it endangers nobody. A 2017 study by the RAND Corporation of some 200 zero-day exploits held privately found that they survived undiscovered for about seven years on average, and that about 6% of them were independently found by someone else within any one year. Six in a hundred is a small rate for a single flaw and a large one for a stockpile. And EternalBlue did not get out by being rediscovered. It was stolen, as were hacking tools of the Central Intelligence Agency, published in 2017.</p>
+
+<h3>6. The market</h3>
+<p>Governments also buy. A zero-day can be sold in three kinds of market.</p>
+<ul>
+  <li><strong>Bug bounties</strong> (Lesson 8). The vendor pays the finder and fixes the flaw. Payments for the most serious flaws in phones and browsers now reach hundreds of thousands of dollars, and occasionally more.</li>
+  <li><strong>Brokers.</strong> Companies buy exploits from researchers and resell them, mainly to government agencies, on condition that the vendor is <em>not</em> told. Some have published price lists offering one or two million dollars and more for a way into a current phone without the owner's doing anything.</li>
+  <li><strong>The criminal market</strong>, which pays for exploits to use in fraud and ransomware.</li>
+</ul>
+<p>The second market pays the most for exactly the flaws that put the most people at risk, and the work is legal in most countries. Its products don't stay with careful democracies. Companies such as NSO Group, based in Israel, have sold complete spying systems built on such exploits to governments around the world. Its product Pegasus can take over a phone, read its messages and switch on its microphone. NSO says it sells only to government agencies for use against serious crime and terrorism. Researchers at Amnesty International and at the University of Toronto's Citizen Lab have found traces of Pegasus on the phones of journalists, lawyers, opposition politicians and human rights workers in many countries. In November 2021 the US government put NSO on a list of companies that American firms may not supply without a licence.</p>
+
+<h3>7. Where you might stand</h3>
+<p>You may one day find a serious vulnerability, or work for a vendor, an agency or a company in this market. Some questions to bring:</p>
+<ul>
+  <li><strong>Who is exposed while the flaw is secret?</strong> Everyone who runs the software, almost none of whom are anyone's target.</li>
+  <li><strong>Who will end up with it?</strong> You can't control where an exploit goes once it is sold. Stockpiles have leaked, and customers have turned tools against people who had committed no crime.</li>
+  <li><strong>Is there a use you would defend in public?</strong> Reading the phone of a suspect in a kidnapping, with a court's warrant, is one that most people accept. Some argue that the alternative, a law forcing weak encryption on everyone (MATH 121's optional lesson on the "crypto wars"), would be worse.</li>
+  <li><strong>What does your side owe when it goes wrong?</strong> The NSA has never publicly accounted for EternalBlue.</li>
+</ul>
+<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) tells computing professionals to avoid harm and to design and implement systems that are robustly secure, and treats the public good as the first consideration. It doesn't forbid working on offensive tools. It does mean that "the customer is a government" doesn't end the question.</p>
+<p>The vendor's and the administrator's lessons are plainer. Most of WannaCry's victims were hit two months after the fix was released. A flaw that has been patched but not installed everywhere is the most dangerous kind, because the patch itself tells attackers where to look. Lesson 8's advice, to keep an inventory and apply updates promptly, would have prevented most of the damage described here.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Rank the four parties in section 4 by how much of the responsibility for the NHS disruption you would give each. What would change your ranking?</li>
+  <li>You find a flaw that lets you take over a popular phone. The vendor's bounty would pay 100,000 dollars. A broker offers 1.5 million. List everyone affected by each choice. Is there any information about the broker's customers that would make selling acceptable to you?</li>
+  <li>Should a government ever keep a zero-day secret? If you say yes, write the rule you would want it to follow, and say who should check that it does.</li>
+</ol>
+`,
+    terms: [
+      ["Zero-day", "A vulnerability that the software's maker doesn't yet know about, so that no fix exists."],
+      ["Exploit", "A program or technique that uses a vulnerability, typically to run an attacker's code on the target."],
+      ["Ransomware", "Malicious software that encrypts a victim's files and demands payment for the key."],
+      ["Vulnerabilities Equities Process", "The US government's procedure, published in 2017, for deciding whether a vulnerability it has found is disclosed to the vendor or kept for intelligence or law-enforcement use."],
+      ["Exploit broker", "A company that buys exploits from researchers and resells them, mainly to government agencies, without informing the vendor."]
+    ],
+    quiz: [
+      { q: "Why did WannaCry spread so much faster than ordinary ransomware?", choices: ["It was sent to more email addresses", "It used the EternalBlue exploit to copy itself across networks to vulnerable machines with no action by any user", "It encrypted files more quickly", "It guessed weak passwords"], answer: 1, why: "It was a worm: each infected machine attacked every vulnerable machine it could reach." },
+      { q: "Microsoft had released a fix two months before WannaCry. Why were so many machines still vulnerable?", choices: ["The fix did not work", "The fix was secret", "Many organizations had not installed it, or ran versions of Windows that no longer received fixes", "The worm removed the fix"], answer: 2, why: "A patched but uninstalled flaw is especially dangerous, since the patch shows attackers where to look." },
+      { q: "In deciding whether to keep a zero-day, why does it matter how likely others are to find the same flaw?", choices: ["If others are likely to find it, everyone who uses the software is exposed to them for as long as it stays unpatched", "Because the first finder owns the flaw", "Because vendors only fix flaws found twice", "It doesn't matter"], answer: 0, why: "Secrecy protects users only if nobody else finds or steals the flaw; the RAND study estimated about 6% of held zero-days are rediscovered each year." },
+      { q: "How does an exploit broker differ from a bug bounty programme?", choices: ["A broker pays less", "A broker only buys flaws in open-source software", "A bounty programme is illegal in most countries", "A broker resells the exploit to customers such as government agencies and the vendor is not told, so the flaw stays unfixed"], answer: 3, why: "A bounty ends with a fix for everyone. A brokered exploit's value depends on the flaw remaining open." }
+    ],
+    sources: ["ms17010", "nao17", "smith17", "vep17", "ablon17", "pegasus21", "certcvd", "acm"]
+  }
+]);

@@ -1449,3 +1449,151 @@ CSA.addAsides("cs320", {
     { kind: "history", title: "On Computable Numbers", html: `<p>Turing wrote "On Computable Numbers, with an Application to the Entscheidungsproblem" at Cambridge at the age of 23; it was published in 1936–37. In it a "computer" is a person, and Turing justifies each feature of his machine from what such a person does: the paper is divided into squares because written work can be; only finitely many symbols, because symbols too similar to tell apart are useless; finitely many "states of mind", because human memory is limited. The paper defines the machines, constructs a universal machine, proves that no machine can decide whether a machine ever prints a given symbol (the root of the halting problem), and answers Hilbert's <em>Entscheidungsproblem</em> ("decision problem") negatively. Alonzo Church had just reached the same answer with the λ-calculus, and Turing added an appendix proving the two notions equivalent before going to Princeton to work with Church. The universal machine was the conceptual blueprint for stored-program computers a decade later. The paper is short and readable; its first sections are a good first primary source in computer science.</p>`, sources: ["turing36"] }
   ]
 });
+
+CSA.addOptional("cs320", [
+  {
+    id: "hilbert",
+    kind: "history",
+    title: "Hilbert's question: how mathematics found the limits of computation",
+    minutes: 50,
+    summary: "The theory of computation began as an attempt to answer a question about mathematics itself. This lesson follows it from Hilbert's problems of 1900 through Gödel's incompleteness theorems to the three independent answers of 1936, and to the equation-solving problem that took seventy years to settle.",
+    notes: `
+<p>The sidebar in <a href="#c-cs320-tc7">Lesson 7</a> described the paper in which Turing defined his machines. This lesson tells why he was writing it. The halting problem of <a href="#c-cs320-tc8">Lesson 8</a> was not discovered by people who wanted to build computers. It came from an argument among mathematicians about what mathematics can know.</p>
+
+<h3>1. Hilbert's problems</h3>
+<p>In 1900 David Hilbert, of the University of Göttingen in Germany and one of the leading mathematicians of his time, gave a lecture in Paris listing 23 unsolved problems that he thought should guide the new century. The tenth concerned <strong>Diophantine equations</strong>: polynomial equations with integer coefficients, such as <em>x</em>² + <em>y</em>² = <em>z</em>² or 3<em>x</em> + 6<em>y</em> = 4, for which we want solutions in integers. (The first has many, such as 3, 4, 5. The second has none, because the left side is always a multiple of 3.) Hilbert asked for "a process according to which it can be determined in a finite number of operations" whether any given Diophantine equation has an integer solution.</p>
+<p>In today's words, he asked for a decider in the sense of Lesson 7. Notice what he assumed: that there is one, and the task is to find it. Nobody yet had a definition of "process", so nobody could even state the possibility that there is none.</p>
+
+<h3>2. Hilbert's program</h3>
+<p>Around the same time, mathematics had a fright. Logicians were trying to rebuild all of mathematics on the theory of sets, and in 1901 Bertrand Russell found a contradiction in it: the set of all sets that are not members of themselves is a member of itself exactly when it isn't. (MATH 120's optional lesson on Boole and Shannon came from the same effort to make logic exact; the diagonal argument of Lesson 8 uses the same self-reference on purpose.) If the foundations contained one contradiction, how could anyone be sure there weren't others?</p>
+<p>Hilbert's response, in the 1920s, is called <strong>Hilbert's program</strong>. Write mathematics as a <strong>formal system</strong>: a fixed list of axioms (starting statements) and exact rules for deriving new statements from old ones, so that checking a proof is purely mechanical and needs no insight. Then prove, by simple and uncontroversial reasoning, that the system is</p>
+<ul>
+  <li><strong>consistent</strong>: it never proves both a statement and its negation; and</li>
+  <li><strong>complete</strong>: for every statement in its language, it proves either the statement or its negation.</li>
+</ul>
+<p>In 1928 Hilbert and his student Wilhelm Ackermann added a third question in their logic textbook, the <strong>Entscheidungsproblem</strong> (German for "decision problem"): find a procedure that takes any statement of formal logic and decides, in finitely many steps, whether it can be proved. With such a procedure, any mathematical question that could be written in the system could be settled by calculation.</p>
+<p>Hilbert was sure of the outcome. In September 1930, in a speech in his home city of Königsberg, he rejected the idea that there are questions we can never answer: "<em>Wir müssen wissen. Wir werden wissen.</em>" We must know. We will know.</p>
+
+<h3>3. Gödel</h3>
+<p>At a meeting in the same city the day before, a 24-year-old logician from Vienna, Kurt Gödel, had quietly announced a result that ended the program. He published it in 1931. His <strong>first incompleteness theorem</strong> says: any consistent formal system that is strong enough to express the arithmetic of whole numbers contains statements that it can neither prove nor disprove. His second says that such a system cannot prove its own consistency.</p>
+<p>The method matters to this course as much as the result. Gödel assigned a number to every symbol, statement and proof of the system, so that statements <em>about numbers</em> could be read as statements <em>about statements</em>. Then he built a statement that says, in effect, "this statement cannot be proved in this system". If the system proved it, the system would prove something false. So, if the system is sound, the statement is true and unprovable.</p>
+<p>Treating a description as data that can be fed to the thing it describes is the idea Lesson 7 used when it encoded a Turing machine as a string, and Lesson 8 used when it ran a machine on its own description. Gödel did it first, with numbers.</p>
+<p>Completeness was gone. The Entscheidungsproblem was still open: perhaps a procedure could at least decide which statements <em>are</em> provable. To show that no procedure exists, someone had to define "procedure".</p>
+
+<h3>4. 1936: three answers</h3>
+<p>Three people did, within months of each other and in different ways.</p>
+<ul>
+  <li><strong>Alonzo Church</strong>, at Princeton, had invented the λ-calculus, a tiny language of functions (CS 360 builds on it). In 1936 he proposed that the functions definable in it are exactly the ones that can be effectively calculated, and proved that no such function decides the Entscheidungsproblem.</li>
+  <li><strong>Alan Turing</strong>, at Cambridge, knew nothing of Church's work until his own was nearly finished. He analyzed what a person does when calculating with pencil and paper, and arrived at the machines of Lesson 7.</li>
+  <li><strong>Emil Post</strong>, a teacher at the City College of New York, published a short paper the same year describing a "worker" who moves left and right along a row of boxes, marking and erasing them according to fixed instructions. It is very nearly a Turing machine, and he had not seen Turing's paper.</li>
+</ul>
+<p>The three definitions were soon proved equivalent: each can compute exactly what the others can. Gödel, who had doubted Church's proposal, said that Turing's analysis convinced him. That several unrelated attempts to capture "what can be calculated" all arrive at the same class of functions is the best evidence for the <strong>Church–Turing thesis</strong> of Lesson 7.</p>
+<p>Undecidability and incompleteness turn out to be two faces of one fact. Suppose some formal system were sound and complete for statements of the form "machine <em>M</em> halts on input <em>w</em>". Then we could decide the halting problem: list every possible proof in order of length (proofs are strings, and checking one is mechanical), and stop when we find a proof either that <em>M</em> halts on <em>w</em> or that it doesn't. Completeness says that one of the two will turn up. Lesson 8 proved that no decider for the halting problem exists, so no such system exists. This is the technique of Lesson 8 once more: a reduction.</p>
+
+<h3>5. The tenth problem, seventy years on</h3>
+<p>Hilbert's tenth problem remained. Once "algorithm" had a definition, a negative answer could at least be stated, and from the 1950s three Americans, Martin Davis, Hilary Putnam and Julia Robinson, worked towards one. Their idea was again a reduction: show that Diophantine equations are expressive enough to describe the running of any Turing machine. For each machine <em>M</em>, there would be an equation that has an integer solution exactly when <em>M</em> halts. Then an algorithm for Hilbert's problem would decide the halting problem.</p>
+<p>By 1961 they had done it for a wider class of equations, in which variables may appear as exponents, and Robinson had shown what was still missing: one ordinary Diophantine equation whose solutions grow exponentially. In 1970 Yuri Matiyasevich, a 22-year-old mathematician in Leningrad (now Saint Petersburg), found it, using the Fibonacci numbers. Robinson and Matiyasevich had been working on opposite sides of the Cold War, and went on to write papers together by post.</p>
+<p>The combined result is known as the MRDP theorem, after the four names. Its consequence: no algorithm can decide whether a given Diophantine equation has an integer solution. Hilbert had asked for an algorithm, and the answer was a proof that there can be none.</p>
+
+<h3>6. Was Hilbert wrong?</h3>
+<p>In the narrow sense, yes. There are precise questions that no mechanical procedure can answer, and no single formal system settles all of arithmetic. But the program did not fail in the way a blunder fails. To refute it, Gödel, Church, Turing and Post had to make "proof" and "procedure" into exact mathematical objects, and the universal machine came out of that work a decade before anyone built a computer. Hilbert's demand for mechanical checkability also survives in practice: a proof assistant (MATH 120's optional lesson) is a program that checks proofs written in a formal system, exactly as he imagined.</p>
+<p>Hilbert died in 1943. The words from his Königsberg speech are carved on his gravestone in Göttingen.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Hilbert assumed in 1900 that a "process" for his tenth problem existed. Why was it impossible to prove him wrong before 1936, whatever one suspected?</li>
+  <li>Church, Turing and Post gave three different definitions that turned out to be equivalent. Why does that agreement count as evidence for the Church–Turing thesis, and why is it not a proof?</li>
+  <li>The MRDP theorem says no algorithm decides <em>all</em> Diophantine equations. Yet you could decide 3<em>x</em> + 6<em>y</em> = 4 in your head. Explain why there is no contradiction, using the difference between a problem and an instance of it.</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> undecidability is sometimes presented as a curiosity. It was the answer to one of the central questions of twentieth-century mathematics, and the definitions invented to answer it became the foundations of computer science.</p>
+`,
+    terms: [
+      ["Diophantine equation", "A polynomial equation with integer coefficients for which integer solutions are sought."],
+      ["Formal system", "A fixed set of axioms and exact rules of derivation, so that checking a proof is mechanical."],
+      ["Consistent", "Of a formal system: never proving both a statement and its negation."],
+      ["Complete", "Of a formal system: proving, for every statement in its language, either the statement or its negation."],
+      ["Entscheidungsproblem", "Hilbert and Ackermann's 1928 'decision problem': find a procedure that decides whether any given statement of formal logic can be proved. Church and Turing showed in 1936 that none exists."],
+      ["First incompleteness theorem", "Gödel, 1931: any consistent formal system strong enough to express whole-number arithmetic contains statements it can neither prove nor disprove."],
+      ["MRDP theorem", "Matiyasevich, Robinson, Davis and Putnam's result, completed in 1970, which implies that no algorithm decides whether a Diophantine equation has an integer solution."]
+    ],
+    quiz: [
+      { q: "What did Hilbert's tenth problem (1900) ask for?", choices: ["A proof that arithmetic is consistent", "A process that determines, in finitely many operations, whether a given Diophantine equation has an integer solution", "A machine that can compute any function", "A list of all prime numbers"], answer: 1, why: "In modern terms he asked for a decider, and assumed one existed." },
+      { q: "What does Gödel's first incompleteness theorem say?", choices: ["Every true statement of arithmetic can be proved", "Arithmetic is inconsistent", "Any consistent formal system strong enough for whole-number arithmetic has statements it can neither prove nor disprove", "No formal system can express arithmetic"], answer: 2, why: "It ended the hope for a complete system; his second theorem ended the hope that such a system could prove its own consistency." },
+      { q: "Which idea from Gödel's proof reappears in Lessons 7 and 8?", choices: ["Encoding statements and proofs as data, so that a system can be applied to a description of itself", "Using a stack to match brackets", "The pumping lemma", "Building a minimal DFA"], answer: 0, why: "Gödel numbered statements; Turing encoded machines as strings and ran a machine on its own description." },
+      { q: "How was Hilbert's tenth problem finally answered?", choices: ["An algorithm was found in 1970", "It is still open", "It was shown to be equivalent to P versus NP", "By showing that an algorithm for it would decide the halting problem, so no algorithm exists"], answer: 3, why: "Davis, Putnam, Robinson and Matiyasevich showed that for each Turing machine there is an equation with a solution exactly when the machine halts: a reduction from the halting problem." }
+    ],
+    sources: ["sephilbert", "sepgodel", "sepchurchturing", "church36", "turing36", "matiyasevich92"]
+  },
+  {
+    id: "codelaw",
+    kind: "ethics",
+    title: "Code is law? Smart contracts, undecidability and The DAO",
+    minutes: 55,
+    summary: "What happens when a program is declared to be the whole agreement between people who don't know each other, why the halting problem forced its designers to charge for every step, and what a 2016 theft of about 50 million dollars showed about who is responsible when code does exactly what it says.",
+    notes: `
+<p><a href="#c-cs320-tc8">Lesson 8</a> proved that no program can decide, for every program and input, whether the program halts. That sounds remote from daily life. This lesson is about a system in which it had to be faced directly, with other people's money, and about the ethical question the system raised: if people agree that a program's behaviour <em>is</em> their agreement, and the program does something none of them expected, who is in the right?</p>
+
+<h3>1. Two meanings of "code is law"</h3>
+<p>In 1999 the legal scholar Lawrence Lessig published <em>Code and Other Laws of Cyberspace</em>. He argued that online, the design of software regulates what people can do as effectively as laws do, and often more: a law says copying is forbidden, but software can make copying impossible. He summed this up as "code is law". He meant it as a warning. Rules written into software are made by programmers and companies, not by legislatures, and nobody votes on them, so citizens should pay attention to who writes the code.</p>
+<p>Others have used the same phrase as an ideal. In the 1990s the computer scientist Nick Szabo proposed <strong>smart contracts</strong>: agreements written as programs that carry themselves out. His example was a vending machine. It takes coins and delivers a drink according to a fixed rule, and neither side needs to trust the other, or a court, for the sale to happen. If more agreements worked that way, the argument goes, people who don't know or trust each other could cooperate without banks, lawyers or officials.</p>
+
+<h3>2. A computer that everyone runs</h3>
+<p>In 2015 a system called Ethereum put the idea into practice. Ethereum is a network of thousands of computers that all keep the same record of accounts and their balances in a currency called ether. (Such a shared record, built so that past entries can't be altered, is called a <em>blockchain</em>; how the computers come to agree is a topic for CS 410.) An account can belong to a program instead of a person. Such a program is a smart contract. Anyone can send it a message, with or without ether attached, and every computer in the network then runs the contract's code and records the same result. Once published, a contract's code cannot be changed, and nobody can stop it or reverse what it does.</p>
+<p>Ethereum's designers wanted contracts to be able to express any agreement, so its programming language is <strong>Turing-complete</strong>: like Python, it can compute anything a Turing machine can. That creates a problem you can now name. Anyone may publish any contract. Suppose one contains an infinite loop. Every computer in the network would run it forever and the whole system would stop. Could the network check each contract first and refuse those that don't halt? Lesson 8 says no: that check is the halting problem.</p>
+<p>Ethereum's answer is to bound every computation in advance. Each basic operation has a price in a unit called <strong>gas</strong>. Whoever sends a message states the most gas they will pay for and pays for it in ether. Each step uses some up. If the gas runs out, execution stops, everything the call did is undone, and the fee is kept. Every computation therefore halts. It may halt without finishing its job, but the network is safe. (The older Bitcoin system avoided the problem a different way: its scripting language has no loops, so it is not Turing-complete and every script halts.) This is a general pattern for living with undecidability: either restrict the language until the question becomes decidable, or keep the language and cut every run off at a limit.</p>
+
+<h3>3. The DAO</h3>
+<p>In April 2016 a group of developers published a contract called The DAO, for "decentralized autonomous organization". It was an investment fund with no managers. People sent ether to the contract and received voting tokens in return. Token holders would vote on proposals to fund projects, and the contract would pay out according to the votes. A holder who disagreed with the majority could withdraw their share through a function called <code>splitDAO</code>.</p>
+<p>Within a month about 11,000 people had sent it ether worth roughly 150 million dollars, about a seventh of all the ether in existence. The DAO's published terms said plainly that the code came first: its descriptions in English were offered only for explanation, and nothing in them could change or add to what the code itself set out.</p>
+<p>The withdrawal code had a flaw. Simplified, in Python-like form:</p>
+<pre><code>def withdraw(caller):
+    amount = balance[caller]
+    send(caller, amount)       # 1. pay out
+    balance[caller] = 0        # 2. then record it</code></pre>
+<p>On Ethereum, sending ether to a contract runs that contract's code. So the receiver of the payment in step 1 can be a contract that, on receiving money, immediately calls <code>withdraw</code> again. Step 2 hasn't happened yet, so <code>balance[caller]</code> is still the full amount, and the contract pays out a second time, and a third, each call nested inside the one before. This is called a <strong>reentrancy</strong> attack, because the function is entered again before its first run has finished. The repair is to swap the two steps, so that the balance is zero before any money leaves.</p>
+<p>On 17 June 2016 someone did exactly this, and moved about 3.6 million ether, then worth about 50 million dollars and nearly a third of the fund, into an account they controlled. The DAO's own rules froze money withdrawn that way for several weeks, so there was time to argue about it.</p>
+
+<h3>4. The fork</h3>
+<p>What the attacker did was permitted by the code. Nobody's password was stolen and no computer was broken into. A message was sent to a public contract, and the contract did what it was written to do. An anonymous open letter, claiming to be from the attacker, made exactly this argument: The DAO's terms said the code was the agreement, the code allowed this, so the ether had been claimed "legally and rightfully". (Nobody knows if the attacker wrote it.)</p>
+<p>The only way to return the money was for the people who run Ethereum's computers to agree to change the shared record itself, a step called a <strong>hard fork</strong>. The community split into two camps.</p>
+<ul>
+  <li><strong>For the fork.</strong> Everyone knew what the contract was meant to do, and it wasn't this. Thousands of people had lost money through a programmer's mistake. Calling it "legal" confuses what is possible with what is right. Any system run by people can and should correct an obvious wrong.</li>
+  <li><strong>Against.</strong> The entire promise of the system was that no person or group could reverse a transaction. If a majority can undo this one, it can undo any, and under pressure from governments or large investors it will. Investors accepted terms saying the code governed, and had a chance to read it. Rescuing them teaches everyone that large enough mistakes get bailed out.</li>
+</ul>
+<p>The fork went ahead on 20 July 2016, moving the ether to a contract that let investors take back what they had put in. A minority refused to accept it and carried on with the unaltered record, which still exists as a separate currency called Ethereum Classic. A year later the US Securities and Exchange Commission, which regulates investments, published a report concluding that The DAO's tokens had been securities under American law, like shares in a company, so the laws protecting investors had applied to it all along, whatever its terms said.</p>
+<p>Rescue has not been the rule since. In November 2017 a user accidentally triggered a flaw in a popular wallet contract made by the company Parity, permanently freezing about 514,000 ether belonging to other people. A proposal to free the funds with another fork was rejected, and they are still frozen.</p>
+
+<h3>5. Why "just check the code" doesn't settle it</h3>
+<p>One reply is that investors should have checked the contract, or that tools should. The code was public, and experienced programmers had read it. Several had even published warnings about this kind of flaw shortly before the attack. This course suggests why reading wasn't enough.</p>
+<p>A theorem proved by Henry Rice in 1953, by a reduction from the halting problem like those in Lesson 8, says that <em>every</em> interesting question about what a program does, as opposed to what its text looks like, is undecidable. "Can this contract ever pay out more than was paid in?" is such a question. So no tool can answer it correctly for all contracts. Practical checking tools escape the theorem by being allowed to be wrong in one direction: they report every contract that <em>might</em> have a certain flaw, including some that are fine. Such tools are valuable, and several now detect the reentrancy pattern above. But each one finds the kinds of flaw its authors thought of. CS 450 returns to this.</p>
+<p>The gas mechanism guarantees that every contract halts. It promises nothing about what the contract does first.</p>
+
+<h3>6. What a program can't know</h3>
+<p>Ordinary contract law expects agreements to go wrong. Courts ask what the parties meant, correct obvious mistakes, and refuse to enforce terms obtained by fraud. A program has none of this. It carries out its text exactly, including the parts that its authors did not understand. Some see that as its virtue, since nobody can bend the rules. But a rule that cannot be bent also cannot be repaired.</p>
+<p>The DAO's story also shows that "no one is in charge" was never quite true. A small number of developers wrote the fix, and the operators of the network's computers chose to adopt it. Power had not been removed. It had moved to people with no formal duty to anyone. Lessig's warning applied: the code was the law, and the question was still who wrote it and who could change it.</p>
+<p>For you, as someone who will write code that others rely on: the ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) holds professionals responsible for the consequences of systems they build. "The program did what its code says" is a description of every bug ever written. It doesn't settle who should bear the harm.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Was the DAO attacker a thief? Give the strongest argument for each answer, and say which you find more convincing and why.</li>
+  <li>The Ethereum community reversed The DAO's loss in 2016 and declined to reverse the Parity freeze in 2017. Can you find a principle that justifies both decisions? If not, what does the difference show?</li>
+  <li>Gas guarantees that contracts halt but not that they are correct. Think of another system that limits programs it can't fully check (for example, a time limit on an online judge, or the memory limit on a process). What does the limit protect, and what does it leave unprotected?</li>
+</ol>
+`,
+    terms: [
+      ["Smart contract", "A program, published on a shared network such as Ethereum, that holds funds and carries out the terms of an agreement automatically."],
+      ["Gas", "Ethereum's unit of computational cost: every operation uses some, the sender pays for a stated maximum, and execution stops and is undone if it runs out, so every computation halts."],
+      ["Turing-complete", "Of a programming language: able to compute anything a Turing machine can, and therefore subject to the halting problem."],
+      ["Reentrancy", "A flaw in which a function can be called again before its first call has finished updating its records, as when a contract pays out before reducing the recorded balance."],
+      ["Hard fork", "A change to a blockchain's rules or record that every participating computer must adopt; those who refuse continue as a separate network."],
+      ["Rice's theorem", "Every non-trivial question about what a program does (as opposed to how its text is written) is undecidable."]
+    ],
+    quiz: [
+      { q: "Why does Ethereum charge gas for every operation of a smart contract?", choices: ["To make contracts run faster", "Because the network cannot decide in advance whether an arbitrary contract will halt, so it bounds every computation instead", "To prevent contracts from holding ether", "Because its language is not Turing-complete"], answer: 1, why: "Checking for termination is the halting problem. A paid-for limit makes every run halt, finished or not." },
+      { q: "In the simplified <code>withdraw</code> function, what made the reentrancy attack possible?", choices: ["The balance was set to zero before the payment", "The function used too much gas", "The payment was sent before the balance was set to zero, and receiving a payment can run code that calls withdraw again", "The attacker guessed a password"], answer: 2, why: "Each nested call still saw the full balance. Updating the record before paying removes the flaw." },
+      { q: "What did Lessig mean by 'code is law' in 1999?", choices: ["Software design regulates behaviour as laws do, so people should care who writes it", "Programs should replace courts", "Programmers must have law degrees", "Smart contracts are legally binding"], answer: 0, why: "It was a warning about unaccountable rule-making, not a proposal that code should override law." },
+      { q: "What does Rice's theorem imply about tools that check smart contracts for flaws?", choices: ["They are useless", "They can be perfect if given enough gas", "They only work on contracts without loops", "No tool can correctly decide a question about a program's behaviour for all programs, so practical tools must sometimes raise false alarms or miss flaws"], answer: 3, why: "Tools stay useful by erring in a chosen direction, usually by flagging anything that might be flawed." }
+    ],
+    sources: ["lessig06", "szabo97", "ethgas", "atzei17", "ethfork16", "secdao17", "rice53", "acm"]
+  }
+]);

@@ -1138,3 +1138,161 @@ CSA.addAsides("cs330", {
     { kind: "ethics", title: "Surveillance, encryption and who the network serves", html: `<p>In 2013, documents leaked by Edward Snowden described intelligence agencies collecting internet traffic in bulk, including by tapping fibre-optic cables and the links between companies' datacenters. The Internet Engineering Task Force, which writes the internet's protocol standards, responded in 2014 with RFC 7258, "Pervasive Monitoring Is an Attack": large-scale monitoring is a technical attack on users' privacy, whoever carries it out, and protocol designers should design to resist it. Since then, encryption has become the default. Free, automated certificates from Let's Encrypt (2015) removed the cost of HTTPS, browsers began warning about unencrypted pages, and QUIC (Lesson 7) encrypts even most of its transport headers. Encryption by default has costs and opponents. Network operators lose visibility they used for troubleshooting and for detecting attacks; schools and companies that filter content must intercept TLS on their own devices; and governments argue that it lets criminals hide. A related debate concerns <em>network neutrality</em>, the principle that ISPs should not block, slow down or charge extra for particular sites or applications; its rules have been adopted and repealed several times in different countries. Both debates ask the same question that BGP's policies and CDN placement answer quietly every day: whose interests does the network serve, and who decides? Consider what principles from CS 100 Lesson 3 you would use to weigh them.</p>`, sources: ["rfc7258"] }
   ]
 });
+
+CSA.addOptional("cs330", [
+  {
+    id: "packets",
+    kind: "history",
+    title: "Before the internet: the invention of packet switching, and the protocol wars",
+    minutes: 50,
+    summary: "Two people invented packet switching independently, for different reasons, and the telephone companies rejected it. This lesson follows the idea from Baran and Davies to the first ARPANET message, and then through the twenty-year contest between TCP/IP and the official standards that were supposed to replace it.",
+    notes: `
+<p>The sidebar in <a href="#c-cs330-nw1">Lesson 1</a> began in 1974, with Cerf and Kahn connecting networks to each other. This lesson covers what came before, the network they were connecting, and what came after: how their protocols, which no government or standards body had chosen, ended up running the world's network.</p>
+
+<h3>1. The network that existed</h3>
+<p>In 1960 there was one worldwide communication network, the telephone system, and it used the circuit switching of Lesson 1: to connect a call, exchanges reserved a path from end to end for as long as the call lasted. The system was superbly engineered for voices. It was a poor fit for computers, whose traffic comes in bursts: a person at a terminal types a line, the computer answers in a fraction of a second, and then nothing travels for half a minute. A reserved circuit sits idle almost all of that time, and setting up a call took several seconds.</p>
+
+<h3>2. Baran: a network that survives</h3>
+<p>Paul Baran, an engineer at the RAND Corporation, a research organization in California that worked for the US Air Force, was asked a Cold War question around 1960: how could military communications keep working after a nuclear attack had destroyed some of the network? The telephone system was a hierarchy, and destroying a few central exchanges would cut it apart.</p>
+<p>Baran's answer, published in a series of reports in 1964 under the title <em>On Distributed Communications</em>, had three parts. Build the network as a mesh, in which each switching point is connected to several neighbours and none is central. Send everything in digital form, cut into small "message blocks" that each carry their destination address. And let each switching point decide for itself where to pass each block next, using what it has learned about which routes are working, so that traffic flows around damage without anyone being in charge. He showed by simulation that such a network kept working with half its switching points destroyed.</p>
+<p>The Air Force was interested. AT&amp;T, the telephone company that would have had to build it, was not: its engineers told Baran that it could not work. Nothing was built.</p>
+
+<h3>3. Davies: a network for conversation</h3>
+<p>In 1965 Donald Davies, at Britain's National Physical Laboratory (NPL) near London, arrived at the same design without knowing of Baran's. His reason was different. He had seen time-sharing (CS 310) in the United States and wanted people across the country to be able to use distant computers from terminals. He worked out that this bursty traffic should be cut into short blocks that share the lines, each queued briefly at every switch. He wanted a word for the block that would translate easily into other languages, and chose <strong>packet</strong>. When he presented the plan in 1966, someone from the Ministry of Defence told him about Baran's reports.</p>
+<p>Davies proposed a national network. The British Post Office, which ran the telephones, did not take it up. He got money only for a network inside the laboratory, which began working around 1970.</p>
+<p>So packet switching was invented twice, for survival and for interactive computing, and turned down twice by the organizations that owned the wires.</p>
+
+<h3>4. ARPANET</h3>
+<p>The organization that did build one owned no wires. The US Defense Department's Advanced Research Projects Agency (ARPA) paid for computer science research at universities, and by 1966 it was paying for a large time-sharing computer at each of them. Each group wanted its own. Bob Taylor, who ran the programme, wanted them to share: a researcher in Utah should be able to use a program on a computer in Massachusetts. He obtained a million dollars to connect them and hired Larry Roberts to design the network.</p>
+<p>This is worth getting right, because the story is often told wrongly. ARPANET was not built to survive nuclear war. That was Baran's motive, and his reports influenced the design. ARPA's own motive was sharing expensive computers.</p>
+<p>At a conference in October 1967 Roberts presented his plan, and a member of Davies's group presented theirs. Roberts learned from them about Baran's work and adopted packets, and the name. One more idea shaped the design. The computers to be connected were all of different makes, and their owners didn't want to burden them with networking. Wesley Clark suggested putting a small identical computer at each site to do the packet switching, with the site's main computer attached to it. These were the Interface Message Processors, or IMPs: the first routers.</p>
+<p>A company in Cambridge, Massachusetts called Bolt Beranek and Newman won the contract to build the IMPs and delivered the first to the University of California, Los Angeles (UCLA) in September 1969, to the laboratory of Leonard Kleinrock, whose earlier mathematical work on queues in networks was used to predict ARPANET's performance. The second went to the Stanford Research Institute. On the evening of 29 October 1969 a UCLA student, Charley Kline, tried to log in to the Stanford computer across the link. He typed L, then O, and then the Stanford machine crashed. The first message sent on ARPANET was "LO". By December there were four sites.</p>
+<p>Two habits from these years lasted. The students who had to make the computers talk to each other, unsure of their authority, wrote up their proposals as modest notes titled <strong>Request for Comments</strong>. The first RFC is dated April 1969, and the internet's standards are still published as RFCs. And in 1971 Ray Tomlinson wrote a program to send a message to a user on another ARPANET computer, choosing the @ sign to separate the user's name from the computer's. Within two years email was most of the network's traffic. A network built to share computers was being used by people to reach each other, as had happened inside time-sharing systems a few years before.</p>
+
+<h3>5. Datagrams or circuits?</h3>
+<p>ARPANET itself tried hard to be reliable: its IMPs delivered each message in order and confirmed delivery. In France, Louis Pouzin's CYCLADES network (1972) took the opposite approach. The network just made its best attempt to deliver each packet separately, and the computers at the two ends put things in order and asked for anything missing. Pouzin called such an independently handled packet a <strong>datagram</strong>. Cerf and Kahn took the idea for the internet's protocols, and the end-to-end argument in Lesson 1's sidebar is the principle behind it.</p>
+<p>The telephone companies now accepted packets, but on their own terms. Their standard, X.25 (1976), offered <strong>virtual circuits</strong>: a connection is set up through the network before any data flows, every switch on the path keeps a record of it, and the network itself guarantees delivery in order. It suited their business, since a connection is something you can bill for. Public X.25 networks ran in many countries for two decades. The French government stopped funding CYCLADES in favour of one.</p>
+
+<h3>6. The protocol wars</h3>
+<p>By the late 1970s there were many incompatible ways to connect computers, most of them belonging to one manufacturer. The International Organization for Standardization (ISO) set out to define a single open set of protocols for the world: Open Systems Interconnection, or OSI. It began in 1977, backed by governments, telephone companies and most of the computer industry. Its seven-layer model, which Lesson 1 mentioned, was published in 1984, and committees went to work on standards for every layer. In the late 1980s the governments of the United States and several European countries ordered their departments to buy OSI networking. TCP/IP was expected to be a stopgap.</p>
+<p>It turned out the other way, for reasons worth remembering.</p>
+<ul>
+  <li><strong>TCP/IP existed.</strong> ARPANET had switched to it on 1 January 1983. OSI's standards arrived slowly, written by large committees balancing national and commercial interests, with many optional features, so that two products that both followed the standard often couldn't talk to each other.</li>
+  <li><strong>It was free.</strong> ARPA paid the University of California, Berkeley to put TCP/IP into its version of Unix, released in 1983, and the code could be copied. Most workstations sold in the 1980s ran a descendant of it. OSI software had to be bought, and the standards documents themselves cost money.</li>
+  <li><strong>Its process was different.</strong> The Internet Engineering Task Force, formed in 1986, was open to anyone, voted on nothing, and expected a proposal to be shown working in more than one implementation before it became a standard. In 1992 David Clark summed up the attitude: "We reject: kings, presidents and voting. We believe in: rough consensus and running code."</li>
+</ul>
+<p>In the same years the US National Science Foundation built a TCP/IP network, NSFNET (1986), to connect universities to its supercomputer centres, and regional and then commercial networks attached to it. When the World Wide Web appeared in the early 1990s, it ran on TCP/IP, and millions of people wanted it. The NSFNET backbone was switched off in 1995, leaving the commercial networks of Lesson 1 to carry the traffic between themselves. OSI's protocols faded away. Its layer numbers survive in the way engineers talk.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>AT&amp;T and the British Post Office both declined to build packet networks. They were not foolish organizations. What did they have to lose, and what does that suggest about where to look for the next big change in any field?</li>
+  <li>X.25 kept a record of every connection in every switch; IP keeps none. Using Lessons 3 to 6, list what each design makes easier and what each makes harder.</li>
+  <li>OSI was designed by committee before it was built; TCP/IP was built and then standardized. What are the risks of the second way? (Lesson 8 has examples of problems that TCP/IP's designers did not foresee.)</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> the internet's design is one of several that were tried. Seeing the alternatives that lost, and why, makes clear which properties of today's network are deliberate choices.</p>
+`,
+    terms: [
+      ["Packet", "Donald Davies's 1965 name for a short block of data carrying its own destination address, sent through a network that shares its lines among many users."],
+      ["Interface Message Processor (IMP)", "The identical small computer placed at each ARPANET site to do the packet switching: the first router."],
+      ["Request for Comments (RFC)", "The series of numbered documents, begun in 1969, in which the internet's protocols are proposed and standardized."],
+      ["Datagram", "A packet handled independently by the network, with no connection set up in advance and no guarantee of delivery; Pouzin's term, used by IP."],
+      ["Virtual circuit", "A connection set up through a packet network before data flows, with every switch on the path keeping a record of it, as in X.25."],
+      ["OSI", "Open Systems Interconnection: the set of networking standards developed by ISO from 1977, intended to replace TCP/IP and others; its seven-layer model outlived its protocols."]
+    ],
+    quiz: [
+      { q: "Why was circuit switching a poor fit for communication between computers and terminals?", choices: ["Circuits could not carry digital signals", "Computer traffic comes in short bursts, so a reserved circuit sits idle most of the time", "Telephone lines were too slow for any data", "Circuits could not cross oceans"], answer: 1, why: "Packet switching lets many bursty conversations share the same lines." },
+      { q: "Baran and Davies designed packet switching independently. What were their different motives?", choices: ["Baran wanted cheaper telephone calls; Davies wanted television", "Both wanted to connect ARPA's universities", "Baran wanted a network that survives the loss of many of its switching points; Davies wanted to serve interactive computing efficiently", "Baran wanted email; Davies wanted the Web"], answer: 2, why: "Survival under attack and bursty terminal traffic led to the same design." },
+      { q: "What was ARPA's own reason for building ARPANET?", choices: ["To let researchers at different universities share expensive computers", "To survive a nuclear attack", "To replace the telephone system", "To sell network equipment"], answer: 0, why: "Baran's survivability work influenced the design, but the agency's motive was resource sharing." },
+      { q: "Which of these helped TCP/IP win over OSI?", choices: ["Governments required TCP/IP", "TCP/IP had seven layers", "The telephone companies preferred TCP/IP", "TCP/IP already worked and a free implementation was distributed with Berkeley Unix"], answer: 3, why: "Governments in fact required OSI. Working, freely copied code and an open process beat an official standard that was late and expensive." }
+    ],
+    sources: ["baran64", "campbellkelly87", "isochist", "rfc1", "russell13", "cerfkahn74"]
+  },
+  {
+    id: "shutdown",
+    kind: "ethics",
+    title: "Switching off the internet",
+    minutes: 50,
+    summary: "Governments order parts of the internet switched off hundreds of times a year. This lesson uses the course's own mechanisms to explain how it is done and why some countries are easier to disconnect than others, then weighs the reasons given against the harm, and asks what the engineers who receive the order can do.",
+    notes: `
+<p>The ethics sidebar in <a href="#c-cs330-nw8">Lesson 8</a> asked whose interests the network serves. This lesson takes the bluntest case: a government that decides its people should not have the network at all, for a day or a year. Such an order is carried out by network engineers, using the tools of this course.</p>
+
+<h3>1. Egypt, 27 January 2011</h3>
+<p>In January 2011 large protests began in Egypt against the government of President Hosni Mubarak, organized partly through social media. The government first blocked individual services. Then, late in the evening of 27 January, the country's networks began to vanish from the internet, one provider after another over a period of about twenty minutes. Egypt's providers had withdrawn the announcements of their address blocks from BGP, the routing protocol of <a href="#c-cs330-nw4">Lesson 4</a>. When an autonomous system stops announcing a prefix, the rest of the world's routers remove the route, and packets for those addresses have nowhere to go. Within the hour about nine-tenths of Egypt's networks were unreachable. Mobile networks were ordered to stop service in some areas as well.</p>
+<p>The sequence, provider by provider and minutes apart, suggested telephone calls to each company. Vodafone, one of the mobile operators, said afterwards that it had been instructed to suspend service, that under Egyptian law the authorities had the power to give that order, and that it was obliged to comply. One provider, which carried the stock exchange, was left running for four more days. Service returned on 2 February. Mubarak resigned nine days later.</p>
+<p>Compare the sidebar in Lesson 4, in which Pakistan's attempt to block one site escaped into the world's routing tables by accident. Egypt's withdrawal was deliberate, and it used BGP as designed. Each network decides what to announce.</p>
+
+<h3>2. How it is done</h3>
+<p>A government that wants to restrict the network has a range of methods, each using a mechanism you know.</p>
+<table>
+  <thead><tr><th>Method</th><th>Mechanism</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td>Withdraw routes</td><td>BGP (Lesson 4)</td><td>A whole network or country unreachable from outside, and usually the outside unreachable from it.</td></tr>
+    <tr><td>Switch off mobile data</td><td>An order to mobile operators</td><td>Phones lose internet access in a chosen region; calls and fixed lines may still work. The commonest kind.</td></tr>
+    <tr><td>Block names</td><td>The providers' DNS resolvers return no answer or a false one (<a href="#c-cs330-nw7">Lesson 7</a>)</td><td>Particular sites vanish for users of those resolvers.</td></tr>
+    <tr><td>Block addresses or connections</td><td>Routers drop packets to certain IP addresses, or equipment inspects traffic and resets connections to certain services</td><td>Particular services blocked.</td></tr>
+    <tr><td>Throttle</td><td>Limit traffic to a very low rate</td><td>The network is nominally up, but video and images are unusable. Hard to prove.</td></tr>
+  </tbody>
+</table>
+<p>An <strong>internet shutdown</strong> usually means the first two and the last: deliberately making the network unusable for a population. The others are forms of censorship that leave the rest of the network working, and people get round them with tools such as VPNs, which carry their traffic in an encrypted tunnel to a computer in another country.</p>
+
+<h3>3. Why some countries are easy to disconnect</h3>
+<p>Lesson 1 described the internet as a network of networks, linked wherever two of them find it worthwhile. In some countries hundreds of providers have their own links abroad. Disconnecting such a country means compelling every one of them, and some will object in court or in public. In others, all international traffic passes through one or two organizations, often a state telephone company, sometimes because the law requires it. There, a shutdown is one instruction to one company.</p>
+<p>The structure Baran designed in 1964 so that no single point could cut the network (this course's optional history lesson) exists between countries much less than within the internet as a whole. Where a country's links to the world are few, that is usually the result of law and ownership, not technical necessity.</p>
+<p>Some governments have gone further and built national networks that keep working when international links are cut. During protests in November 2019, Iran disconnected almost the whole country from the outside world for about a week, while banking and government services inside the country continued. That lowers the cost of a shutdown to the government that orders it.</p>
+
+<h3>4. How often, and why</h3>
+<p>The organization Access Now and its partners keep a public count. For 2024 they recorded 296 shutdowns in 54 countries, the most in any year so far. India had ordered the most in every year from 2018 to 2023, mostly switching off mobile data in a single district for days at a time. In 2024 Myanmar, under military rule since 2021, recorded slightly more.</p>
+<p>The reasons that authorities give include:</p>
+<ul>
+  <li><strong>Public order</strong>: stopping rumours and incitement from spreading during riots or communal violence.</li>
+  <li><strong>Protests and elections</strong>: usually also described as public order or national security.</li>
+  <li><strong>School examinations</strong>: Iraq, Syria and Algeria, among others, have disconnected the whole country for some hours on exam days so that leaked papers can't be shared.</li>
+  <li><strong>Armed conflict</strong>.</li>
+</ul>
+<p>The longest shutdowns last many months. In August 2019 the Indian government cut all communications in Jammu and Kashmir, a region of several million people. Slow second-generation mobile data returned after about six months, and normal mobile internet only in February 2021, a year and a half after it was cut.</p>
+
+<h3>5. Weighing it</h3>
+<p>The first reason deserves to be taken seriously. Rumours passed through messaging apps have led to people being killed, and an official facing a riot wants any tool that might calm it.</p>
+<p>Against that:</p>
+<ul>
+  <li><strong>The harm is wide and falls on everyone.</strong> A shutdown stops payments, wages sent by phone, online classes, emergency calls routed over data, hospital record systems, and news. It can't be aimed at the people spreading rumours alone.</li>
+  <li><strong>It hides what happens next.</strong> Reports of killings and arrests during shutdowns often emerge only weeks later. The 2019 shutdown in Iran coincided with the deaths of hundreds of protesters.</li>
+  <li><strong>It may not work.</strong> A study of shutdowns in India found that violent protest did not fall during them, and may have risen, perhaps because the organizers of peaceful protest depend on communication more than rioters do. The evidence is limited, but the burden of proof belongs with whoever imposes the harm.</li>
+  <li><strong>For exams, the remedy is out of all proportion.</strong> A country's economy is stopped to solve a problem of exam security.</li>
+</ul>
+<p>International human rights law protects the freedom to seek, receive and send information. It allows restrictions only if they are set out in law, pursue a legitimate aim, and are necessary and proportionate to it. In 2016 the United Nations Human Rights Council condemned measures that intentionally prevent or disrupt access to information online, and a 2022 report by the UN's human rights office concluded that blanket shutdowns almost never meet the test of proportionality. In January 2020 India's Supreme Court, ruling on the Kashmir shutdown, held that an indefinite suspension of the internet is not permissible, that every order must be published so that it can be challenged, and that it must be proportionate. The Court did not itself order service restored.</p>
+
+<h3>6. The engineer who gets the call</h3>
+<p>Someone types the commands. In most countries a telecommunications provider works under a government licence that requires it to obey lawful orders, and refusing can mean losing the licence, or prison for local staff. The employee who refuses will be replaced by one who complies. So individual heroism is rarely the realistic question. More useful questions come earlier and are about the organization.</p>
+<ul>
+  <li><strong>Insist on a written, lawful order.</strong> Many shutdowns begin with a telephone call. A company can have a firm policy that it acts only on a written order citing the law it is made under, from the official entitled to make it. That creates a record and a chance of later challenge.</li>
+  <li><strong>Do the least that the order requires.</strong> One district instead of a province; mobile data but not voice; a fixed end time.</li>
+  <li><strong>Tell people.</strong> Publish what was ordered, by whom and for how long, at the time if that is allowed and afterwards if it isn't. Several large operators publish yearly reports of government demands.</li>
+  <li><strong>Think before you build.</strong> A network with a single central switch for a whole country, or equipment that makes blocking a one-click operation, will be used. So will a network that stays up for government services alone.</li>
+  <li><strong>Decide where to do business.</strong> The Norwegian operator Telenor sold its Myanmar business after the 2021 coup, saying it could not comply with the military government's demands, which included installing surveillance equipment, without breaking its own principles and European law. Leaving had costs too: its customers and their records passed to a new owner with ties to the military.</li>
+</ul>
+<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) puts the public good first and tells professionals to obey rules "unless there is a compelling ethical justification to do otherwise". A network engineer's ordinary work decides in advance how hard it will be to switch the network off, and for whom.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>A district official orders mobile data switched off for 48 hours after a false rumour leads to a killing. Is that justified? What would you want to know, and what narrower measure might achieve the aim?</li>
+  <li>You work for an operator whose licence requires it to obey shutdown orders. Which of the practices in section 6 could you propose inside the company without breaking the law? Who would resist, and why?</li>
+  <li>Telenor's withdrawal from Myanmar handed its customers to a less scrupulous owner. Was leaving the right decision? What would staying have required?</li>
+</ol>
+`,
+    terms: [
+      ["Internet shutdown", "A deliberate disruption of internet or mobile communication, ordered by an authority, that makes it unusable for a population in some area."],
+      ["Route withdrawal", "An autonomous system ceasing to announce a prefix in BGP, so that other networks remove the route and can no longer reach those addresses."],
+      ["Throttling", "Deliberately limiting traffic to a very low rate, so that a network is nominally working but hardly usable."],
+      ["VPN (virtual private network)", "A service that carries a user's traffic through an encrypted tunnel to a computer elsewhere, often used to get round blocking of particular sites."],
+      ["Proportionality", "The legal test that a restriction on a right must be necessary for a legitimate aim and must not do more harm than that aim justifies."]
+    ],
+    quiz: [
+      { q: "How was most of Egypt disconnected from the internet on 27 January 2011?", choices: ["Undersea cables were cut", "Egyptian providers withdrew their BGP announcements, so other networks no longer had routes to their addresses", "The DNS root servers removed Egypt", "Every router in the country was switched off"], answer: 1, why: "BGP worked as designed: each network decides what it announces." },
+      { q: "Why are some countries much easier to disconnect than others?", choices: ["They use older versions of IP", "They have fewer users", "All their international traffic passes through one or two organizations, so a single order is enough", "They have no DNS servers"], answer: 2, why: "Where many independent providers have their own links abroad, each must be compelled separately." },
+      { q: "Which test does human rights law apply to a restriction on access to information?", choices: ["It must be set out in law, pursue a legitimate aim, and be necessary and proportionate", "It must be approved by the United Nations in advance", "It must last less than 24 hours", "It must apply to the whole country equally"], answer: 0, why: "A blanket shutdown harms everyone in the area, which is why it rarely passes the proportionality part of the test." },
+      { q: "Which practice lets an operator that must obey shutdown orders reduce the harm?", choices: ["Complying with telephone requests immediately", "Keeping all orders secret permanently", "Shutting down a wider area than ordered, to be safe", "Acting only on a written order that cites its legal basis, and doing no more than it requires"], answer: 3, why: "A written order creates a record that can be challenged, and a narrow reading limits who is harmed." }
+    ],
+    sources: ["dainotti11", "keepiton24", "ohchr22", "unhrc3213", "bhasin20", "rydzak19", "acm"]
+  }
+]);

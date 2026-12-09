@@ -882,3 +882,135 @@ CSA.addAsides("cs350", {
     { kind: "ethics", title: "When pictures stop being evidence", html: `<p>The rendering equation describes how real light behaves, so a good enough renderer produces images that can't be told from photographs. Film and advertising use this every day, openly: many "photos" of cars, kitchens and furniture in catalogues are renders. Combined with generative AI models that produce realistic images and video from a sentence, it also makes convincing fakes cheap: invented events, forged evidence, and sexual images of real people made without their consent, which overwhelmingly target women. Detecting fakes by their flaws is a losing race, because the tools keep improving. One response is <em>provenance</em>: the C2PA standard (from a coalition including Adobe, Microsoft and camera makers, founded in 2021) attaches cryptographically signed records of how an image was captured and edited, so viewers can check where a picture came from rather than guessing whether it is real. Provenance only helps if cameras, editors and platforms carry it through, and its absence proves nothing. As a graphics programmer, ask who could misuse what you build, and what labelling, consent or friction would make that harder.</p>`, sources: ["c2pa"] }
   ]
 });
+
+CSA.addOptional("cs350", [
+  {
+    id: "filmgpu",
+    kind: "history",
+    title: "Hours per frame, frames per second: graphics reaches the cinema and the GPU",
+    minutes: 50,
+    summary: "The algorithms of this course were known by the mid-1970s. This lesson follows the two long efforts to make them practical: rendering images good enough for film, however long each takes, and rendering acceptable images sixty times a second, which produced the graphics processor.",
+    notes: `
+<p>The sidebar in <a href="#c-cs350-gr5">Lesson 5</a> described how much of this course was invented at the University of Utah in the early 1970s. Knowing an algorithm is one thing; affording it is another. An image of a million pixels needs millions of calculations, and for twenty years that cost split the field into two camps with opposite budgets. Film makers could spend hours on a frame but needed it to look real. Simulators and games had a thirtieth of a second and took whatever quality fitted. This lesson follows both.</p>
+
+<h3>1. The film problem</h3>
+<p>In 1979 the film director George Lucas hired Ed Catmull, who had invented the z-buffer and texture mapping as a student at Utah, to start a computer division at his company Lucasfilm. Catmull's group had a clear goal: computer-made images that could be cut into a film beside photographed ones without the audience noticing.</p>
+<p>Their first showpiece was a one-minute sequence in the 1982 film <em>Star Trek II: The Wrath of Khan</em>, in which a wave of fire sweeps round a dead planet and leaves it covered in seas and mountains. It was the first completely computer-generated sequence in a feature film. The same year Disney's <em>Tron</em> used about fifteen minutes of computer imagery, produced by several other companies.</p>
+<p>Film set the group three requirements that a 1970s renderer didn't meet.</p>
+<ul>
+  <li><strong>Enormous scenes.</strong> A film frame may contain far more geometry than fits in memory.</li>
+  <li><strong>No visible artifacts.</strong> Jagged edges (Lesson 4's aliasing) and faceted curves are unacceptable on a cinema screen.</li>
+  <li><strong>Motion blur.</strong> A film camera's shutter stays open for a fraction of a second, so fast things smear. Computer images without that smear look jerky when played as film.</li>
+</ul>
+<p>The group's answer, published in 1987 by Robert Cook, Loren Carpenter and Catmull, was an architecture they called <strong>Reyes</strong>. Every surface, whatever its shape, is cut ("diced") into a grid of four-sided pieces each smaller than a pixel, called micropolygons. Shading is computed once per micropolygon, and then each pixel takes many samples at scattered positions <em>and scattered moments in time</em>, testing them against the micropolygons with a z-buffer (<a href="#c-cs350-gr4">Lesson 4</a>). Averaging samples at different positions removes jagged edges. Averaging samples at different times gives motion blur. The renderer handles one small region of the image at a time, so the whole scene never has to be in memory at once.</p>
+<p>Reyes was a rasterizer, not a ray tracer. Turner Whitted had published recursive ray tracing in 1980 (<a href="#c-cs350-gr6">Lesson 6</a>), and his paper's famous picture of two spheres over a checkerboard, at 640 by 480 pixels, took 74 minutes to compute. A film at higher resolution needs about 130,000 frames. Tracing rays was out of the question, and the Reyes paper says so directly: the authors chose to fake reflections with texture maps wherever they could.</p>
+
+<h3>2. Pixar, shaders and Toy Story</h3>
+<p>In 1986 Steve Jobs, who had recently left Apple, bought the Lucasfilm computer division, and it became a separate company, Pixar. Pixar sold its renderer to other studios under the name RenderMan. One part of it turned out to be as influential as Reyes itself. Instead of a fixed lighting formula such as Lesson 5's Phong model, RenderMan let artists write a small program, in a language designed by Pat Hanrahan and Jim Lawson, that the renderer ran at every point on a surface to compute its color. They called such a program a <strong>shader</strong>. A shader can compute wood grain, rust, skin or anything else its author can describe, without the renderer knowing about any of them.</p>
+<p>Pixar's short films tested the technology: <em>Luxo Jr.</em> (1986), about two desk lamps, and <em>Tin Toy</em> (1988), which won the first Academy Award given to a computer-animated film. In November 1995 came <em>Toy Story</em>, the first feature-length film made entirely by computer. It has about 114,000 frames. Rendering them took a room of 117 computers roughly 800,000 machine-hours in total, an average of several hours per frame. (The choice of toys as characters was partly technical: plastic is far easier to render convincingly than skin, hair or cloth.)</p>
+<p>Ray tracing reached film gradually as computers grew faster, first for the particular objects that needed true reflections and then for everything. During the 2010s the large studios, Pixar included, moved to path tracing (Lesson 6), which solves James Kajiya's rendering equation of 1986 by brute sampling. The physically correct method had waited about thirty years for hardware that could run it.</p>
+
+<h3>3. The real-time problem</h3>
+<p>The other camp needed thirty or sixty images every second. Its first customers were flight simulators for training pilots, which cost millions of dollars each.</p>
+<p>In 1981 Jim Clark, a Stanford professor who had also studied at Utah, designed a chip he called the <strong>Geometry Engine</strong>. It did one job: the 4×4 matrix multiplications, clipping and perspective division of Lessons 2 and 3, in hardware, on every vertex. Clark founded Silicon Graphics in 1982 to build workstations around it. For the next fifteen years its machines, costing tens of thousands of dollars, were what engineers, scientists and film studios used for interactive 3D. The programming interface Silicon Graphics designed for them was released as an open standard in 1992 under the name OpenGL, and its descendants are still in use.</p>
+<p>In the mid-1990s the same operations became cheap enough to sell to people who played games on personal computers. The first popular 3D cards, such as the 3dfx Voodoo of 1996, did only the last step, filling triangles with textured, z-buffered pixels (Lesson 4), and left the geometry to the computer's main processor. In 1999 Nvidia released the GeForce 256, which added the vertex transformations and lighting to the same chip, and advertised it with a new term: the <strong>graphics processing unit</strong>, or GPU.</p>
+
+<h3>4. The two camps meet</h3>
+<p>Early GPUs computed lighting with one fixed formula built into the hardware. In 2001 GPUs became <strong>programmable</strong>: the programmer could supply a small program to run on each vertex and another to run on each pixel. These are the vertex shaders and fragment shaders mentioned in Lessons 3 and 5. The idea and the word came straight from RenderMan, moved from a renderer that took hours into a chip that took milliseconds.</p>
+<p>Programmability had a consequence nobody had planned for. A chip that can run the same small program on millions of pixels at once is a general-purpose parallel computer, and scientists began disguising other calculations as images in order to run them on it. In 2007 Nvidia released CUDA, a way to program its GPUs directly for any computation. Five years later a neural network trained on two gaming GPUs won the leading image-recognition contest by a wide margin (CS 470 tells that story), and the GPU became the standard machine for training them.</p>
+<p>In 2018 consumer GPUs gained hardware for ray tracing, which Lesson 6 mentions: circuits that search a bounding volume hierarchy for the triangle a ray hits. Games now trace a few rays per pixel in real time and clean up the noisy result with a denoiser, and film renderers use the same GPUs. After forty years the two camps use the same algorithm on the same hardware.</p>
+<p>In 2020 Catmull and Hanrahan received the Turing Award for 2019, computing's highest honor, for their contributions to 3D computer graphics.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Reyes chose rasterization and faked reflections because ray tracing was too slow in 1987. Thirty years later film moved to path tracing. What does this suggest about how to judge an algorithm that is "correct but impractical" today?</li>
+  <li>Programmable shaders were invented for artists and ended up training neural networks. Can you think of another tool in this degree that was built for one purpose and became important for another?</li>
+  <li><em>Toy Story</em>'s makers chose plastic toys partly because plastic was renderable. Look at a recent animated film or game. What can you see that its makers have avoided or simplified, and which lesson of this course explains why it is hard?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> the pipeline in a modern GPU is the pipeline of this course, frozen into hardware one stage at a time and then opened up again to programs. Knowing which stage came from where makes graphics programming interfaces much less arbitrary.</p>
+`,
+    terms: [
+      ["Reyes", "The rendering architecture of Pixar's RenderMan (1987): surfaces are diced into micropolygons smaller than a pixel, shaded, and sampled at scattered positions and times with a z-buffer."],
+      ["Micropolygon", "A four-sided piece of a surface smaller than a pixel, the unit that Reyes shades."],
+      ["Shader", "A small program run at each surface point, vertex or pixel to compute its color or position; introduced by RenderMan and later built into GPUs."],
+      ["Geometry Engine", "Jim Clark's 1981 chip that performed vertex transformation, clipping and perspective division in hardware; the basis of Silicon Graphics workstations."],
+      ["Graphics processing unit (GPU)", "A processor specialized for graphics; since 2001 programmable, and since about 2007 also used for general parallel computation."]
+    ],
+    quiz: [
+      { q: "How did the Reyes architecture produce motion blur?", choices: ["By blurring the finished image", "By taking each pixel's samples at scattered moments in time as well as scattered positions", "By tracing rays through moving objects", "By rendering every second frame"], answer: 1, why: "Averaging samples from different times within the frame smears moving things, as a camera's open shutter does." },
+      { q: "Why did the first feature-film renderers use rasterization instead of ray tracing?", choices: ["Ray tracing had not been invented", "Rasterization gives more accurate reflections", "Ray tracing was far too slow for the number of frames and the size of the scenes", "Film cameras cannot record ray-traced images"], answer: 2, why: "Whitted's 1980 image took over an hour; a film needs over a hundred thousand frames of much more complex scenes." },
+      { q: "What is a shader, as introduced by RenderMan?", choices: ["A small program the renderer runs at each surface point to compute its color", "A chip that multiplies matrices", "A texture image", "A type of light source"], answer: 0, why: "It replaced a fixed lighting formula with code written by the artist. GPUs adopted the idea in 2001." },
+      { q: "Which stage of this course's pipeline did Clark's Geometry Engine put into hardware?", choices: ["Texture filtering", "Path tracing", "Gamma encoding", "Transforming, clipping and projecting vertices with 4×4 matrices"], answer: 3, why: "It did the per-vertex work of Lessons 2 and 3. Filling pixels came to consumer hardware separately in the mid-1990s." }
+    ],
+    sources: ["cook87", "hanrahan90", "clark82", "whitted80", "kajiya86", "turing2019", "pbrt"]
+  },
+  {
+    id: "whosees",
+    kind: "ethics",
+    title: "Who is the picture made for? Skin tones, color vision and defaults",
+    minutes: 50,
+    summary: "Every imaging system is tuned on some set of test pictures and for some set of eyes. This lesson looks at who was left out of the tuning, in film, cameras, rendering research and color maps, and at the checks that put them back in.",
+    notes: `
+<p><a href="#c-cs350-gr1">Lesson 1</a> treated color as physics and arithmetic: light intensities, three numbers per pixel, an encoding curve. But somebody chooses the numbers that count as "looks right", and they choose by looking at test images, with their own eyes. This lesson is about four cases where that choice left people out, and what the people building imaging systems did, or didn't do, about it.</p>
+
+<h3>1. Shirley cards</h3>
+<p>From the 1950s, Kodak, the dominant maker of color film, sent photo laboratories a reference print to calibrate their machines against. It showed a woman in bright clothes, with patches of standard colors, and the word "NORMAL". The first model was a Kodak employee named Shirley, and the prints were called <strong>Shirley cards</strong> long after she had been replaced. For decades every Shirley was a white woman with light skin. A lab adjusted its printing until Shirley's skin looked right.</p>
+<p>The film itself was designed the same way. A film can record only a limited range of brightness, and its chemistry was balanced so that light skin came out well. Darker skin fell into the part of the range where detail is lost, so that in a group photograph a Black person's face could come out as a featureless dark shape beside a correctly exposed white face. Photographers who cared worked around it with extra lighting.</p>
+<p>The communication scholar Lorna Roth, who documented this history in 2009, found that Kodak improved its film's handling of dark tones in the 1970s and 1980s, and that complaints from two groups of business customers had helped to bring this about: furniture makers, whose advertisements couldn't show the difference between kinds of dark wood, and chocolate makers. Kodak introduced Shirley cards showing women of several skin colors in the 1990s.</p>
+<p>Nobody at Kodak needs to have intended harm for this to have happened. A team tuned its product until its test picture looked right, and the test picture stood for only some of its customers.</p>
+
+<h3>2. Digital cameras made the same mistake</h3>
+<p>Digital cameras replaced film chemistry with software: programs that set the exposure, correct the color balance, find faces and brighten them. These programs are tuned, and more recently trained (CS 370), on collections of example photographs, which play exactly the part of the Shirley card.</p>
+<p>In 2009 a video made by two colleagues in a computer shop showed a new webcam's face-tracking feature following a white woman as she moved and ignoring the Black man beside her. The maker, HP, explained that the software relied on the contrast between the eyes and the upper cheeks and nose, and did poorly when the face was not well lit. In 2018 the <em>Gender Shades</em> study, which CS 100's optional lesson cited, measured three commercial systems that classify faces in photographs as male or female. Their error rates were below 1% for lighter-skinned men and as high as 35% for darker-skinned women.</p>
+<p>The repair is also the same as for film: change the test set and the people who judge it. In 2021 Google described how it had retuned the camera software of its phones, working with photographers known for their portraits of people of color, adjusting exposure, color balance and face detection against a much wider set of portraits. In 2022 it adopted, and published for anyone to use, a ten-step scale of skin tones developed by the Harvard sociologist Ellis Monk for checking that such systems work across the range. The scale it replaced had six steps, was designed by a dermatologist in the 1970s to predict sunburn, and distinguished poorly among darker skins.</p>
+
+<h3>3. Rendering people</h3>
+<p>Lesson 5's shading models treat a surface as opaque: light arrives at a point and leaves from the same point. Skin doesn't behave like that. Light enters it, scatters about beneath the surface and comes out somewhere nearby, which gives skin its soft look. Rendering this <strong>subsurface scattering</strong> efficiently was a celebrated advance of the early 2000s, and it made computer-generated faces believable.</p>
+<p>In 2020 and 2021 the computer graphics researcher Theodore Kim and colleagues pointed out a pattern in that research. The scattering of light beneath the surface is what dominates the look of pale skin. For dark skin, the shine of light reflected at the surface matters much more. The research literature had named the first problem "skin" and treated it as solved. Hair was similar: decades of papers simulated straight or wavy hair, and almost none the tightly coiled hair common among people of African descent, which moves and reflects light quite differently. A studio that wanted to render a Black character well had to do its own research first.</p>
+<p>Nothing in the mathematics prefers one kind of skin or hair. The choice of which problem to work on, and which picture goes on the first page of the paper, was made by researchers, and it shaped what every film and game after them could easily show.</p>
+
+<h3>4. Color for eyes that differ</h3>
+<p>About 1 man in 12 and 1 woman in 200 has a <strong>color vision deficiency</strong>, usually inherited, in which one of the eye's three kinds of color sensor is missing or shifted. The commonest forms make reds and greens hard to tell apart. A chart that uses a red line for one thing and a green line for another, a game that marks friends in green and enemies in red, a form that shows errors only by turning a box red: each fails for several people in any lecture room.</p>
+<p>Lesson 1 gives you what you need to check for one part of this. A color's <strong>relative luminance</strong> measures how bright it looks, and is computed from <em>linear</em> intensities, not stored values:</p>
+<p><em>Y</em> = 0.2126 <em>R</em> + 0.7152 <em>G</em> + 0.0722 <em>B</em></p>
+<p>where <em>R</em>, <em>G</em> and <em>B</em> are the linear values, from 0 to 1, given by Lesson 1's sRGB formula. The weights reflect the eye's sensitivity: green light looks much brighter than the same amount of blue. The Web Content Accessibility Guidelines (WCAG) define the <strong>contrast ratio</strong> of two colors with luminances <em>Y</em>₁ ≥ <em>Y</em>₂ as (<em>Y</em>₁ + 0.05) / (<em>Y</em>₂ + 0.05). It runs from 1 (identical) to 21 (black on white), and the guidelines ask for at least 4.5 for ordinary text.</p>
+<p>Try pure red text, (255, 0, 0), on a mid-green background, (0, 128, 0). Red has <em>Y</em> = 0.2126. For the green, 128 decodes to linear 0.2159, so <em>Y</em> = 0.7152 × 0.2159 ≈ 0.1544. The contrast ratio is (0.2126 + 0.05) / (0.1544 + 0.05) ≈ 1.28. To most people the two colors look utterly different, because their hues differ. In brightness they are almost the same. A reader who can't tell the hues apart has almost nothing left to see.</p>
+<p>The rule that follows is simple, and it is in the guidelines: never let color be the only signal. Add a label, a shape, a pattern or a difference in brightness.</p>
+
+<h3>5. The rainbow</h3>
+<p>Scientific software turns numbers into colors with a <strong>color map</strong>. For many years the default in the most widely used tools was a rainbow, running from blue through green and yellow to red. It looks vivid, and it misleads in three ways. Its brightness goes up and down along the scale, so the eye sees sharp boundaries (at yellow, for instance) where the data changes smoothly, and misses real changes inside the wide green band. It has no natural order: people don't agree on whether green is "more" than blue. And it fails for readers with a color vision deficiency and for anyone who prints the page in gray.</p>
+<p>This has consequences. In a 2011 study, doctors were asked to find the regions of a heart artery at risk of disease from a visualization of blood-flow stress. Shown the arteries with the customary rainbow color map, they found far fewer of the risky regions than with a color map whose brightness changed steadily.</p>
+<p>The alternative is a <strong>perceptually uniform</strong> color map, one in which equal steps in the data look like equal steps in color and brightness rises steadily from one end to the other. Viridis, designed by Stéfan van der Walt and Nathaniel Smith, is one: dark blue-purple to bright yellow, readable by people with the common color vision deficiencies and in gray. The plotting library Matplotlib made viridis its default in version 2.0 (2017), replacing a rainbow called jet. Many people have never chosen a color map in their lives, so changing that one default changed millions of figures.</p>
+
+<h3>What to take from this</h3>
+<ul>
+  <li><strong>Your test images are a decision.</strong> Whatever you tune against is what will look right. Ask who and what is missing from it.</li>
+  <li><strong>"Looks fine to me" is one data point.</strong> Check with tools (a contrast calculator, a color-deficiency simulator) and with people who see differently.</li>
+  <li><strong>Defaults carry weight.</strong> Most users keep them. If you maintain a default, you are choosing for all of them.</li>
+  <li><strong>Problem choice is a choice.</strong> What a field calls solved depends on whose case it studied.</li>
+</ul>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Kodak improved its film after complaints from furniture and chocolate makers. What does that suggest about whose complaints reach a product team, and how would you design a process that hears the others?</li>
+  <li>Take a chart you have made in an earlier course. Would it still be readable printed in gray? Would it be readable if red and green looked alike? What would you change?</li>
+  <li>A game studio has a deadline and one engineer free. They can improve the rendering of the main character's (straight) hair, or add support for a hairstyle the engine currently can't do at all. Who is affected by each choice?</li>
+</ol>
+`,
+    terms: [
+      ["Shirley card", "A reference print, long showing only a light-skinned white woman, that photo laboratories used to calibrate color printing."],
+      ["Subsurface scattering", "Light entering a material such as skin, scattering beneath the surface and leaving at a nearby point."],
+      ["Color vision deficiency", "A usually inherited condition, affecting about 1 in 12 men and 1 in 200 women, in which some colors, most often reds and greens, are hard to tell apart."],
+      ["Relative luminance", "A measure of how bright a color looks: 0.2126 R + 0.7152 G + 0.0722 B, computed from linear intensities."],
+      ["Contrast ratio", "WCAG's measure of the difference in brightness of two colors: (Y₁ + 0.05) / (Y₂ + 0.05), from 1 to 21."],
+      ["Perceptually uniform color map", "A mapping from numbers to colors in which equal steps in the data look like equal steps in color, with brightness changing steadily."]
+    ],
+    quiz: [
+      { q: "Why did mid-century color film reproduce dark skin poorly?", choices: ["Dark skin cannot be photographed", "The film and the labs' printing were calibrated against reference pictures showing only light skin", "Film could not record red light", "Photographers used the wrong lenses"], answer: 1, why: "The system was tuned until its test picture looked right, and the test picture left most of the world out." },
+      { q: "Pure red text on a mid-green background has a contrast ratio of about 1.28. What does that tell you?", choices: ["The colors are easy for everyone to tell apart", "The text is too large", "The two colors have nearly the same brightness, so a reader who can't distinguish the hues sees almost no difference", "The colors are outside the sRGB range"], answer: 2, why: "The contrast ratio measures brightness only. WCAG asks for at least 4.5 for ordinary text." },
+      { q: "Which is a real problem with a rainbow color map?", choices: ["It uses too few colors", "It can only show positive numbers", "It is slow to compute", "Its brightness rises and falls along the scale, creating apparent boundaries that aren't in the data"], answer: 3, why: "It also has no agreed order and fails in gray and for readers with color vision deficiencies." },
+      { q: "What did Kim and colleagues point out about research on rendering skin?", choices: ["That it had concentrated on the light scattering that dominates the look of pale skin and called that problem 'skin'", "That skin cannot be rendered", "That subsurface scattering is physically wrong", "That it used too many polygons"], answer: 0, why: "The shine at the surface, which matters more for dark skin, had received far less attention; coiled hair likewise." }
+    ],
+    sources: ["roth09", "gendershades", "monk22", "kim21", "wcag22", "borkin11", "crameri20", "mplcolormaps"]
+  }
+]);

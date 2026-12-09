@@ -2125,3 +2125,151 @@ CSA.addAsides("cs360", {
     { kind: "ethics", title: "Memory safety is a security decision", html: `<p>In 2019 Microsoft's security response team reported that about 70% of the vulnerabilities it assigned a CVE (a public identifier for a security flaw) each year were memory-safety issues: buffer overflows, use after free and the like, mostly in code written in C and C++. The proportion had stayed about the same for over a decade despite training, code review, sanitizers (compiler options, such as GCC's <code>-fsanitize=address</code>, that add checks to a program so that a bad memory access stops it with a report instead of silently corrupting memory) and fuzzing (running a program on huge numbers of random or mutated inputs to find ones that crash it), because the language leaves every one of these mistakes possible. The figure changed the debate about language choice from one of taste and performance to one of safety. Microsoft, Google and others began writing new systems code in memory-safe languages, Rust in particular, and governments have since urged software makers to do the same. The questions are partly ethical. Who bears the cost when a library written in an unsafe language is exploited: its users, who never chose the language? When is it responsible to keep extending a large C++ code base, and who pays for rewriting it? Choosing a language is choosing which classes of bugs your users will be exposed to.</p>`, sources: ["msrc19"] }
   ]
 });
+
+CSA.addOptional("cs360", [
+  {
+    id: "typehist",
+    kind: "history",
+    title: "Where types came from: from Russell's paradox to ML",
+    minutes: 50,
+    summary: "Types were invented twice: by logicians, forty years before programming languages, to keep paradoxes out of mathematics, and by the first compiler writers, to tell the machine how to store a number. This lesson follows the two traditions until they met in Milner's ML, and explains the discovery that a type is a proposition and a program is a proof.",
+    notes: `
+<p><a href="#c-cs360-pl5">Lessons 5</a> and <a href="#c-cs360-pl6">6</a> presented types as a way to reject bad programs before running them. The idea is older than programs. This lesson traces it from a contradiction found in 1901 to the type checker you wrote.</p>
+
+<h3>1. Russell: some questions have no answer because they make no sense</h3>
+<p>Around 1900 logicians were trying to define all of mathematics in terms of sets. Their working assumption was that any property defines a set: the set of all things with that property. In 1901 Bertrand Russell considered the property "is not a member of itself", and the set <em>R</em> of all sets that have it. Is <em>R</em> a member of <em>R</em>? If it is, it lacks the property, so it isn't. If it isn't, it has the property, so it is.</p>
+<p>Russell's repair, published in 1908, was the <strong>theory of types</strong>. Arrange everything in levels. At the bottom are individuals. Above them are sets of individuals, then sets of sets of individuals, and so on. A set may contain only things from the level just below its own. The expression "<em>x</em> is a member of <em>x</em>" then breaks the rules for every <em>x</em>, whatever <em>x</em> is. It is not false. It is not a statement at all, and the question about <em>R</em> can't be asked.</p>
+<p>That is a new way to deal with trouble, and it is the one a type checker uses. A type error such as <code>(+ 1 true)</code> is not a wrong answer. The expression is refused before anyone asks what its value would be.</p>
+
+<h3>2. Church: types for functions</h3>
+<p><a href="#c-cs360-pl3">Lesson 3</a> introduced Alonzo Church's lambda calculus as a tiny programming language. Church created it in the early 1930s as something more ambitious: a foundation for all of logic, built on functions instead of sets. In 1935 two of his own students, Stephen Kleene and J. Barkley Rosser, proved that the logic was inconsistent. Trouble again came from self-application: in the untyped calculus any function can be applied to anything, including itself, which is what lets Lesson 3's term Ω = (λ<em>x</em>. <em>x</em> <em>x</em>) (λ<em>x</em>. <em>x</em> <em>x</em>) reduce forever.</p>
+<p>The calculus of functions, without the logic, survived as a model of computation. For the logic, Church borrowed Russell's remedy. His 1940 paper gives every term a type: there are some base types, and for any types <em>A</em> and <em>B</em> there is the type <em>A</em> → <em>B</em> of functions from <em>A</em> to <em>B</em>. A function of type <em>A</em> → <em>B</em> may be applied only to an argument of type <em>A</em>. This <strong>simply typed lambda calculus</strong> is, almost symbol for symbol, the type system of Lesson 5.</p>
+<p>Self-application is impossible in it. For <em>x</em> <em>x</em> to have a type, <em>x</em> would need a type <em>A</em> → <em>B</em> as the function and the type <em>A</em> as the argument, so <em>A</em> would have to equal <em>A</em> → <em>B</em>, a type that contains itself. Lesson 6's occurs check rejects exactly that. Ω can't be written.</p>
+<p>The price is high. It was later proved that <em>every</em> program in the simply typed lambda calculus terminates. That sounds like a virtue, but CS 320 showed that a language in which every program halts can't express every computable function. Practical typed languages add recursion (Lesson 3's <code>letrec</code>, or loops) back in as a built-in feature, and accept that programs may run forever. A type system always gives up some programs in exchange for a guarantee about the rest, and designers have been choosing where to draw that line ever since.</p>
+
+<h3>3. FORTRAN: types for the machine</h3>
+<p>The first compiler writers knew nothing of this. They had a practical problem. A computer of the 1950s stored whole numbers and numbers with a fractional part (floating point, CS 210) in different formats and used different instructions to add them. A compiler translating <code>A + B</code> had to know which instruction to emit.</p>
+<p>FORTRAN (1957) solved it with a rule that needed no declarations: a variable whose name begins with one of the letters I to N is an integer, and any other is floating point. (This is why programmers still call loop counters <code>i</code>, <code>j</code> and <code>k</code>.) The languages that followed, such as ALGOL 60, had the programmer declare each variable's type. In this tradition a type describes a storage format: how many bits, and how to interpret them. C's types (CS 210) still mean mostly that.</p>
+<p>So by 1960 "type" meant two different things to two groups who rarely spoke: for logicians, a rule that keeps nonsense from being written, and for programmers, an instruction to the compiler about memory.</p>
+
+<h3>4. Propositions as types</h3>
+<p>The two were connected by an observation that still surprises people. The logician Haskell Curry (after whom Lesson 3's currying is named) noticed it in a special case in 1934, and William Howard set it out in full in 1969, in notes that circulated as photocopies for a decade before they were printed.</p>
+<p>Read the type <em>A</em> → <em>B</em> as the statement "<em>A</em> implies <em>B</em>". Then:</p>
+<table>
+  <thead><tr><th>Programming</th><th>Logic</th></tr></thead>
+  <tbody>
+    <tr><td>a type</td><td>a proposition (a statement that may or may not be provable)</td></tr>
+    <tr><td>a program of that type</td><td>a proof of that proposition</td></tr>
+    <tr><td>function type <em>A</em> → <em>B</em></td><td><em>A</em> implies <em>B</em></td></tr>
+    <tr><td>pair type <em>A</em> × <em>B</em></td><td><em>A</em> and <em>B</em></td></tr>
+    <tr><td>variant type with a case for <em>A</em> and a case for <em>B</em> (<a href="#c-cs360-pl4">Lesson 4</a>)</td><td><em>A</em> or <em>B</em></td></tr>
+    <tr><td>applying a function to an argument</td><td>from "<em>A</em> implies <em>B</em>" and "<em>A</em>", conclude "<em>B</em>"</td></tr>
+    <tr><td>type checking</td><td>proof checking</td></tr>
+  </tbody>
+</table>
+<p>For example, the function <code>(lambda (p) (pair (snd p) (fst p)))</code>, which swaps the halves of a pair (<code>fst</code> and <code>snd</code> take a pair's first and second halves), has type <em>A</em> × <em>B</em> → <em>B</em> × <em>A</em>. Read as logic, that type says "if <em>A</em> and <em>B</em>, then <em>B</em> and <em>A</em>", and the function is a proof of it: given evidence for both, it hands back the same evidence in the other order. A proposition that isn't always true, such as <em>A</em> → <em>B</em> for unrelated <em>A</em> and <em>B</em>, is a type that no terminating program has.</p>
+<p>This is the <strong>Curry–Howard correspondence</strong>. It was not designed. The typing rules of the simply typed lambda calculus and the rules of a system of logic that Gerhard Gentzen had devised in the 1930s, for quite other reasons, turned out to be the same rules. The proof assistants described in MATH 120's optional lesson are built on it: in a system such as Lean, to prove a theorem is to write a program whose type is the theorem, and the checker that accepts the proof is a type checker.</p>
+
+<h3>5. Milner and ML</h3>
+<p>In the 1970s Robin Milner's group at the University of Edinburgh was building a program called LCF, which helped a person construct proofs about programs. The user needed a programming language in which to write proof strategies, and the group designed one, calling it the "metalanguage": ML.</p>
+<p>ML had to solve a particular problem. A strategy written by a user might be wrong, and a proof tool that can be tricked into accepting a false theorem is worthless. Milner's solution used types. In ML there was a type <code>thm</code>, for theorems, and the only functions able to create a value of that type were the handful that implemented the rules of logic. A user's strategy could combine those functions in any way it liked, but whatever it returned, if the type checker said it was a <code>thm</code>, it had been built by valid steps. The type system protected the logic. This is the abstraction boundary of CS 102, enforced by a type checker.</p>
+<p>To make that trustworthy, the type system had to be <em>sound</em> in Lesson 5's sense, and Milner proved it, summing up the theorem in a phrase that became famous: "well-typed programs cannot go wrong". To make it bearable to use, he didn't want users to write types everywhere, so his 1978 paper gave an algorithm that works them out, along with the rule that lets one function be used at several types: the type inference and let-polymorphism of Lesson 6. He later learned that the logician Roger Hindley had found the core of it in 1969, which is why it has both names.</p>
+<p>ML outgrew the proof tool it was made for and became a family of languages, including OCaml, whose notation Lessons 4 and 6 borrow. Milner received the Turing Award, computing's highest honor, in 1991.</p>
+<p>Philip Wadler has pointed out how often this field's ideas were found twice, once by a logician and once by a computer scientist who didn't know of the other: Hindley and Milner are one pair. The French logician Jean-Yves Girard (1972) and the American computer scientist John Reynolds (1974) are another. They independently invented the system of types with explicit type parameters that underlies generics in Java and many other languages. When people working on unrelated problems keep arriving at the same structure, it probably was not an arbitrary invention.</p>
+
+<h3>6. Since then</h3>
+<p>Much of the last forty years of language design has been the spread of ML's ideas into mainstream languages, and a search for type systems that reject more bad programs without rejecting too many good ones. Java gained generics in 2004. Rust (2015) uses types to track which part of a program owns each piece of memory, the subject of <a href="#c-cs360-pl8">Lesson 8</a>. And languages that began without static types have acquired optional ones: TypeScript for JavaScript in 2012, and type hints with checkers such as mypy for Python from 2015. Russell's rule against writing nonsense now runs each time a programmer saves a file.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>The simply typed lambda calculus rejects Ω, and also rejects every other program that fails to terminate, along with some useful programs that do terminate. Is a language in which every program halts ever what you want? Think of a configuration file, a database query, or a formula in a spreadsheet.</li>
+  <li>Under the Curry–Howard correspondence, what proposition does the type <em>A</em> → (<em>B</em> → <em>A</em>) express? Write a function with that type, in Lesson 3's notation.</li>
+  <li>FORTRAN's types told the compiler how to store values; ML's types stopped users from forging theorems. Which of these two purposes matters more in the last program you wrote?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> a type system looks like a set of arbitrary restrictions until you see what it was built to prevent. Each rule in Lessons 5 and 6 descends from an attempt to make a certain kind of nonsense impossible to write down.</p>
+`,
+    terms: [
+      ["Theory of types", "Russell's 1908 remedy for his paradox: everything is assigned a level, and expressions that mix levels wrongly, such as 'x is a member of x', are not statements at all."],
+      ["Simply typed lambda calculus", "Church's 1940 system in which every term has a base type or a function type A → B, and a function may be applied only to an argument of its parameter type; every program in it terminates."],
+      ["Curry–Howard correspondence", "The observation that types correspond to logical propositions and programs to proofs: a function type is an implication, a pair type is 'and', a variant type is 'or'."],
+      ["LCF", "The Edinburgh proof tool of the 1970s for which ML was designed as the metalanguage; a type thm ensured that theorems could be made only by valid rules."],
+      ["Hindley–Milner", "The type inference method, with let-polymorphism, found by Hindley (1969) in logic and by Milner (1978) for ML."]
+    ],
+    quiz: [
+      { q: "How did Russell's theory of types deal with the expression 'x is a member of x'?", choices: ["It declared the expression false", "It declared the expression meaningless: a set can contain only things from the level below it, so the expression breaks the rules and isn't a statement", "It declared the expression true only for the empty set", "It removed sets from mathematics"], answer: 1, why: "Rejecting an expression before asking for its value is what a type checker does." },
+      { q: "Why can't the self-application <em>x</em> <em>x</em> be given a type in the simply typed lambda calculus?", choices: ["Variables have no types", "Functions can't take functions as arguments", "x would need type A → B as the function and type A as the argument, so A would have to contain itself", "The calculus has no application"], answer: 2, why: "This is the situation Lesson 6's occurs check rejects." },
+      { q: "Under the Curry–Howard correspondence, a program of type <em>A</em> → <em>B</em> corresponds to:", choices: ["A proof that A implies B", "A counterexample to A", "A set containing A and B", "A storage format for B"], answer: 0, why: "Types are propositions and programs are proofs; applying the function is the step from 'A implies B' and 'A' to 'B'." },
+      { q: "What job did ML's type system do in the LCF proof tool?", choices: ["It made programs run faster", "It chose the storage format of numbers", "It translated proofs into FORTRAN", "It ensured that a value of type thm could only have been produced by the functions implementing valid rules of logic"], answer: 3, why: "A user's strategy could be wrong, but it couldn't forge a theorem." }
+    ],
+    sources: ["seprussell", "septypes", "church40", "backus57", "wadler15", "gordon00", "milner78"]
+  },
+  {
+    id: "whofor",
+    kind: "ethics",
+    title: "Who is a programming language designed for?",
+    minutes: 50,
+    summary: "A language's keywords, error messages, syntax and vocabulary are design decisions, and they are easier for some people than for others. This lesson looks at the evidence about beginners, people who don't read English, and blind programmers, and at what designers have done in response.",
+    notes: `
+<p><a href="#c-cs360-pl8">Lesson 8</a> ended with language design as a set of trade-offs among safety, speed and convenience. All of those are about programs. This lesson is about the people writing them. A programming language is a tool that people have to learn and use, and a tool can fit some hands better than others. Designers choose whose.</p>
+
+<h3>1. Error messages</h3>
+<p>For a beginner, the compiler's error messages are the main way the language talks back. For decades they were written by compiler authors for compiler authors. A missing semicolon in C might be reported several lines later as <code>expected ';' before '}' token</code>, and a type mistake in a template-heavy C++ program can produce pages of text.</p>
+<p>Researchers who watched students found that this mattered more than anyone had assumed. Students often couldn't connect a message to its cause, and many stopped reading messages at all and edited at random until something worked. A 2019 review of more than fifty years of such studies, by Brett Becker and eleven colleagues, concluded that error messages remained a real barrier to learning, and that the advice for writing good ones had been known, and mostly ignored, since the 1970s.</p>
+<p>Some language designers have treated the messages as part of the language. In 2015 Evan Czaplicki rewrote the errors of his language Elm under the heading "compiler errors for humans": each message shows the code in question, says in plain sentences what the compiler expected and what it found, and often suggests a fix. Rust's developers followed, redesigning theirs in 2016. Python's developers did the same from version 3.10 (2021), which began pointing at the exact place and offering hints such as <code>Did you mean ...?</code></p>
+<p>These changes cost the compiler writers real work: a helpful message often needs information that the parser or type checker of Lessons 1 and 5 would otherwise throw away. Whether to spend that effort is a decision about whose time matters.</p>
+
+<h3>2. Syntax, tested</h3>
+<p>Language designers argue about syntax from taste and experience. It can be tested instead. In 2013 Andreas Stefik and Susanna Siebert reported experiments in which people who had never programmed were given short programs in one of several languages, shown a little about each, and asked to write similar ones. One of the "languages" was a fake, called Randomo, whose keywords and symbols had been chosen at random. Novices using Java or Perl were no more accurate than those using Randomo. Those using Python, Ruby or Quorum (Stefik's own language, whose keywords had been chosen by asking novices which words made sense to them) did significantly better.</p>
+<p>The study doesn't show that Java is a bad language. Its syntax serves purposes that a novice's first hour doesn't measure. It does show that familiar notation such as <code>for (int i = 0; i &lt; n; i++)</code> is no more self-explanatory to a newcomer than random symbols. People who already program easily forget this.</p>
+
+<h3>3. English</h3>
+<p>Almost every widely used programming language takes its keywords from English: <code>if</code>, <code>while</code>, <code>return</code>, <code>class</code>. So do the names in their standard libraries, their error messages, their documentation, and most of the questions and answers about them online. Most people in the world don't read English well.</p>
+<p>For an experienced programmer the keywords are a few dozen symbols to memorize. For a child or an adult beginner they are an extra obstacle on top of learning to program. In a 2018 survey by Philip Guo of 840 learners from 86 countries who were not native English speakers, respondents described reading instructional material and understanding error messages as serious barriers. Evidence from Scratch, the block-based language for children, points the same way. Its blocks are translated into dozens of languages, and a 2017 study of its users found that those who worked with blocks in their own language learned new programming concepts faster than similar users working in English.</p>
+<p>There have been responses at several levels.</p>
+<ul>
+  <li><strong>Names.</strong> Since version 3.0 Python has allowed letters from most of the world's writing systems in the names of variables and functions, so <code>цена = 5</code> and <code>价格 = 5</code> are legal. The keywords stay English.</li>
+  <li><strong>Translated keywords.</strong> Hedy, a teaching language created by Felienne Hermans in 2020, lets learners write its keywords in their own language, including languages such as Arabic that are written from right to left, and moves in small steps towards Python.</li>
+  <li><strong>Messages and documentation.</strong> Translating these helps without changing the language at all, and volunteers have translated Python's documentation into many languages.</li>
+</ul>
+<p>There is a real cost on the other side. A program with Chinese identifiers can't easily be read by a maintainer in Brazil, and a single shared vocabulary is part of what lets programmers everywhere use the same libraries and answer each other's questions. The trade is between a low step at the door for each learner and a single room for everyone once inside. It can be eased by starting in a learner's own language and moving later, as Hedy does.</p>
+
+<h3>4. Programming without seeing</h3>
+<p>Blind programmers work with a <strong>screen reader</strong>, a program that speaks the text on the screen, or a device that shows one line at a time in Braille. Code is text, so programming is a more accessible profession than many. But design decisions that are neutral for sighted users are not always neutral here.</p>
+<ul>
+  <li>In Python the structure of a program is carried by indentation, which a screen reader normally doesn't speak. A blind programmer must set the tool to announce the indentation level of each line, and keep track of it by ear. Braces or <code>end</code> keywords are spoken like any other text.</li>
+  <li>Dense punctuation is slow to listen to: <code>});</code> is read as a series of symbol names.</li>
+  <li>An error message that shows the problem with a line of <code>^</code> characters under the code, or by color alone, says nothing through a screen reader.</li>
+  <li>Block-based languages that work by dragging shapes with a mouse were long unusable without sight.</li>
+</ul>
+<p>Quorum began as a project to build a language that blind students could use, which is one reason its designers tested every choice with users. None of this means Python should give up indentation, which the experiments above suggest helps novices who can see. It means a decision that is good on average has losers, and a designer who knows who they are can provide another way in, as editors and screen readers that speak indentation now do.</p>
+
+<h3>5. The words in the language</h3>
+<p>Technical vocabulary is also designed. For decades the usual terms for one device or process controlling others were "master" and "slave", and lists of permitted and forbidden items were "whitelists" and "blacklists". In 2018 a developer proposed removing "master" and "slave" from Python's code and documentation, in favour of words such as "parent" and "worker". The discussion was heated; Guido van Rossum, Python's creator, settled it by accepting most of the changes. In 2020 Git stopped assuming that a repository's first branch is called <code>master</code>, and GitHub began naming it <code>main</code>.</p>
+<p>The argument for such changes is that the old terms casually evoke slavery, and that this is a small daily cost to some colleagues which a rename removes cheaply. Many of the replacements are also clearer: "allowlist" says what it means. The arguments against are that the terms were never meant that way, that renaming breaks scripts and documentation, and that it takes attention from changes that would matter more to the same people. Your view of the balance may differ from your colleagues'. The cost of a rename is small and falls on those doing it, while the cost of keeping a term falls on other people, and the people who bear a cost are usually better placed to say how large it is.</p>
+
+<h3>6. Designing with evidence</h3>
+<p>A common thread runs through these cases. Language designers are expert programmers, mostly fluent in English and mostly sighted, and they naturally design for people like themselves. The remedy is to find out, by experiment and by asking, how a design works for people who are not like the designer. It is the same remedy that software engineering applies to any product, and languages had mostly been exempt from it.</p>
+<p>The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks professionals to be fair and to design systems that are as inclusive and accessible as possible. You may never design a programming language. But you will name functions, write error messages and document libraries, and each of those is a small language that somebody else has to learn.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Find an error message from one of your own programs in an earlier course that confused you at the time. Rewrite it as Elm's designers would. What would the compiler or interpreter have needed to know in order to print your version?</li>
+  <li>Should a team in a non-English-speaking country write its identifiers and comments in its own language? List who gains and who loses, now and in five years.</li>
+  <li>Stefik and Siebert found Java's syntax no easier for novices than random symbols. Does that matter for a language aimed at professionals? What would you want to measure instead?</li>
+</ol>
+`,
+    terms: [
+      ["Screen reader", "A program that speaks the text on a screen, or sends it to a Braille display, so that a blind person can use a computer."],
+      ["Localization", "Adapting software to a language and region, for example by translating its messages, documentation or, in some teaching languages, keywords."],
+      ["Randomo", "The control language in Stefik and Siebert's 2013 experiments, with randomly chosen keywords and symbols; novices did no better with Java or Perl than with it."],
+      ["Evidence-based language design", "Choosing a language's syntax, vocabulary and messages by testing them with the people who will use it, instead of by the designers' taste."]
+    ],
+    quiz: [
+      { q: "What did Stefik and Siebert's 2013 experiments find about novices and syntax?", choices: ["All languages were equally easy", "Novices using Java or Perl were no more accurate than those using a language with randomly chosen keywords, while Python, Ruby and Quorum did better", "Java was the easiest language", "Syntax has no effect on experts"], answer: 1, why: "Notation that experts find natural can be as opaque to a newcomer as random symbols." },
+      { q: "Why is Python's indentation a difficulty for a blind programmer?", choices: ["Python can't be run without a screen", "Indented code is longer", "A screen reader normally doesn't speak leading whitespace, so the program's structure has to be announced and tracked separately", "Blind programmers cannot type spaces"], answer: 2, why: "Braces and end keywords are read aloud like other text; indentation needs a tool set up to announce it." },
+      { q: "What did the 2017 study of Scratch users find?", choices: ["Users working with blocks in their own language learned new concepts faster than similar users working in English", "Translated blocks slowed learners down", "Children prefer text languages", "Language made no difference"], answer: 0, why: "Localized keywords lowered the barrier for learners who don't read English." },
+      { q: "What is a real cost of letting each team write code in its own human language?", choices: ["Programs run more slowly", "Compilers can't parse non-English letters", "It is forbidden by the ACM Code", "People elsewhere can't easily read, maintain or reuse the code"], answer: 3, why: "A shared vocabulary lets programmers everywhere use the same libraries; the trade is between easy entry and one shared community." }
+    ],
+    sources: ["becker19", "elmerrors", "stefik13", "guo18", "dasgupta17", "hedy20", "pep3131", "bpo34605", "acm"]
+  }
+]);

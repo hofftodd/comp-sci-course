@@ -1427,3 +1427,145 @@ CSA.addAsides("cs310", {
     { kind: "practice", title: "When fsync lied", html: `<p>Databases are careful about crashes: PostgreSQL, for example, writes its changes through the page cache and calls <code>fsync</code> before it tells a client that a transaction is committed. In 2018 its developers found that the guarantee they relied on wasn't quite there. On Linux, when writing dirty pages back to the device failed (for instance because a disk returned an error), <code>fsync</code> reported the error once, but the kernel could mark the failed pages clean or drop them; a retried <code>fsync</code> then succeeded, although the data had never reached the disk. PostgreSQL's habit of retrying after a failed <code>fsync</code> could therefore silently lose committed data. The fix, after long discussion between database and kernel developers, was for PostgreSQL to treat a failed <code>fsync</code> as fatal: stop, and recover from its own write-ahead log on restart. The episode, nicknamed "fsyncgate", is a reminder that an interface's error behaviour is part of its contract, and that "it returned success" depends on what success was promised.</p>`, sources: ["fsyncgate"] }
   ]
 });
+
+CSA.addOptional("cs310", [
+  {
+    id: "timeshare",
+    kind: "history",
+    title: "From batch jobs to time-sharing: Atlas, CTSS and Multics",
+    minutes: 50,
+    summary: "How computers went from running one job at a time for one programmer to serving many people at once, and how three systems of the 1960s invented demand paging, the multi-level feedback queue, passwords and the directory tree along the way.",
+    notes: `
+<p>Almost every idea in this course was invented between about 1956 and 1970, by people trying to stop expensive computers from standing idle. This lesson follows three of their systems. The Unix sidebar in <a href="#c-cs310-os1">Lesson 1</a> picks up the story where this lesson ends.</p>
+
+<h3>1. One job at a time</h3>
+<p>An early-1950s computer ran one program at a time, and the programmer operated it personally: sign up for an hour, load the program from punched cards (stiff paper cards, each holding one line of a program as a pattern of holes), run it, and read the result off the console lights or a printout. A machine that cost millions of dollars sat idle while a person thought.</p>
+<p>The first fix was <strong>batch processing</strong>. Programmers handed their card decks to an operator, who copied a batch of them onto magnetic tape. A small permanent program, the <em>monitor</em>, loaded each job from the tape in turn, ran it, wrote its output to another tape, and went on to the next job without a human touching anything. In 1956, programmers at General Motors Research and North American Aviation wrote such a monitor for the IBM 704, called GM-NAA I/O. It is often called the first operating system.</p>
+<p>Batch processing kept the machine busy, but it was miserable for programmers. You handed in a deck and came back hours later, or the next day, for a printout. If it said you had mistyped one character, you fixed the card and waited again. A bug that takes you a minute to find today could take a week.</p>
+
+<h3>2. Atlas: memory that looks bigger than it is</h3>
+<p>Programs were also outgrowing memory. Fast <em>core memory</em> (tiny magnetic rings, one per bit) was very expensive, so machines also had a slower magnetic <em>drum</em>, a spinning cylinder that worked much like the disks of <a href="#c-cs310-os8">Lesson 8</a>. Programmers had to plan by hand which parts of a program were in core at each moment, and copy them in and out themselves.</p>
+<p>The Atlas computer, built at the University of Manchester by a team led by Tom Kilburn with the company Ferranti, and running by 1962, made the machine do this work. Atlas had 16,384 words of core and 98,304 words of drum (a <em>word</em> on Atlas was 48 bits), but a program simply used addresses in one large address space of about a million words. The designers called it the <strong>one-level store</strong>. Memory was divided into pages of 512 words. When a program touched a page that was on the drum, the hardware interrupted it, and the operating system (the Atlas team called it the supervisor) copied the page into core and resumed the program, which never knew. To make room, the supervisor chose a page to write back to the drum, using a "learning program" that watched how each page had been used and tried to predict which would not be needed for the longest time.</p>
+<p>You know all of this from <a href="#c-cs310-os6">Lesson 6</a> under its modern names: virtual memory, the page fault, demand paging and page replacement. Atlas had them first.</p>
+
+<h3>3. CTSS: one computer, many people</h3>
+<p>In 1959 John McCarthy, at MIT, wrote a memo proposing a different way to use a big computer. People think slowly and computers work fast. So let many people sit at typewriter terminals connected to one machine, and let the machine switch among their programs so quickly that each person seems to have the computer to themselves. The idea was called <strong>time-sharing</strong>. Christopher Strachey in Britain published a similar proposal the same year.</p>
+<p>Fernando Corbató's group at the MIT Computation Center built it. In November 1961 they demonstrated the Compatible Time-Sharing System (CTSS) on an IBM 709, with four users at terminals. ("Compatible" meant that the usual batch system could still run in the background.) CTSS later moved to the faster IBM 7094 and served MIT until 1973, with about thirty people able to use it at once.</p>
+<p>Several things in this course were invented for CTSS, because they were needed the moment people shared a machine.</p>
+<ul>
+  <li><strong>The timer interrupt and the scheduler.</strong> A clock interrupted the running program so the supervisor could switch to another user: the preemption of <a href="#c-cs310-os2">Lesson 2</a>. CTSS's scheduler was the first multi-level feedback queue. A program that used up its time slice moved to a lower-priority queue with a longer slice, so short interactive commands finished fast and long computations still made progress.</li>
+  <li><strong>Protection.</strong> One user's bug must not destroy another user's work, so the 7094 was modified to trap any attempt by a user program to touch memory outside its own area or to do input and output directly: the user mode and kernel mode of <a href="#c-cs310-os1">Lesson 1</a>.</li>
+  <li><strong>Private files and passwords.</strong> Each user got a directory of files that stayed on disk between sessions, and had to type a password to log in. This was one of the first uses of passwords on a computer. Their first leak followed soon. One day in 1966, an administrator's mistake swapped the file holding the message of the day with the file holding every user's password, stored as plain text, so each person who logged in was shown everyone's password.</li>
+  <li><strong>Talking to each other.</strong> In 1965 Tom Van Vleck and Noel Morris wrote a MAIL command that let one CTSS user leave a message for another, an early form of email. People sharing a computer turned out to want to share with each other.</li>
+</ul>
+<p>The biggest change was to programming itself. With a terminal, you could type a command, see what happened and try again within seconds. Debugging became a conversation.</p>
+
+<h3>4. Multics: the computer utility</h3>
+<p>CTSS was an experiment. Its successor was meant to be the real thing: a <strong>computer utility</strong> that would supply computing to a whole community the way a power station supplies electricity, running all day, every day, for hundreds of users. In 1965 MIT's Project MAC, Bell Telephone Laboratories and General Electric announced the plan in six papers at a single conference. The system was named Multics (Multiplexed Information and Computing Service), and General Electric built a new machine for it, the GE 645.</p>
+<p>Multics combined the ideas above and added more:</p>
+<ul>
+  <li>virtual memory for every process, as on Atlas, with each process's address space divided into separately protected <em>segments</em>, one per program or data file;</li>
+  <li>a file system shaped as a tree of directories within directories, the first of its kind, which <a href="#c-cs310-os7">Lesson 7</a>'s file systems inherit;</li>
+  <li><strong>rings of protection</strong>: instead of just two modes, a series of numbered rings from most to least trusted, so that parts of the system itself could run with less than full power;</li>
+  <li>the system itself written in a high-level language, PL/I, when operating systems were written in assembly; and</li>
+  <li>security as a design goal from the start, since a utility's customers wouldn't trust each other.</li>
+</ul>
+<p>It was too much at once. The software was years late and at first painfully slow. In April 1969 Bell Labs withdrew, and two of its people went on to write Unix, a deliberately small system that kept Multics's best ideas (Lesson 1's sidebar). But Multics did not fail. MIT opened it to users later in 1969. General Electric's computer business was bought by Honeywell, which sold Multics commercially to universities, companies and governments, and it earned a reputation for reliability and security. The last Multics system, at Canada's Department of National Defence in Halifax, was shut down at the end of October 2000.</p>
+
+<h3>5. Why the early systems thrashed</h3>
+<p>The first time-sharing systems with paging had an alarming habit. As more users logged in, the system got slower, as expected, and then with a few more users it collapsed and did almost no work at all. In 1968 Peter Denning, who had studied the problem as a doctoral student at MIT, explained it. Each program needs a certain set of pages in memory to make progress: its <strong>working set</strong>. If the working sets of all the running programs don't fit in memory together, every page fault steals a page that another program is about to need, and the machine spends its time moving pages. That is the thrashing of <a href="#c-cs310-os6">Lesson 6</a>, and Denning's remedy is the one you learned there: run only as many programs as fit.</p>
+
+<h3>6. What lasted</h3>
+<p>Time-sharing as a business faded in the 1980s, when a personal computer became cheap enough that nobody needed to share one. The mechanisms stayed, because one person now runs dozens of programs at once: processes, preemptive scheduling, virtual memory, protected kernels, file trees and logins are in every laptop and phone. The computer utility came back too. A company that rents processors and storage in someone else's datacenter by the hour is buying what the Multics papers of 1965 described.</p>
+<p>Corbató received the Turing Award, computing's highest honor, in 1990. His lecture, "On Building Systems That Will Fail", drew a lesson from CTSS and Multics: ambitious systems are so complex that mistakes are certain, so their designers should expect failures and plan how the system will contain and recover from them, instead of assuming everything will work.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Batch processing wasted programmers' time to save machine time; time-sharing did the opposite. What changed in the relative cost of the two, and where do you see the same trade today?</li>
+  <li>The CTSS password leak happened because passwords were stored as plain text in an ordinary file. What would you change so that the same administrator's mistake did less harm?</li>
+  <li>Multics tried to do everything, and Unix deliberately did less. Which features of Multics listed above did Unix keep, according to Lessons 1 and 7, and which did it leave out?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> the mechanisms in this course are answers to problems people actually had. Knowing the problem makes the mechanism easier to remember and easier to question.</p>
+`,
+    terms: [
+      ["Batch processing", "Running jobs one after another from a queue with no interaction: programmers submit a job and collect its output later."],
+      ["Time-sharing", "Letting many people use one computer at once from terminals, by switching the processor among their programs quickly enough that each seems to have the machine to themselves."],
+      ["One-level store", "The Atlas designers' name for virtual memory: a program uses one large address space, and the system moves pages between fast memory and the drum automatically."],
+      ["Computer utility", "The 1960s idea, behind Multics, of supplying computing to a community from a central system, as a power station supplies electricity."],
+      ["Rings of protection", "A Multics generalization of user and kernel mode: several numbered privilege levels from most to least trusted."]
+    ],
+    quiz: [
+      { q: "What was the main drawback of batch processing for programmers?", choices: ["The computer sat idle between jobs", "They waited hours or longer for each run's results, so fixing a small error was very slow", "Programs could not use magnetic tape", "Only one programmer was allowed to submit jobs each day"], answer: 1, why: "Batch monitors kept the machine busy, but the programmer got one attempt per turnaround, often hours long." },
+      { q: "What did Atlas's 'one-level store' do when a program used a page that was on the drum?", choices: ["It stopped the program with an error", "It asked the programmer to load the page", "The hardware interrupted the program, the supervisor copied the page into core memory, and the program continued", "It moved the whole program to the drum"], answer: 2, why: "This is demand paging: a page fault, handled invisibly by the operating system." },
+      { q: "Why did CTSS need the computer's hardware to trap user programs that touched memory outside their own area?", choices: ["To make programs run faster", "Because several people's programs now shared the machine, and one program's bug must not damage another's", "Because the IBM 7094 had too little memory", "To let batch jobs run in the background"], answer: 1, why: "Sharing forces protection. This is the origin of user mode and kernel mode." },
+      { q: "According to Denning's 1968 explanation, why did early paged time-sharing systems collapse when a few more users logged in?", choices: ["The scheduler's queues overflowed", "The password file grew too large", "The drum wore out", "The running programs' working sets no longer fit in memory together, so the system spent its time moving pages"], answer: 3, why: "That is thrashing. The remedy is to run only as many programs as have working sets that fit." }
+    ],
+    sources: ["corbato62", "atlas62", "multicians", "denning68", "corbato91", "ostep"]
+  },
+  {
+    id: "gatekeeper",
+    kind: "ethics",
+    title: "Who decides what your computer runs?",
+    minutes: 50,
+    summary: "The operating system decides what every program may do, so whoever controls the operating system makes choices for its users: what apps can see, which apps can be installed, and how long a device stays safe to use.",
+    notes: `
+<p><a href="#c-cs310-os1">Lesson 1</a> described the kernel as the one program that runs in kernel mode and decides what every other program may do. That makes the company or community that writes an operating system very powerful. A billion people may live with its defaults. This lesson looks at three kinds of decision an operating system makes for its users, and at who should make them.</p>
+
+<h3>1. What a program may see</h3>
+<p>The Unix permissions of Lessons 1 and 7 were designed for time-sharing. They protect one <em>user's</em> files from another user. Every program you run acts with all of your rights, so on a classic desktop system any program you start can read your documents, your photos and your browser's saved data. That was reasonable when you wrote or chose every program yourself. It is a poor fit for a phone with a hundred apps from a hundred companies, some of which earn their money from personal data.</p>
+<p>Phone operating systems therefore use the kernel's protection differently. On Android, each app is installed as its own Linux user, with its own user ID, so the kernel's ordinary permission checks keep apps out of each other's files. Each app runs in a <strong>sandbox</strong>: a restricted environment in which a program can reach only its own files and must ask the operating system for anything else. To use the camera, the microphone, the contacts or the location, the app must hold a <strong>permission</strong>, and since Android 6.0 (2015) the system asks the user to grant sensitive permissions while the app is running, when it first needs them. Apple's iOS works on the same principles.</p>
+<p>The details of these prompts are design decisions with large effects. In April 2021 Apple's iOS 14.5 introduced App Tracking Transparency. An app must now ask, in a prompt whose form Apple designed, before it <em>tracks</em> the user, meaning before it links what the user does in the app with data about them collected by other companies' apps and websites, for advertising. The choice had always existed, deep in the settings; what changed was that the system asked the question and that "no" became as easy as "yes". Most users said no. Meta, which owns Facebook, told investors in February 2022 that the change would cost it about 10 billion dollars in revenue that year.</p>
+<p>Many privacy advocates welcomed the change. Advertisers and some regulators pointed out that Apple also sells advertising, and that the rule weakened its rivals. In 2025 France's competition authority fined Apple 150 million euros, finding that the way the prompt was implemented was unfair to other publishers, while accepting that its privacy goal was legitimate. The same decision protected users and helped the decision-maker's business, and both statements can be true at once.</p>
+
+<h3>2. Which programs may be installed</h3>
+<p>On a desktop computer you can usually install any program from anywhere. On an iPhone, for most of its history, the only way to install an app has been Apple's App Store. Apple reviews every app and every update, can refuse or remove any of them, and requires apps that sell digital goods to use its payment system, on which it charges a commission of up to 30%. Android allows other stores and direct installation (called <strong>sideloading</strong>), although most users stay with Google's store.</p>
+<p>There are real arguments on both sides.</p>
+<ul>
+  <li><strong>For a single gate.</strong> Review catches much malware and many scams before they reach users. A phone holds bank apps, messages and location history, and most owners can't judge whether a download is safe. A store that can remove a harmful app from every phone at once protects people who would not protect themselves.</li>
+  <li><strong>Against it.</strong> Whoever controls the gate decides which software may exist. Apple has refused apps that compete with its own, and it removes apps when governments require it: in 2017 it took VPN apps (which let users reach blocked websites) out of its store in China. A user there had no other way to install them. The commission is a cost that developers pass on to users, set by a company with no competitor on its own platform.</li>
+</ul>
+<p>The European Union has decided that this power needs rules. Its Digital Markets Act (2022) applies to the largest platforms, which it calls <strong>gatekeepers</strong>. Among other duties, a gatekeeper's operating system must allow users to install apps and app stores from other sources, must let users remove preinstalled apps and change defaults such as the browser, and must let developers tell customers about cheaper offers elsewhere. The duties took effect in March 2024, when Apple began to allow other app stores on iPhones in the EU. In April 2025 the European Commission fined Apple 500 million euros for still restricting what developers could tell their customers. Apple maintains that the law makes its users less safe.</p>
+
+<h3>3. How long the device stays safe</h3>
+<p>Every operating system has bugs that attackers can use (CS 380 studies them). The vendor fixes them with updates. When updates stop, the device keeps working, but each newly discovered hole stays open, and the machine gradually becomes unsafe to connect to a network. So the vendor's support period decides the useful life of the hardware.</p>
+<p>Microsoft ended free support for Windows 10 on 14 October 2025. Its successor, Windows 11, refuses to install on computers without certain newer hardware, including a security chip called a TPM 2.0 and a processor from a list of supported models, so many computers that ran Windows 10 well cannot be upgraded. In 2023 the research firm Canalys estimated that about 240 million such PCs, roughly a fifth of those running Windows 10, would become electronic waste as a result. Microsoft offered consumers one further year of security updates, to October 2026, for 30 dollars or at no charge to those who sign in with a Microsoft account.</p>
+<p>Phones have had it worse: for years many Android phones received updates for only two or three years. Here regulation and competition have both moved. In 2023 and 2024 Google and Samsung began promising seven years of updates for their leading phones, and since June 2025 an EU regulation has required makers of phones and tablets sold there to provide operating system updates for at least five years after the model is last sold.</p>
+<p>The questions are of the same kind as before. Requiring newer hardware lets an operating system rely on security features, which protects users. It also sells new computers, and its costs fall on the people least able to pay, and on the environment (CS 230's optional lesson on the physical cost of hardware counted them). An owner who can install a different operating system, such as Linux, has a way out. An owner of a locked device doesn't.</p>
+
+<h3>4. Who gets into the kernel</h3>
+<p>One more gate matters for this course: who may load code into the kernel. A driver or a security product that runs in kernel mode can see everything and, if it has a bug, can crash the machine, since nothing sits above the kernel to catch it (Lesson 1). On 19 July 2024 a faulty update to a security product from the company CrowdStrike, which ran as a Windows kernel driver, crashed about 8.5 million computers and stopped airlines, hospitals and banks around the world. Each machine had to be repaired by hand.</p>
+<p>Apple has pushed such products out of the macOS kernel, into user-mode services with limited rights. Microsoft said after the incident that it would move in the same direction; it had earlier been obliged, by a 2009 agreement with the European Commission, to give other companies' security products the same access to Windows as its own. Openness to competitors and protection from their mistakes pulled in opposite directions.</p>
+
+<h3>Weighing it</h3>
+<p>None of these is a purely technical question, and none has an answer that is best for everyone. A few questions help in any such case.</p>
+<ul>
+  <li><strong>Who benefits and who pays?</strong> Be suspicious, but not cynical, when the party making a decision also profits from it. The privacy prompt and the store review both do real good.</li>
+  <li><strong>Can the user overrule it?</strong> A default that an informed owner can change is very different from a lock. But most users never change defaults, so the default is still a decision made for them.</li>
+  <li><strong>Who is protected, and from whom?</strong> A restriction that protects an inexperienced user from criminals may also "protect" them from a competitor's better product.</li>
+  <li><strong>What happens at the end?</strong> A system is responsible for the people who still depend on it when the vendor has lost interest.</li>
+</ul>
+<p>The ACM Code of Ethics from CS 100 <a href="#c-cs100-u3">Lesson 3</a> asks computing professionals to respect privacy and to give users the ability to make informed choices. If you ever work on a platform, such choices will be part of your job.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Your grandmother's phone allows only the official app store. Your own lets you install anything. Is it right for one operating system to treat these two owners the same way? If not, how should it tell them apart?</li>
+  <li>Windows 11's hardware requirements improve security for the people who can meet them. Argue for and against the decision from the point of view of (a) a security engineer at Microsoft, (b) a school with 300 five-year-old computers.</li>
+  <li>After the 2024 CrowdStrike incident, should operating systems forbid all third-party code in the kernel? Who would lose something if they did?</li>
+</ol>
+`,
+    terms: [
+      ["Sandbox", "A restricted environment in which a program can reach only its own files and must ask the operating system for anything else."],
+      ["Permission (app)", "The operating system's record that the user has allowed an app to use a sensitive resource such as the camera, contacts or location."],
+      ["Sideloading", "Installing an app from somewhere other than the platform's official store."],
+      ["Gatekeeper", "The EU Digital Markets Act's term for a very large platform, such as a phone operating system, that other businesses must pass through to reach users."],
+      ["End of support", "The date after which a vendor stops fixing security holes in a product; the product still runs but becomes steadily less safe."]
+    ],
+    quiz: [
+      { q: "Why are classic Unix permissions a poor fit for a phone with apps from many companies?", choices: ["They are too slow for phones", "They protect one user's files from other users, but every program a user runs gets all of that user's rights", "They cannot protect files at all", "Phones do not have a kernel"], answer: 1, why: "Android reuses the mechanism by making each app its own user, so the kernel's checks separate apps." },
+      { q: "What did Apple's App Tracking Transparency (2021) change?", choices: ["It made tracking impossible on iPhones", "It removed advertising from apps", "It made apps ask, in a system prompt, before linking a user's activity with data from other companies' apps and sites", "It charged apps a fee for each user tracked"], answer: 2, why: "The choice moved from deep in the settings to a prompt where refusing was as easy as agreeing, and most users refused." },
+      { q: "Which of these does the EU's Digital Markets Act require of a gatekeeper's operating system?", choices: ["That it review every app for malware", "That it allow users to install apps and app stores from other sources", "That it be open source", "That it provide security updates for ten years"], answer: 1, why: "The Act targets the gatekeeper's control over which software reaches users; it also lets developers tell customers about offers elsewhere." },
+      { q: "A computer's operating system has passed its end of support. What is the main consequence?", choices: ["The computer stops working on that date", "Installed programs are deleted", "The computer runs more slowly", "Newly discovered security holes are no longer fixed, so the computer becomes less safe to use over time"], answer: 3, why: "The hardware and software still run; what stops is the supply of fixes." }
+    ],
+    sources: ["androidperms", "appleatt", "dma", "win10eos", "canalys23", "euecodesign23", "crowdstrike24", "acm"]
+  }
+]);

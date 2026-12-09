@@ -1670,3 +1670,158 @@ CSA.addAsides("cs340", {
     { kind: "ethics", title: "Deleting data is harder than it looks", html: `<p>Privacy laws such as the EU's GDPR give people a "right to erasure": in many circumstances an organization must delete their personal data on request. In a database, <code>DELETE</code> removes a row from the table, but copies remain. The write-ahead log holds its old values; replicas hold their own copies; backups taken last month hold the row as it was; and the page it lived on may still contain its bytes until they are overwritten (SQLite's <code>PRAGMA secure_delete</code> zeroes deleted content for this reason). Honest systems decide in advance how long logs and backups are kept, so that deleted data really disappears within a stated time, and some encrypt each person's data with their own key and delete the key on request ("crypto-shredding"), which makes every remaining copy unreadable at once. Designing for deletion is far easier than retrofitting it, and it is a question to ask at the ER-model stage: what personal data do we really need to keep, and for how long?</p>`, sources: ["gdpr", "sqlitedocs"] }
   ]
 });
+
+CSA.addOptional("cs340", [
+  {
+    id: "txhist",
+    kind: "history",
+    title: "The invention of the transaction: from airline seats to ACID",
+    minutes: 50,
+    summary: "How selling airline seats from one shared computer forced engineers to face lost updates and crashes, how Jim Gray and his colleagues turned an old idea from commerce into the transaction, and where the letters A, C, I and D came from.",
+    notes: `
+<p><a href="#c-cs340-db7">Lesson 7</a> introduced transactions and the ACID properties as if they had always been there. They were worked out over about twenty years, by people whose systems were losing customers' reservations and money. This lesson tells how. The sidebar in <a href="#c-cs340-db1">Lesson 1</a> told the other half of the story of the 1970s, Codd's relational model.</p>
+
+<h3>1. The last seat on the plane</h3>
+<p>In the 1950s an airline booked seats by hand. At American Airlines, clerks sat around a rotating shelf of cards, one card per flight, and marked each sale; selling one ticket meant phone calls between offices and took a long time, and flights were both oversold and flown with seats that could have been sold. In 1953 the airline's president and an IBM salesman happened to sit next to each other on a flight, and the conversation led to a joint project. Its result, SABRE, began running in the early 1960s and was in full service by the end of 1964. Travel agents' terminals across the United States were connected by telephone lines to a pair of IBM computers in New York State that held every seat on every flight.</p>
+<p>SABRE was one of the first large <strong>online transaction processing</strong> systems: many people at terminals, each making small, quick changes to shared data, all day. That is a different kind of work from the batch jobs computers had run before, and it produced new kinds of failure.</p>
+<ul>
+  <li>Two agents in different cities look at the same flight, both see one seat left, and both sell it. This is the lost update of Lesson 7.</li>
+  <li>The computer fails after it has taken a seat out of the inventory but before it has recorded the passenger's name. The seat is now sold to nobody.</li>
+</ul>
+<p>SABRE's programmers, and those of the banking and manufacturing systems that followed (such as IBM's IMS, first used to keep track of the parts of the Apollo moon rockets), handled these problems case by case, inside each application program, in assembly language. Every team invented its own locking and its own way to clean up after a crash, and got some of it wrong.</p>
+
+<h3>2. System R and the idea of a transaction</h3>
+<p>In the mid-1970s IBM's San Jose laboratory built System R to show that Codd's relational model could be made practical (Lesson 1's sidebar). A relational database promised that programmers would say <em>what</em> data they wanted and the system would work out how. The System R group saw that the same promise ought to cover concurrency and failures: the application programmer should not have to write locking or recovery code at all.</p>
+<p>The member of the group who took charge of that part was Jim Gray, then in his early thirties. The idea he and his colleagues settled on was to let the programmer mark a group of operations as one unit, a <strong>transaction</strong>, and make the system responsible for two guarantees about every transaction: it runs as if no other transaction were running at the same time, and it happens completely or not at all.</p>
+<p>Two papers from the group laid the foundations of Lesson 7.</p>
+<ul>
+  <li>In 1976 Kapali Eswaran, Gray, Raymond Lorie and Irving Traiger defined what it means for transactions running at the same time to be correct: the result must equal that of running them one after another in some order. They proved that if every transaction takes locks before using data and takes no new lock after it has released one, this is guaranteed. These are Lesson 7's serializability and two-phase locking.</li>
+  <li>For failures, System R kept a log, and Gray set out the rule that makes a log trustworthy: write the log record to disk before the change it describes. That is the write-ahead logging of <a href="#c-cs340-db8">Lesson 8</a>.</li>
+</ul>
+
+<h3>3. An old idea from commerce</h3>
+<p>In 1981 Gray wrote a short paper for a general audience of computer scientists, "The Transaction Concept: Virtues and Limitations". It begins far from computers. People have recorded business dealings for thousands of years, he pointed out, on clay tablets in ancient Sumer and later in bound ledgers, and the rules of bookkeeping already contain the idea. A bookkeeper never erases an entry in a ledger. A mistake is corrected by adding a new entry that cancels it, so the ledger is a complete history, and the current state of the business can always be recomputed from it. A database log is the same thing.</p>
+<p>The paper then named the properties a transaction should have: <strong>consistency</strong> (it obeys the rules of the business), <strong>atomicity</strong> (it happens entirely or not at all) and <strong>durability</strong> (once committed, it survives failures). Two years later the German researchers Theo Härder and Andreas Reuter, in a survey of recovery methods, added <strong>isolation</strong> as a fourth property in its own right and arranged the initials into a word: ACID.</p>
+<p>The name was a success, perhaps too much of one. As Lesson 7 warned, the letters are not equally sharp. Atomicity, isolation and durability are things the database does. Consistency is mostly the application's job: the database checks declared constraints, but only the programmer knows the rules of the business.</p>
+
+<h3>4. Measuring it</h3>
+<p>By the early 1980s several companies sold transaction processing systems, and each advertised speeds measured by a test of its own choosing. In 1985 Gray, who had moved to Tandem Computers, a company whose machines were built to keep running when parts failed, circulated a proposal among two dozen colleagues across the industry. It was published in the magazine <em>Datamation</em> under the byline "Anon et al.", as "A Measure of Transaction Processing Power". It defined a standard test based on a bank: each transaction takes money in or out of one account and updates the records of the teller and branch involved. A system's score was how many such transactions it completed per second, together with its cost.</p>
+<p>The idea of a shared, public, precisely specified benchmark led to the founding in 1988 of the Transaction Processing Performance Council (TPC), whose benchmarks are still used to compare databases. A typical large system of 1985 managed a few dozen to a few hundred of these transactions per second. Today's can handle many thousands on one machine. The benchmark's rules were careful about ACID: a system had to keep all four properties while being measured, or its number didn't count.</p>
+<p>At Tandem, Gray also studied why computers fail. His 1985 report "Why Do Computers Stop and What Can Be Done About It?" examined real outages of fault-tolerant systems and found that hardware, which the machines were designed to survive, was no longer the main cause. Mistakes in software and by the people operating the system were.</p>
+
+<h3>5. Making recovery precise</h3>
+<p>Early recovery methods worked but were hard to reason about and sometimes slow. In 1992 C. Mohan and four colleagues at IBM published ARIES, a recovery method that put the pieces of Lesson 8 into one carefully argued design: write-ahead logging, a log sequence number on every page so that redo knows whether a change is already there, redoing all logged changes after a crash before undoing those of unfinished transactions, and logging the undo steps themselves so that a crash during recovery is harmless. Most relational databases since have used ARIES or something close to it.</p>
+
+<h3>6. Jim Gray</h3>
+<p>Gray received the Turing Award, computing's highest honor, in 1998, for his work on databases and transaction processing. With Andreas Reuter he wrote the standard textbook of the field. He was known for answering anyone who wrote to him and for giving credit to others; the anonymous byline of the benchmark paper was his idea, so that it would belong to the whole industry.</p>
+<p>On 28 January 2007 he sailed alone from San Francisco towards the Farallon Islands, about 27 miles offshore, to scatter his mother's ashes, and did not return. The Coast Guard searched for days. Then friends and colleagues organized a search of their own: they obtained fresh satellite photographs of the ocean, and thousands of volunteers examined them online, square by square, for a sign of his boat. Nothing was found.</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>Before System R, each application wrote its own locking and recovery code. List two reasons why moving these into the database made systems more reliable, apart from saving programmers' time.</li>
+  <li>A bookkeeper never erases a ledger entry. Where in Lessons 7 and 8 does a database follow the same rule, and where (think of the "right to erasure" sidebar in Lesson 8) does that rule cause a problem?</li>
+  <li>The 1985 benchmark required systems to keep ACID while being measured. What might vendors have done if it hadn't? Why does a benchmark need rules about correctness as well as speed?</li>
+</ol>
+<p class="note"><strong>Why it matters:</strong> a transaction is an agreement about who is responsible for what. The application says which operations belong together, and the database promises the rest. Knowing that this division was designed, and why, helps you notice when a system you use has quietly dropped part of the promise.</p>
+`,
+    terms: [
+      ["Online transaction processing (OLTP)", "Work in which many users at once each make small, quick reads and changes to shared data, as in reservations, banking and sales."],
+      ["Transaction concept", "Gray's formulation: the programmer groups operations into a unit, and the system guarantees that the unit happens entirely or not at all and is not disturbed by other units running at the same time."],
+      ["ACID", "Atomicity, consistency, isolation, durability; the acronym was coined by Härder and Reuter in 1983, building on Gray's 1981 paper."],
+      ["Benchmark", "A standard, precisely specified test used to compare the performance of different systems."],
+      ["ARIES", "A recovery method published by Mohan and colleagues at IBM in 1992, combining write-ahead logging, redo of all logged changes and logged undo; the basis of recovery in most relational databases."]
+    ],
+    quiz: [
+      { q: "Which problem from Lesson 7 did early airline reservation systems meet when two agents sold the last seat on a flight at the same moment?", choices: ["A deadlock", "A lost update", "A dirty write to the log", "A full table scan"], answer: 1, why: "Both agents read 'one seat left' and both wrote a sale; one update overwrote the other." },
+      { q: "What did the System R group decide about locking and recovery?", choices: ["Each application should write its own, as before", "They were unnecessary in a relational database", "The programmer should mark groups of operations as transactions and the system should take care of concurrency and failures", "They should be handled by the operating system"], answer: 2, why: "The programmer says which operations belong together; the database guarantees the rest." },
+      { q: "Where does the acronym ACID come from?", choices: ["Codd's 1970 paper on the relational model", "The SQL standard of 1986", "The SABRE project", "Härder and Reuter's 1983 survey, which added isolation to the three properties in Gray's 1981 paper"], answer: 3, why: "Gray named consistency, atomicity and durability; Härder and Reuter added isolation and made the word." },
+      { q: "In his 1981 paper, what did Gray compare a database log to?", choices: ["A bookkeeper's ledger, in which entries are never erased and mistakes are corrected by new entries", "A library catalogue", "A telephone directory", "A stack of punched cards"], answer: 0, why: "The complete history lets the current state be recomputed, which is what recovery does." }
+    ],
+    sources: ["ibmsabre", "eswaran76", "gray81", "haerder83", "anon85", "mohan92", "turinggray"]
+  },
+  {
+    id: "blacklist",
+    kind: "ethics",
+    title: "Records that accuse: the Dutch childcare benefits scandal",
+    minutes: 55,
+    summary: "A government database that marked parents as suspected fraudsters, on unchecked information they could not see or correct, helped to ruin tens of thousands of families and brought down a government. This lesson looks at what went wrong in the data, and what a database designer can do about it.",
+    notes: `
+<p>The ethics sidebar in <a href="#c-cs340-db8">Lesson 8</a> was about data that should disappear and doesn't. This lesson is about data that should never have been believed. Its main case comes from the Netherlands, a wealthy country with a well-run government, which is part of why it is worth studying.</p>
+
+<h3>1. What happened</h3>
+<p>Dutch parents who work can claim a benefit from the government towards the cost of childcare. The tax authority pays it in advance, every month, and checks afterwards whether each family was entitled to what it received. A family might receive well over ten thousand euros a year.</p>
+<p>From about 2013, after a widely reported case of organized fraud, politicians demanded strictness, and the tax authority's rules became severe. If a check found something wrong with a claim, such as a missing signature, a form that arrived late or a part of the childcare fee that the parents had not yet paid themselves, the authority could demand back <em>everything</em> the family had received, for that year and sometimes several years: often tens of thousands of euros. Parents who were marked as having acted deliberately or with gross negligence were refused the usual arrangement for repaying in instalments. Many had done nothing more than make a mistake on a form, and some had made no mistake at all.</p>
+<p>Families lost their savings, cars and homes. Marriages broke up, people lost their jobs, and in more than a thousand of the affected families children were taken into care. For years parents who protested were not told what they were supposed to have done wrong.</p>
+<p>In December 2020 a committee of the Dutch parliament published its report, titled <em>Ongekend onrecht</em>, "Unprecedented Injustice". It found that the basic principles of the rule of law had been violated, and it blamed ministers, the tax authority, parliament itself (which had written the harsh law) and the courts (which had upheld the demands for years). In January 2021 the government resigned. More than 25,000 families were at first recognized as victims and offered at least 30,000 euros each. The number of parents recognized has since grown to several tens of thousands.</p>
+
+<h3>2. The data behind it</h3>
+<p>Harsh law was the root. But two pieces of data handling, both investigated by the Dutch data protection authority, decided <em>who</em> the harshness fell on.</p>
+<p><strong>A column used for the wrong purpose.</strong> To decide which applications its staff should examine by hand, the tax authority used a risk model: a program that gave each application a score based on its features. One of the features was whether the applicant had Dutch nationality. The authority's systems also held the dual nationality of about 1.4 million people, data it had been required to delete years earlier, and staff used nationality when choosing whom to investigate for fraud. Nationality had been collected for a lawful reason: whether someone may live in the Netherlands affects whether they are entitled to the benefit. Using it to decide whom to <em>suspect</em> was a different purpose, and the regulator found it both unlawful and discriminatory. In 2021 it fined the tax authority 2.75 million euros.</p>
+<p><strong>A blacklist.</strong> The authority also kept an application called FSV (in English, roughly "fraud signalling facility"). It was a list of people about whom there was some sign of possible fraud. By the time it was switched off, in February 2020, it held entries on roughly 270,000 people. The regulator's findings read like a list of everything this course would tell you not to do:</p>
+<ul>
+  <li>Entries could be unchecked tips, or requests for information from other agencies, recorded as if they were grounds for suspicion. Nothing distinguished "someone phoned in an accusation" from "an inspector established this".</li>
+  <li>Many entries were wrong or out of date, and there was no procedure for reviewing or removing them. Data stayed far longer than any rule allowed.</li>
+  <li>The people listed were not told, so they could not ask for corrections.</li>
+  <li>Thousands of employees could look at the list, and it was consulted in ordinary decisions. A person who appeared on it could be refused a payment arrangement or have a harmless request treated as suspect. Information from it was passed to other organizations.</li>
+  <li>Entries included things such as nationality, and medical details from tax returns, used as signs of risk.</li>
+</ul>
+<p>In 2022 the regulator fined the tax authority a further 3.7 million euros for the list, at the time its largest fine for a government body.</p>
+
+<h3>3. A second example: the Gangs Matrix</h3>
+<p>This pattern is not Dutch. After riots in London in 2011, the Metropolitan Police created the Gangs Violence Matrix, a database of people it believed to be involved with gangs, each given a score and a rating of red, amber or green. In 2018 the human rights organization Amnesty International reported that 78% of the people on it were Black, far above their share of those the police's own figures held responsible for serious youth violence, and that a large proportion of the people listed, about 40%, had no record of involvement in any violent offence. Some had been added because of who their friends or relatives were, or what music videos they had shared.</p>
+<p>The same year, the UK's data protection regulator found that the Matrix broke data protection law. Listings were shared with housing providers, schools and job centres, where "gang member" could cost a family its home or a young person a place; green-rated people were treated much like red; and there was no clear rule for getting off the list. One local council had sent an unredacted copy to others, and it reached gang members themselves. After a legal challenge the police removed more than a thousand names, and in 2024 they stopped using the Matrix.</p>
+
+<h3>4. What a database designer can do</h3>
+<p>In both cases a row in a table stood for a human judgment ("possible fraudster", "gang nominal"), and then travelled, through queries and joins, to people who treated it as a fact. The design of the schema (<a href="#c-cs340-db4">Lesson 4</a>) is where much of this can be prevented. Europe's data protection law, the GDPR, states the relevant principles, and each one translates into something you can build.</p>
+<table>
+  <thead><tr><th>Principle (GDPR Article 5)</th><th>What it asks</th><th>In the database</th></tr></thead>
+  <tbody>
+    <tr><td>Purpose limitation</td><td>Data collected for one purpose isn't reused for an incompatible one.</td><td>Record the purpose with the data. Give each application a view (<a href="#c-cs340-db3">Lesson 3</a>) containing only the columns its purpose needs, so that a risk model cannot read <code>nationality</code> at all.</td></tr>
+    <tr><td>Data minimization</td><td>Keep only what the purpose needs.</td><td>Question every column at the design stage. A column that doesn't exist can't be misused.</td></tr>
+    <tr><td>Accuracy</td><td>Personal data is correct and kept up to date; wrong data is fixed or erased.</td><td>Store where each record came from: who entered it, when, from what source, and whether anyone has verified it. Keep "allegation" and "finding" as different values, never one flag.</td></tr>
+    <tr><td>Storage limitation</td><td>Data is kept no longer than needed.</td><td>Give sensitive rows a review or expiry date, and run the job that enforces it.</td></tr>
+    <tr><td>Integrity and confidentiality</td><td>Only those who need the data can reach it.</td><td>Grant access narrowly, and log every read of a sensitive table as well as every write.</td></tr>
+  </tbody>
+</table>
+<p>The GDPR also gives the person described rights that a system must be able to serve: to see the data held about them, to have errors corrected, and not to be subject to a decision with serious effects that is made by automated processing alone. A database in which you cannot find everything held about one person, or cannot tell where a value came from, cannot honour these rights however willing its owners are.</p>
+<p>A small example of the difference a schema makes. Compare</p>
+<pre data-label="SQL"><code>CREATE TABLE fraud_list (person_id INTEGER, reason TEXT);</code></pre>
+<p>with</p>
+<pre data-label="SQL"><code>CREATE TABLE signals (
+  signal_id   INTEGER PRIMARY KEY,
+  person_id   INTEGER NOT NULL REFERENCES people(person_id),
+  kind        TEXT NOT NULL CHECK (kind IN ('tip', 'request', 'inspection_finding')),
+  verified    INTEGER NOT NULL DEFAULT 0 CHECK (verified IN (0, 1)),
+  source      TEXT NOT NULL,
+  entered_by  TEXT NOT NULL,
+  entered_on  TEXT NOT NULL,
+  review_by   TEXT NOT NULL
+);</code></pre>
+<p>(<code>DEFAULT 0</code> gives a column the value 0 when an <code>INSERT</code> doesn't mention it, so a new signal starts unverified.) The first table can only say that a person is on the list. The second makes it impossible to add an entry without saying what kind of information it is, who entered it and when it must be reviewed, and a query for decisions can demand <code>WHERE kind = 'inspection_finding' AND verified = 1</code>. No schema makes an organization fair. But the first design makes the unfair use the easy one.</p>
+
+<h3>5. Why this is your concern</h3>
+<p>It is tempting to say that these were failures of law and management, not of engineering. The parliamentary report mostly agrees. But the people who built FSV were asked for a place to collect signals, and they built one without provenance, review dates or a way to answer a citizen's question, and nobody recorded an objection. The ACM Code of Ethics (CS 100 <a href="#c-cs100-u3">Lesson 3</a>) asks computing professionals to avoid harm, to be fair and take action not to discriminate, and to respect privacy. At the moment a table is designed, those principles turn into questions you can ask out loud: what is this column for, how will we know if it's wrong, who can see it, and when does it go away?</p>
+
+<h3>Discussion questions</h3>
+<ol>
+  <li>The tax authority held nationality for a lawful reason. Describe a technical arrangement that would have let eligibility checks use it while keeping it out of risk scoring. What could still go wrong?</li>
+  <li>A fraud team says: "We need to record unverified tips, or we will miss real fraud." Design the rules (not only the schema) under which you would agree to build that table.</li>
+  <li>The Gangs Matrix shared its ratings with schools and housing providers. When a label leaves the database it was created in, which of the protections in section 4 go with it, and which are lost?</li>
+</ol>
+`,
+    terms: [
+      ["Purpose limitation", "The data protection principle that personal data collected for one purpose must not be reused for an incompatible purpose."],
+      ["Data minimization", "Collecting and keeping only the personal data a stated purpose needs."],
+      ["Provenance", "The record of where a piece of data came from: who entered it, when, from what source, and whether it has been verified."],
+      ["Blacklist", "A list of people marked for suspicion or exclusion; harmful when entries are unchecked, hidden from the people listed, never reviewed, or shared beyond their purpose."],
+      ["Risk model", "A program that scores cases by their features to decide which ones people should examine more closely."]
+    ],
+    quiz: [
+      { q: "Why did the Dutch regulator find the use of nationality in the benefits risk model unlawful?", choices: ["Nationality data is always illegal to store", "It had been collected for checking eligibility and was reused to select people for suspicion, which was a different purpose and discriminatory", "The data was stored in the wrong format", "The model was too accurate"], answer: 1, why: "This is a breach of purpose limitation, and it treated people differently by nationality without justification." },
+      { q: "Which feature of the FSV list most directly prevented wrong entries from being fixed?", choices: ["It was stored on old hardware", "It used too many indexes", "The people listed were not told they were on it, and there was no procedure to review or remove entries", "It was written in SQL"], answer: 2, why: "Nobody outside could ask for a correction, and nobody inside was required to check." },
+      { q: "In the <code>signals</code> table of section 4, what is the purpose of the <code>kind</code> and <code>verified</code> columns?", choices: ["To make queries faster", "To save storage", "To replace the primary key", "To keep an unchecked tip distinguishable from an established finding, so that decisions can be limited to verified findings"], answer: 3, why: "The FSV recorded both as if they were the same thing." },
+      { q: "Which GDPR principle is served by giving a risk-scoring application a view that omits the nationality column?", choices: ["Purpose limitation", "Storage limitation", "Durability", "Isolation"], answer: 0, why: "The application can't use for a new purpose a column it can't read." }
+    ],
+    sources: ["ongekend20", "apnat21", "apfsv22", "amnesty21xm", "amnesty18matrix", "icomatrix18", "gdpr", "acm"]
+  }
+]);
